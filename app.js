@@ -13,7 +13,12 @@ function escapeHtml(value) {
 }
 
 const tags = paper => paper.modalities.map(name => '<span class="tag">' + escapeHtml(name) + '</span>').join("");
-const link = paper => '<a href="' + escapeHtml(paper.url) + '" target="_blank" rel="noopener noreferrer">阅读来源</a>';
+const link = paper => {
+  const source = paper.pdfUrl || paper.url;
+  const label = paper.pdfUrl ? "打开公开 PDF" : paper.pages ? "访问论文页" : "访问数据集";
+  return '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+};
+const archive = paper => paper.pages ? "本地已归档 · " + paper.pages + " 页" : "数据集项目页";
 const pick = paper => '<label class="pick"><input type="checkbox" value="' + paper.id +
   '" aria-label="对比 ' + escapeHtml(paper.title) + '"' + (selected.has(paper.id) ? ' checked' : '') + '>对比</label>';
 const meta = paper => escapeHtml([paper.author, paper.venue, paper.year].join(" · "));
@@ -21,7 +26,7 @@ const meta = paper => escapeHtml([paper.author, paper.venue, paper.year].join(" 
 function renderCard(paper) {
   return '<article class="paper' + (paper.topic === "联合感知" ? ' focus' : '') + '">' +
     '<div><span class="evidence">' + escapeHtml(paper.evidence) + '</span></div>' +
-    '<h3>' + escapeHtml(paper.title) + '</h3><p class="meta">' + meta(paper) + '</p>' +
+    '<h3>' + escapeHtml(paper.title) + '</h3><p class="meta">' + meta(paper) + '</p><p class="meta">' + archive(paper) + '</p>' +
     '<p class="summary">' + escapeHtml(paper.summary) + '</p><div class="tags">' + tags(paper) + '</div>' +
     '<details><summary>查看实验与证据</summary><p>' + escapeHtml(paper.experiment + ' · ' + paper.roles + ' · ' + paper.source) +
     '</p><p>' + escapeHtml(paper.note) + '</p></details><div class="actions">' + link(paper) + pick(paper) + '</div></article>';
@@ -31,7 +36,7 @@ function renderTable(matches) {
   const rows = matches.map(paper => '<tr><td><strong>' + escapeHtml(paper.title) + '</strong><p class="meta">' +
     meta(paper) + '</p></td><td><div class="tags">' + tags(paper) + '</div></td><td>' +
     escapeHtml(paper.experiment) + '</td><td>' + escapeHtml(paper.evidence) + '<p class="meta">' +
-    escapeHtml(paper.roles) + '</p></td><td>' + link(paper) + '</td><td>' + pick(paper) + '</td></tr>');
+    escapeHtml(paper.roles) + '</p></td><td>' + link(paper) + '<p class="meta">' + archive(paper) + '</p></td><td>' + pick(paper) + '</td></tr>');
   return '<div class="table-wrap" tabindex="0" aria-label="文献表格，支持横向滚动"><table class="list-table">' +
     '<thead><tr><th>文献</th><th>模态</th><th>实验</th><th>目标与证据</th><th>来源</th><th>选择</th></tr></thead><tbody>' +
     rows.join("") + '</tbody></table></div>';
@@ -64,7 +69,7 @@ function render() {
   };
   const sorter = sorters[get("sort").value];
   if (sorter) matches.sort(sorter);
-  get("count").textContent = '显示 ' + matches.length + ' / ' + papers.length + ' 篇';
+  get("count").textContent = '显示 ' + matches.length + ' / ' + papers.length + ' 条';
   for (const button of get("topics").children) button.setAttribute("aria-pressed", button.dataset.topic === topic);
   for (const id of ["cards", "table"]) get(id).setAttribute("aria-pressed", id === view);
   results.innerHTML = !matches.length
@@ -80,6 +85,7 @@ function renderComparison() {
     ["感知输入", paper => paper.modalities.join(" / ") || "见论文"],
     ["实验类型", paper => paper.experiment],
     ["同场证据", paper => paper.evidence],
+    ["PDF 归档", archive],
     ["研究方法", paper => paper.summary],
     ["结果与核实范围", paper => paper.note + "（已读" + paper.source + "）"]
   ];
@@ -122,4 +128,6 @@ results.addEventListener("change", event => {
 });
 get("clear-selection").addEventListener("click", () => { selected.clear(); updateSelection(); });
 get("open-compare").addEventListener("click", renderComparison);
+const archived = papers.filter(paper => paper.pages).length;
+get("archive-status").textContent = archived + " 篇论文已归档 · " + (papers.length - archived) + " 个数据集项目页";
 render();
