@@ -1,0 +1,125 @@
+const get = (id) => document.getElementById(id);
+const results = get("results");
+const filters = get("filters");
+const topics = ["全部", ...new Set(papers.map(paper => paper.topic))];
+const selected = new Set();
+let topic = "全部";
+let view = "cards";
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+
+const tags = paper => paper.modalities.map(name => '<span class="tag">' + escapeHtml(name) + '</span>').join("");
+const link = paper => '<a href="' + escapeHtml(paper.url) + '" target="_blank" rel="noopener noreferrer">阅读来源</a>';
+const pick = paper => '<label class="pick"><input type="checkbox" value="' + paper.id +
+  '" aria-label="对比 ' + escapeHtml(paper.title) + '"' + (selected.has(paper.id) ? ' checked' : '') + '>对比</label>';
+const meta = paper => escapeHtml([paper.author, paper.venue, paper.year].join(" · "));
+
+function renderCard(paper) {
+  return '<article class="paper' + (paper.topic === "联合感知" ? ' focus' : '') + '">' +
+    '<div><span class="evidence">' + escapeHtml(paper.evidence) + '</span></div>' +
+    '<h3>' + escapeHtml(paper.title) + '</h3><p class="meta">' + meta(paper) + '</p>' +
+    '<p class="summary">' + escapeHtml(paper.summary) + '</p><div class="tags">' + tags(paper) + '</div>' +
+    '<details><summary>查看实验与证据</summary><p>' + escapeHtml(paper.experiment + ' · ' + paper.roles + ' · ' + paper.source) +
+    '</p><p>' + escapeHtml(paper.note) + '</p></details><div class="actions">' + link(paper) + pick(paper) + '</div></article>';
+}
+
+function renderTable(matches) {
+  const rows = matches.map(paper => '<tr><td><strong>' + escapeHtml(paper.title) + '</strong><p class="meta">' +
+    meta(paper) + '</p></td><td><div class="tags">' + tags(paper) + '</div></td><td>' +
+    escapeHtml(paper.experiment) + '</td><td>' + escapeHtml(paper.evidence) + '<p class="meta">' +
+    escapeHtml(paper.roles) + '</p></td><td>' + link(paper) + '</td><td>' + pick(paper) + '</td></tr>');
+  return '<div class="table-wrap" tabindex="0" aria-label="文献表格，支持横向滚动"><table class="list-table">' +
+    '<thead><tr><th>文献</th><th>模态</th><th>实验</th><th>目标与证据</th><th>来源</th><th>选择</th></tr></thead><tbody>' +
+    rows.join("") + '</tbody></table></div>';
+}
+
+function updateSelection() {
+  get("compare-bar").hidden = selected.size === 0;
+  get("selection").textContent = '已选 ' + selected.size + ' / 3 篇';
+  get("open-compare").disabled = selected.size < 2;
+  for (const checkbox of results.querySelectorAll("input[type=checkbox]")) {
+    checkbox.checked = selected.has(checkbox.value);
+    checkbox.disabled = selected.size >= 3 && !checkbox.checked;
+  }
+}
+
+function render() {
+  const words = get("query").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const modality = get("modality").value;
+  const experiment = get("experiment").value;
+  const matches = papers.filter(paper =>
+    (topic === "全部" || paper.topic === topic) &&
+    (!modality || paper.modalities.includes(modality)) &&
+    (!experiment || paper.experiment === experiment) &&
+    words.every(word => Object.values(paper).join(" ").toLowerCase().includes(word))
+  );
+  const sorters = {
+    recent: (a, b) => b.year - a.year,
+    oldest: (a, b) => a.year - b.year,
+    title: (a, b) => a.title.localeCompare(b.title, "zh-CN")
+  };
+  const sorter = sorters[get("sort").value];
+  if (sorter) matches.sort(sorter);
+  get("count").textContent = '显示 ' + matches.length + ' / ' + papers.length + ' 篇';
+  for (const button of get("topics").children) button.setAttribute("aria-pressed", button.dataset.topic === topic);
+  for (const id of ["cards", "table"]) get(id).setAttribute("aria-pressed", id === view);
+  results.innerHTML = !matches.length
+    ? '<p class="empty">没有符合条件的文献。可清除筛选或换一个关键词。</p>'
+    : view === "cards" ? '<div class="grid">' + matches.map(renderCard).join("") + '</div>' : renderTable(matches);
+  updateSelection();
+}
+
+function renderComparison() {
+  const items = [...selected].map(id => papers.find(paper => paper.id === id));
+  const fields = [
+    ["观测对象", paper => paper.roles],
+    ["感知输入", paper => paper.modalities.join(" / ") || "见论文"],
+    ["实验类型", paper => paper.experiment],
+    ["同场证据", paper => paper.evidence],
+    ["研究方法", paper => paper.summary],
+    ["结果与核实范围", paper => paper.note + "（已读" + paper.source + "）"]
+  ];
+  const rows = fields.map(([label, value]) => '<tr><th scope="row">' + label + '</th>' +
+    items.map(paper => '<td>' + escapeHtml(value(paper)) + '</td>').join("") + '</tr>');
+  get("comparison-body").innerHTML = '<div class="table-wrap" tabindex="0" aria-label="对比表格，支持横向滚动"><table><thead><tr><th scope="col">比较维度</th>' +
+    items.map(paper => '<th scope="col">' + escapeHtml(paper.title) + '</th>').join("") +
+    '</tr></thead><tbody>' + rows.join("") + '<tr><th scope="row">来源</th>' +
+    items.map(paper => '<td>' + link(paper) + '</td>').join("") + '</tr></tbody></table></div>';
+  get("comparison").showModal();
+}
+
+for (const name of topics) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.topic = name;
+  const total = name === "全部" ? papers.length : papers.filter(paper => paper.topic === name).length;
+  button.innerHTML = escapeHtml(name) + '<span>' + total + '</span>';
+  button.addEventListener("click", () => { topic = name; render(); });
+  get("topics").append(button);
+}
+for (const [id, options] of [
+  ["modality", papers.flatMap(paper => paper.modalities)],
+  ["experiment", papers.map(paper => paper.experiment)]
+]) {
+  for (const option of new Set(options)) get(id).add(new Option(option, option));
+}
+
+filters.addEventListener("submit", event => event.preventDefault());
+filters.addEventListener("input", render);
+get("reset").addEventListener("click", () => { filters.reset(); topic = "全部"; render(); });
+get("joint").addEventListener("click", () => { filters.reset(); topic = "联合感知"; render(); });
+for (const id of ["cards", "table"]) get(id).addEventListener("click", () => { view = id; render(); });
+results.addEventListener("change", event => {
+  const checkbox = event.target;
+  if (!checkbox.matches("input[type=checkbox]")) return;
+  if (!checkbox.checked) selected.delete(checkbox.value);
+  else if (selected.size < 3) selected.add(checkbox.value);
+  updateSelection();
+});
+get("clear-selection").addEventListener("click", () => { selected.clear(); updateSelection(); });
+get("open-compare").addEventListener("click", renderComparison);
+render();

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="可搜索、筛选和比较的船舶与无人机多模态感知文献索引。">
+  <title>船舶与无人机联合感知｜文献索引</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="papers.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell topbar">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>空域与水域感知</a>
+      <nav aria-label="页面导航"><a href="#library">文献索引</a><a href="#criteria">证据口径</a></nav>
+    </div>
+    <div class="shell hero">
+      <div>
+        <p class="eyebrow">MULTIMODAL PERCEPTION SURVEY</p>
+        <h1>船舶与无人机<br>联合感知</h1>
+        <p class="lede">检索低空与水域目标感知研究，对比传感器、实验场景和同场跟踪证据。</p>
+      </div>
+      <aside class="brief" aria-label="当前调研进展">
+        <p class="eyebrow">当前证据</p>
+        <h2>两类目标都已实测<br>同步融合仍待核实</h2>
+        <p>双频 ISAC 已覆盖船舶与无人机。异构传感器在同一段实采中同时建立两类航迹，仍需全文证据。</p>
+        <a href="#library" id="joint">查看联合感知文献</a>
+      </aside>
+    </div>
+  </header>
+  <main class="shell" id="library">
+    <div class="section-head"><div><h2>文献索引</h2><p>按研究方向检索，选中最多三篇并排对比。</p></div><span class="date">整理于 2026-11-30</span></div>
+    <div class="topics" id="topics" role="group" aria-label="研究方向"></div>
+    <form class="filters" id="filters" role="search">
+      <label class="search">关键词<input id="query" type="search" placeholder="搜索标题、作者、方法、模态…" autocomplete="off"></label>
+      <label>模态<select id="modality"><option value="">全部模态</option></select></label>
+      <label>实验类型<select id="experiment"><option value="">全部实验</option></select></label>
+      <label>排序<select id="sort"><option value="relevance">调研顺序</option><option value="recent">年份从新到旧</option><option value="oldest">年份从旧到新</option><option value="title">按标题排序</option></select></label>
+      <button type="button" id="reset" class="quiet">清除筛选</button>
+    </form>
+    <div class="results-bar"><p id="count" role="status"></p><div class="views" role="group" aria-label="显示方式"><button id="cards" aria-pressed="true">卡片</button><button id="table" aria-pressed="false">表格</button></div></div>
+    <div id="results"></div>
+    <section class="criteria" id="criteria">
+      <h2>如何判断联合感知</h2>
+      <div>
+        <article><h3>明确观测对象</h3><p>核对船舶和无人机是否都作为目标被观测。机载感知和 UAV–USV 协同观测提供相关的单类目标证据。</p></article>
+        <article><h3>核对采集与航迹</h3><p>查找同一采集时段、两类目标各自的真值与融合前后指标，区分同场出现、成功检出和维持独立航迹。</p></article>
+        <article><h3>区分融合输入</h3><p>双频 ISAC、Radar–Vision 与 RemoteID/AIS 提供不同证据。可分别消融相机与广播输入，比较断轨和误绑时长。</p></article>
+      </div>
+    </section>
+  </main>
+  <div class="compare-bar" id="compare-bar" hidden><div class="shell"><span id="selection" role="status"></span><div><button class="quiet" id="clear-selection">清空</button><button class="primary" id="open-compare">并排对比</button></div></div></div>
+  <dialog id="comparison" aria-labelledby="compare-title"><div class="dialog-head"><h2 id="compare-title">文献对比</h2><form method="dialog"><button class="quiet" autofocus>关闭</button></form></div><div id="comparison-body"></div></dialog>
+</body>
+</html>
