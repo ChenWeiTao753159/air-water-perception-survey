@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experimental Seaborne Passive Radar｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Experimental Seaborne Passive Radar</h1><p class="meta">Mazurek 等 · Sensors · 2021</p>
+    <div class="paper-links"><a href="https://www.mdpi.com/1424-8220/21/6/2171" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://www.mdpi.com/1424-8220/21/6/2171/pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Passive bistatic radar does not emit energy by itself but relies on the energy emitted by illuminators of opportunity, such as radio or television transmitters. Ground-based passive radars are relatively well-developed, as numerous demonstrators and operational systems are being built. Passive radar on a moving platform, however, is a relatively new field. In this paper, an experimental seaborne passive radar system is presented. The radar uses digital radio (DAB) and digital television (DVB-T) for target detection. Results of clutter analysis are presented, as well as detections of real-life targets.</p></details><h3>中文译文</h3><p>被动双基地雷达借助广播电台、电视发射台等机会照射源，因此无需主动发射。地面被动雷达已较成熟，运动平台上的应用仍较新。本文展示一套舰载被动雷达原型，利用数字广播 DAB 和数字电视 DVB-T 进行目标探测，并给出杂波分析与真实目标检测结果。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">在船上部署被动雷达，以岸上广播信号作照射源，根据双基地距离和 Doppler 检测目标。</p><p>作者用商用 SDR、VHF 天线和船载参考/监测通道，实测证明 DAB、DVB-T 机会照射源可在运动舰船上探测多类空中目标，并通过分块相位均衡与杂波对消缓解船体摇摆造成的相干性损失。</p>
+<ol type="1">
+<li>用低成本商用设备实现真实海况舰载 DAB/DVB-T 被动雷达，并公开多种合作与非合作飞机的连续点迹，而非仅做仿真。</li>
+<li>将“平台摇摆导致块内相位非平稳”明确为杂波对消瓶颈，以短块互相关、样条相位均衡和 200 块分别对消恢复长相干积分可用性（PDF 第 6 页）。</li>
+<li>实测揭示转向、海况、DAB 帧结构及双基地几何共同塑造杂波和漏检，而非仅由目标距离决定性能。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">同场案例把 AIS 船位与飞行目标的位置用于场景解释。另有相干积累时间对弱空中目标可见性的对照。读图时区分几何上存在、谱峰可分辨以及可维持航迹。</p><figure><a href="../figures/mazurek-fig12.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：平静海面的杂波图与截面"><img src="../figures/mazurek-fig12.webp" alt="平静海面的杂波图与截面" loading="lazy" decoding="async"></a><figcaption><p>先从平静水面建立杂波谱的参照。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/21/6/2171">Mazurek 等，原文图 12（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><figure><a href="../figures/mazurek-fig13.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：风浪场景下的杂波图与截面"><img src="../figures/mazurek-fig13.webp" alt="风浪场景下的杂波图与截面" loading="lazy" decoding="async"></a><figcaption><p>与图 12 对照风浪引起的谱分布变化。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/21/6/2171">Mazurek 等，原文图 13（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><p>岸基 PCL 已较成熟，但舰载平台会平移、转向和纵摇/横摇：参考与监测天线相隔数米，直达波及其串扰的相位、幅度随姿态变化；传统杂波对消却假定一个相干处理块内相位关系恒定（PDF 第 5–6 页）。论文因此追问：低成本四通道接收机能否在真实海况下稳定形成双基地距离—速度图，DAB/DVB-T 对飞机和低速船艇分别有何探测能力？</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">被动系统同时记录参考信号与监视通道。船体运动和传播几何共同决定目标的双基地 Doppler，低 Doppler 目标容易落在杂波区域。</p><h3 id="rf-接收与校准架构">4.1 RF 接收与校准架构</h3>
+<p>系统由两台双通道 RSPduo SDR、主机、天线阵和训练信号发生器组成；训练序列经定向耦合器叠加到四路 RF，滤波、下变频、数字化后的复基带存入 SSD，再用 MATLAB 离线处理（PDF 第 2、4 页）。RSPduo 每台通过 USB 2.0 连接，2 MSPS 时 ADC 为 14 bit、标称灵敏度约 0.1 μV；采样率设为 2 MHz，可完整接收 1.536 MHz 的 DAB，却只接收 7.6 MHz DVB-T 的一部分带内信号（PDF 第 2–4 页）。</p>
+<p>机会照射源均位于 Koszalin 附近、距海岸约 15 km：DAB 为 218.64 MHz、1.536 MHz 带宽、3.2 kW ERP、垂直极化；DVB-T 为 191.5 MHz、7.6 MHz 带宽、15 kW ERP、水平极化（PDF 第 2 页）。DAB 使用四单元 Yagi–Uda 天线（增益 6–8 dBi），三路监测、一路反向参考；DVB-T 使用 2 dBi 偶极子，并按场景选船舷或船首参考天线，极化与照射源一致（PDF 第 2–3 页）。</p>
+<p>共参考端口只能统一采样率与载频，不能消除设备顺序启动产生的未知时延及 PLL 随机初相。训练发生器把“三遍完整 PRN”以 BPSK 调制到照射源载频，功分后注入四通道，每 5 s 发射一次；预处理通过匹配滤波估计并校正通道间时延、相位（PDF 第 4–5 页）。</p>
+<h3 id="检测链与运动补偿">4.2 检测链与运动补偿</h3>
+<p>通道 1–3 接监测天线、通道 4 接参考天线。本文结果处理参考信号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>4</mn></msub><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 与选定的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>，依次进行杂波去除和互模糊函数计算，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">[</mo><mi>v</mi><mo>,</mo><mi>R</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>；默认相干积分时间 262 ms。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 预留给自适应波束形成版本，并未用于本文展示结果（PDF 第 5 页）。可用下式概括其距离—多普勒匹配思想（<strong>概念表达，非原文显式公式</strong>）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">[</mo><mi>v</mi><mo>,</mo><mi>R</mi><mo form="postfix" stretchy="false">]</mo><mo>∼</mo><mrow><mo form="prefix" stretchy="true">|</mo><munder><mo>∑</mo><mi>n</mi></munder><msub><mi>x</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo><msubsup><mi>x</mi><mn>4</mn><mo>*</mo></msubsup><mo form="prefix" stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>R</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>D</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>n</mi><mi>/</mi><msub><mi>F</mi><mi>s</mi></msub></mrow></msup><mo form="postfix" stretchy="true">|</mo></mrow><mi>.</mi></mrow></semantics></math></p>
+<p>运动补偿分三步：以 4000 样本（2 ms）为块做互相关，估计参考直达波与其监测通道串扰的相位差；用样条插值覆盖整个积分段并均衡相位；把两种信号各分为 200 个等长重叠块，分别执行杂波对消，再拼接并计算互模糊函数（PDF 第 6 页）。这解决的是“长积分中杂波对消失效”，不是完整的六自由度运动补偿或目标迁移校正。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">飞机与渔船同处采集场景。飞机回波可辨，渔船回波与杂波重叠，未形成可分辨检测。</p><figure><a href="../figures/mazurek-fig15.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：四个时刻的双基地距离–Doppler 检测图"><img src="../figures/mazurek-fig15.webp" alt="四个时刻的双基地距离–Doppler 检测图" loading="lazy" decoding="async"></a><figcaption><p>比较不同时间的双基地谱峰。该例中飞机回波可分辨，渔船的位置来自场景参考，回波受杂波限制。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/21/6/2171">Mazurek 等，原文图 15（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><p>全部为目标回波实测，无仿真性能曲线；合作目标包括军/民飞机、船艇和军舰，另记录偶然经过的民航机（PDF 第 8 页）。</p>
+<h3 id="杂波实测">5.1 杂波实测</h3>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>条件</th>
+<th>关键结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>舰船转向</td>
+<td>天线相对发射机方向改变，相同色标下杂波强度下降 15 dB；自适应格型对消器只去除前两个距离单元的直达泄漏（PDF 第 7 页）。</td>
+</tr>
+<tr class="even">
+<td>平静海面，DAB，积分 5 s</td>
+<td>剔除每段受训练序列干扰的 52 ms；平台运动使零速度附近杂波展宽至 4–5 m/s；DAB 96 ms 帧周期造成约 15 m/s 间隔的重复伪影（PDF 第 7–8 页）。</td>
+</tr>
+<tr class="odd">
+<td>风暴，DAB，积分 5 s</td>
+<td>近程 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>450</mn></mrow></semantics></math> m 的多普勒展宽略增；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>2</mn></mrow></semantics></math>、4、6–9 km 出现噪声增强区，作者认为可能来自强降雨和粗糙海浪，展宽可达 10–20 m/s；约 9 km 处仍见 CASA 回波，但因长积分跨距离单元而模糊（PDF 第 8 页）。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="目标探测实测">5.2 目标探测实测</h3>
+<p>除特别说明外积分时间为 262 ms；地图真值来自 GPS/ADS-B，不是雷达反演航迹（PDF 第 8–9 页）。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>场景与照射源</th>
+<th>结果与失败条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CASA C-295、渔船，DVB-T</td>
+<td>距船约 10 km 的 CASA 在双基地 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>9</mn></mrow></semantics></math> km 形成连续点迹，图间隔 4 s；近旁渔船因多普勒可忽略而淹没，20 km 以外 SAS756 不可见（PDF 第 9 页）。</td>
+</tr>
+<tr class="even">
+<td>CASA、约 8 km 渔船，DAB</td>
+<td>CASA 点迹由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>3</mn></mrow></semantics></math> km 移至 1 km，图间隔 10 s，接近时增强；飞过发射机—接收机基线时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> 而落入杂波，渔船亦不可分离（PDF 第 9–10 页）。</td>
+</tr>
+<tr class="odd">
+<td>PC-12、渔船、CASA、F-16，DVB-T</td>
+<td>距接收机约 5 km 的 PC-12 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>7.5</mn></mrow></semantics></math> km 清晰，双基地速度由正转负；170–177 s 因速度近零漏检；渔船及远处 CASA/F-16 不可见（PDF 第 11–12 页）。</td>
+</tr>
+<tr class="even">
+<td>PC-12、两架 F-16，DVB-T</td>
+<td>PC-12 从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>9</mn></mrow></semantics></math> km 移向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>R</mi><mo>=</mo><mn>9.5</mn></mrow></semantics></math> km；两架 F-16 的快速点迹可见，回波沿双基地距离变化最快约 200 m/s，且速度变化难以预测（PDF 第 12–13 页）。</td>
+</tr>
+<tr class="odd">
+<td>民航 THY9（B789），DAB</td>
+<td>距船约 10 km，在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>8</mn></mrow></semantics></math> km 可见；77–86 s 穿越基线、双基地速度低时消失（PDF 第 13–14 页）。</td>
+</tr>
+<tr class="even">
+<td>民航 THY79K 与 CASA，DAB</td>
+<td>THY79K 航迹位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>7</mn></mrow></semantics></math>–10 km，454–467 s 穿越基线时消失；CASA 从 6 km 稳定移至 10 km，455 s 后超出图示范围（PDF 第 14–15 页）。</td>
+</tr>
+<tr class="odd">
+<td>民航 LOT4CG（EMB-175），DVB-T</td>
+<td>262 ms 时弱回波仅约 29 s；积分加倍至 524 ms 后增强，并多可见约 33 s。作者将弱回波与该机相对 B789 更小的散射截面联系起来（PDF 第 16–17 页）。</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些结果主要是图示可检测性和几何条件分析，论文没有给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>d</mi></msub></semantics></math>、虚警率、定位误差或统一作用距离统计，不能把单个场景的 9–10 km 双基地距离直接当作系统最大探测距离。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">适合研究船载平台的杂波与低相对速度漏检。空中目标是有人机。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：训练信号在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">[</mo><mi>v</mi><mo>,</mo><mi>R</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 平面产生周期性亮闪，自适应去除留待未来；DAB 周期伪影的抑制亦待研究（PDF 第 7–8 页）。试验未探测到渔船，原因是双基地速度小且回波与速度展宽杂波不可分；作者建议更长积分、更强杂波抑制和 STAP（PDF 第 17 页）。更长积分还需距离/多普勒迁移校正；更高灵敏度接收机、高增益天线及多通道融合可改善性能（PDF 第 17 页）。原始数据声明不适用共享（PDF 第 18 页）。</p>
+<p><strong>读者判断</strong>：仅有少量时空片段，缺少重复试验、海况定量记录与统一基线；离线处理不能证明实时性。两路 DVB-T/DAB 分时测量而非同时比较，不能据此判定哪一种照射源总体更优。目标位置由 GPS/ADS-B 辅助，本文尚未展示独立多站定位或闭环跟踪。</p>
+<h3>对课题的启示</h3><p>舰载无源 RF 可补充空情监视，却不应被当作 AIS/主动雷达的直接替代。融合时宜保留双基地 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>v</mi></mrow></semantics></math>、发射机—平台—目标几何、姿态、海况和积分时间等质量元数据；对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≈</mo><mn>0</mn></mrow></semantics></math> 的基线穿越区应降低检测置信度，并借助 AIS、ADS-B 或主动雷达维持航迹。空海协同算法还需显式处理平台运动、海杂波非平稳与训练/广播结构伪影，而不能照搬岸基静态杂波模型。</p>
+<h3>复现要点</h3><p class="lead">用目标、照射源和接收平台三方位置计算预期双基地距离与径向变化，再核对谱峰。把近零 Doppler 漏检与覆盖不足分开统计。</p><ul>
+<li>硬件：2 台 RSPduo、四路定向耦合器、训练信号发生器、主机/SSD；匹配极化的 DAB Yagi 与 DVB-T 偶极子。</li>
+<li>参数：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>s</mi></msub><mo>=</mo><mn>2</mn></mrow></semantics></math> MHz；默认积分 262 ms，杂波试验 5 s，弱目标对照 524 ms；训练序列每 5 s、三遍 PRN、BPSK。</li>
+<li>校准：通道时延/相位匹配滤波校正；记录天线布局、发射机坐标、ERP、极化及平台 GPS/姿态。</li>
+<li>算法：2 ms 相位估计、样条均衡、200 重叠块对消、互模糊函数；补充自适应格型对消器参数及距离门实现。</li>
+<li>数据：原始四通道 IQ、训练触发时刻、GPS/ADS-B 真值、气象海况与目标型号；区分合作目标和偶然民航目标。</li>
+<li>评价：除可视化点迹外，建议预先定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>d</mi></msub><mi>/</mi><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></mrow></semantics></math>、连续跟踪时长、距离/速度误差，并报告基线穿越与慢船场景的失败率。</li>
+<li>注意：论文未提供数据与完整源码；仅按正文不足以逐数值复现，需向作者索取训练序列细节、滤波器配置及原始记录。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

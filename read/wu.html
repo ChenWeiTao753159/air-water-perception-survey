@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Vehicle-Mounted Radar-Vision System for Precisely Positioning Clustering UAVs｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>A Vehicle-Mounted Radar-Vision System for Precisely Positioning Clustering UAVs</h1><p class="meta">吴光宇等 · IEEE JSAC · 2024</p>
+    <div class="paper-links"><a href="https://doi.org/10.1109/JSAC.2024.3414610" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://discovery.ucl.ac.uk/id/eprint/10194131/1/A_Vehicle-Mounted_Radar-Vision_System_for_Precisely_Positioning_Clustering_UAVs.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">The clustering unmanned aerial vehicles (UAVs) positioning is significant for preventing unauthorized clustering UAVs from causing physical and informational damages. However, current positioning systems suffer from limited sensing view and positioning range, which result in poor positioning performance. In order to tackle those issues, a novel vehicle-mounted radar-vision clustering UAVs positioning system is developed, which achieves precise, wide-area, and dynamic-view sensing and positioning of the clustering UAVs. Moreover, a matching-based spatiotemporal fusion framework is established to mitigate crossmodal and cross-view spatiotemporal misalignment by adaptively exploiting the cross-modal and cross-view feature correlations. Furthermore, we propose an attention-based spatiotemporal fusion method that achieves a trinity projective attention with the unique structure and task-oriented format for effective feature matching and precise clustering UAVs positioning. Our method also exploited the modality-oriented cross-modal feature and the UAV-motion-oriented cross-view UAV spatiotemporal motion feature.We demonstrate the advantages of our proposed framework and positioning method in our developed clustering UAVs positioning system in practice. Experimental results confirm that our proposed method outperforms the benchmark methods in terms of the positioning precision, especially under the occlusion scenarios. Moreover, ablation studies confirm the effectiveness of each unit of our method.</p></details><h3>中文译文</h3><p>精确定位成群无人机对低空监视重要，现有系统受感知视野和距离限制。本文开发车载雷达–视觉系统，对目标进行大范围动态视角感知。基于匹配的时空融合框架自适应利用跨模态与跨视角相关性，缓解两种不对齐。作者提出结构统一、按任务调整形式的三类投射注意力，实现有效特征匹配，并利用跨模态信息和体现无人机运动的时空特征。实测相较基线改善定位，遮挡场景尤为明显。消融实验验证各组成单元的作用。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">ASTNet 在车载移动观测中用投射注意力自适应匹配雷达和相机特征，同时融合跨视角信息。</p><p>用巡逻车搭载相控阵脉冲多普勒雷达 + 可旋转可见光相机 + GPS + 车载边缘终端，构建首个<strong>动态视角</strong>雷达—视觉集群无人机定位系统；把跨模态／跨视角融合重写为“自适应特征匹配”问题以规避固定标定，并用统一结构、三种任务定制形式的“投射注意力”构成 ASTNet，在自建真实数据集（12,000 帧、4 类 UAV、300—800 m）上取得遮挡口径下 mAP 88.7%、20.2 FPS，相对基线定位精度最多提升 18.2%（PDF 第 2、10—11 页）。</p>
+<ol type="1">
+<li><strong>首个动态视角雷达—视觉集群 UAV 定位系统</strong>：以巡逻车替代固定终端／UAV 载体，兼顾广域、载荷与续航，并用移动视角主动解决相互遮挡（PDF 第 2、14 页）。</li>
+<li><strong>把融合重写为匹配问题</strong>：用跨模态／跨视角特征自适应匹配替代固定标定，直击“标定误差大于 UAV 尺寸”与相机实时调参的痛点（PDF 第 2、5、11 页）。</li>
+<li><strong>投射注意力的“一体三形”</strong>：统一用位置型特征作 Q、可分类型特征作 K/V、sigmoid 独立归一化（式 9—10），仅调整元素提取方式即服务跨模态、跨视角、跨坐标三个任务（Fig. 4，PDF 第 6—9 页）。</li>
+<li><strong>速度上限驱动的可达域预测</strong>：式 15 的球形运动区域 + 遮挡时半径递增协议，把长期遮挡从“点预测”降级为“区域预测”，并驱动巡逻车换视角（PDF 第 8—9、13 页）。</li>
+<li><strong>雷达无标签下的自监督</strong>：以图像标签 + 三元掩码 SSIM 结构损失（式 16—17）监督融合特征、3D 定位靠对下一时刻 2D 定位的增益自监督，绕开雷达真值难获取的实际障碍（PDF 第 9 页）。</li>
+<li><strong>遮挡标注的双口径评测</strong>：同时报告标注／不标注遮挡 UAV 的结果，量化“遮挡对视觉方法的干扰”（PDF 第 10—11 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">外场包含 12,000 帧、4 类 UAV 和 300–800 m 的观测距离。表 IV、V 按遮挡分组对比精度和速度，表 VI 给出模块消融。</p><p><strong>动态视角带来的两类时空失配</strong>（PDF 第 2 页，这是全文方法的核心动机）：其一，雷达与视觉在<strong>坐标系、感知范围、采样率</strong>上差异巨大，常规标定近似误差可<strong>超过 UAV 自身尺寸</strong>，密集集群配置更使对齐困难；其二，集群 UAV 实时运动且空中缺乏固定参照物，导致感知数据帧之间额外的时空失配，而基于参考帧的融合方法因实时动态、UAV 形态相似、无空中固定参考而失效。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">用最近一次完整雷达扫描和相机图像做动态时间对齐，并把车载平台位移统一到共同参照系。投射注意力软匹配跨模态和跨视角特征。</p><h3 id="车载系统架构三部分">4.1 车载系统架构（三部分）</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p><strong>巡逻车提供动态视角</strong>：移动平台随车辆运动扩展感知范围，无需同时部署多个定位节点，且可依感知结果实时调整车位以提升精度（PDF 第 3 页）。</p>
+<p><strong>跨模态传感器</strong>（Fig. 1，PDF 第 3—4 页）：</p>
+<ul>
+<li><em>相控阵脉冲多普勒雷达</em>（远距空中扫描）：设一个相干脉冲间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>r</mi></msub></semantics></math>、起始时刻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub></semantics></math>，n×m 发射天线的接收基带信号为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mrow><msub><mi>T</mi><mi>r</mi></msub><mo>,</mo><msub><mi>t</mi><mi>r</mi></msub></mrow><mrow><mi>n</mi><mo>×</mo><mi>m</mi></mrow></msubsup><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℂ</mi></mstyle><mrow><mi>n</mi><mo>×</mo><mi>m</mi></mrow></msup></mrow></semantics></math>。为避免高维原始数据传输延迟，接收机先预处理为目标位置信息再送车载边缘终端。用和差测角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>s</mi><mi>d</mi></mrow></msub></semantics></math> 求方位／俯仰角、脉冲多普勒处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>P</mi><mi>D</mi><mi>P</mi></mrow></msub></semantics></math> 测距、CFAR <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>C</mi><mi>F</mi><mi>A</mi><mi>R</mi></mrow></msub></semantics></math> 滤除静止目标（式 1，PDF 第 3 页）：</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msubsup><mi>θ</mi><msub><mi>t</mi><mi>r</mi></msub><mi>i</mi></msubsup><mo>,</mo><msubsup><mi>γ</mi><msub><mi>t</mi><mi>r</mi></msub><mi>i</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>f</mi><mrow><mi>s</mi><mi>d</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msubsup><mi>S</mi><mrow><msub><mi>T</mi><mi>r</mi></msub><mo>,</mo><msub><mi>t</mi><mi>r</mi></msub></mrow><mrow><mi>n</mi><mo>×</mo><mi>m</mi></mrow></msubsup><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>D</mi><mi>i</mi></msup><mo>=</mo><msub><mo>arg</mo><mi>c</mi></msub><msub><mi>f</mi><mrow><mi>C</mi><mi>F</mi><mi>A</mi><mi>R</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>f</mi><mrow><mi>P</mi><mi>D</mi><mi>P</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msubsup><mi>S</mi><mrow><msub><mi>T</mi><mi>r</mi></msub><mo>,</mo><msub><mi>t</mi><mi>r</mi></msub></mrow><mrow><mi>n</mi><mo>×</mo><mi>m</mi></mrow></msubsup><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mi>δ</mi></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mi>i</mi></msup></semantics></math> 为俯仰角、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>γ</mi><mi>i</mi></msup></semantics></math> 为方向角、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>D</mi><mi>i</mi></msup></semantics></math> 为目标距离、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi></semantics></math> 为距离分辨率、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi></semantics></math> 为目标所在距离单元；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>r</mi></msub></semantics></math> 时刻全部雷达数据记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><msub><mi>t</mi><mi>r</mi></msub></msub></semantics></math>（PDF 第 4 页）。 - <em>可见光相机</em>（细粒度感知）：针孔成像限制视场，典型 10× 变焦相机视场角小于 10°，不足以覆盖需 10× 以上变焦的远距离集群，故用云台（Pan Tilt）旋转相机实现全面覆盖；采集 RGB 矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mi>w</mi><mo>×</mo><mi>h</mi><mo>×</mo><mn>3</mn></mrow></msup></mrow></semantics></math>（PDF 第 4 页）。 - <em>GPS 接收机</em>：记录传感器位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ς</mo><mi>t</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，初始位置定义为原点，用于把定位结果映射到统一坐标系（PDF 第 4 页）。</p>
+<p><strong>车载边缘终端</strong>：把定位放在车上，避免海量数据回传远端、缩短传输延迟且不受外部通信条件影响（PDF 第 4 页）。</p>
+<h3 id="匹配式时空融合框架四阶段fig.-2">4.2 匹配式时空融合框架（四阶段，Fig. 2）</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>1）数据对齐与预处理</strong>（PDF 第 5 页）：相机 25 FPS，而雷达扫描全距需数秒；固定雷达帧划分与最近邻对齐会使雷达—图像最大时间差达雷达感知时间的<strong>两倍</strong>。作者设计动态时域对齐：对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi></semantics></math> 时刻图像，取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>t</mi><mo>−</mo><msub><mi>T</mi><mi>a</mi></msub><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 内（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>a</mi></msub></semantics></math> 为雷达采样时间）最近一次全距扫描结果，最大时间差压缩为不可避免的单次雷达感知时间。空间上以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub></semantics></math> 时刻巡逻车坐标为原点，因雷达朝向固定、各时刻坐标系与统一系仅差平移，用式 2 转换：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><mo form="prefix" stretchy="false">(</mo><msub><mo>ς</mo><mi>t</mi></msub><mo>−</mo><msub><mo>ς</mo><msub><mi>t</mi><mn>0</mn></msub></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p><strong>2）跨模态特征融合</strong>（PDF 第 5 页）：标定法难以奏效的原因是雷达难区分目标类型、相机实时调整成像参数。改为特征级匹配：雷达特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>r</mi></msub><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mn>1</mn><mo>×</mo><mi>N</mi><mi>U</mi><msub><mi>M</mi><mrow><mi>t</mi><mi>a</mi><mi>r</mi></mrow></msub></mrow></msup></mrow></semantics></math>（每个目标位置嵌入一个特征），视觉特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><msub><mi>w</mi><mi>e</mi></msub><mo>×</mo><msub><mi>h</mi><mi>e</mi></msub><mo>×</mo><msub><mi>c</mi><mi>e</mi></msub></mrow></msup></mrow></semantics></math>，并把视觉特征按空间切分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>e</mi><mo accent="true">̂</mo></mover><mi>x</mi></msub><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mi>N</mi><mi>U</mi><msub><mi>M</mi><mi>A</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>w</mi><mi>e</mi></msub><mo>×</mo><msub><mi>h</mi><mi>e</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>×</mo><msub><mi>c</mi><mi>e</mi></msub></mrow></msup></mrow></semantics></math>。式 3：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>m</mi><mi>p</mi><mi>a</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>m</mi><mi>m</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>r</mi></msub><mo>,</mo><msub><mover><mi>e</mi><mo accent="true">̂</mo></mover><mi>x</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>m</mi><mi>m</mi></mrow></msub></semantics></math> 由跨模态投射注意力实现。</p>
+<p><strong>3）跨视角特征融合</strong>（PDF 第 5—6 页）：只用相邻帧无法应对长期遮挡，故融合<strong>全部历史定位结果</strong>（式 4）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>e</mi><mo accent="true">̈</mo></mover><mrow><mi>c</mi><mi>p</mi><mi>a</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mi>h</mi></msub><mo form="prefix" stretchy="false">(</mo><msubsup><mi>p</mi><msub><mi>t</mi><mn>0</mn></msub><mrow><mn>3</mn><mi>D</mi></mrow></msubsup><mo>,</mo><msubsup><mi>p</mi><msub><mi>t</mi><mn>1</mn></msub><mrow><mn>3</mn><mi>D</mi></mrow></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>p</mi><mi>t</mi><mrow><mn>3</mn><mi>D</mi></mrow></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>h</mi></msub></semantics></math> 由式 15 实现；再把历史估计与跨模态特征匹配（式 5）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>c</mi><mi>p</mi><mi>a</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>v</mi><mi>m</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>m</mi><mi>p</mi><mi>a</mi></mrow></msub><mo>,</mo><msub><mover><mi>e</mi><mo accent="true">̈</mo></mover><mrow><mi>c</mi><mi>p</mi><mi>a</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。</p>
+<p><strong>4）跨域定位</strong>（PDF 第 6 页）：像素级输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup></semantics></math> 与置信度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；再由像素深度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi></semantics></math> 与变换矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Γ</mi></semantics></math> 经逆透视变换得 3D 位置（式 6）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>p</mi><mrow><mn>3</mn><mi>D</mi></mrow></msup><mo>,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>⊤</mi></msup><mo>=</mo><mi>z</mi><mspace width="0.167em"></mspace><mi>Γ</mi><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup><mo>,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>⊤</mi></msup><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo></mrow></semantics></math>。</p>
+<p><strong>优化目标</strong>（式 7，PDF 第 6 页）：同时最小化可感知 UAV 的定位误差与遮挡区 UAV 计数误差，</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mspace width="0.222em"></mspace><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo form="prefix" stretchy="false">|</mo><mi>p</mi><mo form="prefix" stretchy="false">|</mo></mrow></munderover><mo form="postfix" stretchy="false">∥</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup><mo form="postfix" stretchy="false">∥</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo form="prefix" stretchy="false">|</mo><mi>O</mi><mo form="prefix" stretchy="false">|</mo></mrow></munderover><mrow><mo form="prefix" stretchy="true">|</mo><mstyle mathvariant="normal"><mi>c</mi><mi>n</mi><mi>t</mi></mstyle><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>p</mi><mi>o</mi></msup><mo>⊆</mo><msub><mi>O</mi><mi>j</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mstyle mathvariant="normal"><mi>c</mi><mi>n</mi><mi>t</mi></mstyle><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>p</mi><mrow><mi>o</mi><mo>*</mo></mrow></msup><mo>⊆</mo><msub><mi>O</mi><mi>j</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">|</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msubsup><mi>p</mi><mi>i</mi><mo>*</mo></msubsup></mrow></semantics></math> 为预测与真值位置，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mi>j</mi></msub></semantics></math> 为含遮挡 UAV 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi></semantics></math> 个区域，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>o</mi></msup><mo>,</mo><msup><mi>p</mi><mrow><mi>o</mi><mo>*</mo></mrow></msup></mrow></semantics></math> 为遮挡区预测／真值位置，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>c</mi><mi>n</mi><mi>t</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为计数函数。进一步拆为两个子目标（式 8a／8b，PDF 第 8 页）：图像域定位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>v</mi></msub><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo>;</mo><msub><mi>ω</mi><msub><mi>ρ</mi><mi>v</mi></msub></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 用图像标签监督位置与置信度；统一坐标系下的 3D 定位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>r</mi></msub><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo>;</mo><msub><mi>ω</mi><msub><mi>ρ</mi><mi>r</mi></msub></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> <strong>无人工标签</strong>，通过“最大化其对下一时刻像素级定位结果的增益”实现自监督。</p>
+<h3 id="astnet投射注意力统一结构">4.3 ASTNet：投射注意力（统一结构）</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>常规自注意力的 Q/K/V 同源，无法匹配异构特征。投射注意力把<strong>位置型（具方向性）特征作 Query</strong>、<strong>可分类型特征作 Key 与 Value</strong>；把 K 重塑为 1D 并按 Q 元素数扩展，使每个 K 元素与所有 Q 元素逐一匹配（式 9，PDF 第 6 页）：</p>
+<p><span class="math display">$$
+A=\sigma\!\left(Q\times\left(\mathrm{reshape}(K)\otimes \mathbf{1}_Q\right)\right),\qquad e_{pa}=A\cdot V \tag{10}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi></semantics></math> 为 sigmoid、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊗</mo></semantics></math> 为扩展、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi></semantics></math> 为注意力图。因匹配后各元素<strong>相互独立而非交叉相关</strong>，作者弃用 softmax 改用 sigmoid 独立归一化；增强用点乘完成。三个融合任务共用该结构，仅通过“注意力元素提取方法”形成三种任务定制形式（Fig. 4，PDF 第 8 页）。</p>
+<p><strong>B. 模态导向跨模态融合</strong>（PDF 第 7—8 页）：雷达有两类干扰——回波相位误差造成坐标偏差、每个雷达坐标不具分类能力。用权重共享 MLP 分三维提取相对坐标特征（式 11）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>M</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>b</mi><mi>r</mi></msub><mo form="prefix" stretchy="false">[</mo><mo>:</mo><mo>,</mo><mn>0</mn><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo>;</mo><msub><mi>M</mi><mi>y</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>b</mi><mi>r</mi></msub><mo form="prefix" stretchy="false">[</mo><mo>:</mo><mo>,</mo><mn>1</mn><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo>;</mo><msub><mi>M</mi><mi>z</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>b</mi><mi>r</mi></msub><mo form="prefix" stretchy="false">[</mo><mo>:</mo><mo>,</mo><mn>2</mn><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mspace width="0.167em"></mspace><mi>σ</mi></mrow></semantics></math>，分维提取校正俯仰／方位误差、共享权重校正距离误差；再用 3×1 卷积把每个 3D 坐标压成 1D 特征（式 12）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>r</mi><mi>b</mi></mrow></msub><mo form="prefix" stretchy="false">[</mo><mi>i</mi><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mstyle mathvariant="normal"><mi>C</mi><mi>o</mi><mi>n</mi><mi>v</mi></mstyle><mi>i</mi><mrow><mn>3</mn><mo>×</mo><mn>1</mn></mrow></msubsup><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>r</mi></msub><mo form="prefix" stretchy="false">[</mo><mi>i</mi><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，便于与视觉融合。视觉侧用轻量 <strong>ShuffleNet</strong> 避免过度下采样以保留小目标。Query 由 1×1 卷积重组雷达特征得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>m</mi></msub><mo>=</mo><msub><mstyle mathvariant="normal"><mi>C</mi><mi>o</mi><mi>n</mi><mi>v</mi></mstyle><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>r</mi><mi>b</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 13）；Key 由 <strong>CEBlock</strong>（残差编解码的通道编码块，把位置信息编入每个特征通道）生成（式 14）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>e</mi><mi>b</mi></mrow></msub><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><mstyle mathvariant="normal"><mi>F</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>e</mi><mi>x</mi></msub><mo>;</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为位置编码；Value 由 1×1 卷积从视觉特征生成。</p>
+<p><strong>C. UAV 运动导向跨视角融合</strong>（PDF 第 8—9 页，Fig. 6）：利用 UAV 的 3D 飞行与<strong>速度上限</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi></semantics></math>，在采样间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub></semantics></math> 下每架 UAV 有固定可达球域（式 15）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>p</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mrow><mn>3</mn><mi>D</mi></mrow></msubsup><mo>∈</mo><mrow><mo form="prefix" stretchy="true">{</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="infix" stretchy="true">|</mo><mspace width="0.222em"></mspace><munderover><mo>∑</mo><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><mn>2</mn></munderover><msup><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>x</mi><mi>d</mi></msub><mo>−</mo><msubsup><mi>p</mi><mrow><mi>t</mi><mi>′</mi><mo>,</mo><mi>i</mi></mrow><mrow><mn>3</mn><mi>D</mi></mrow></msubsup><mo form="prefix" stretchy="false">[</mo><mi>d</mi><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mo>≤</mo><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>t</mi><mi>′</mi><mo form="postfix" stretchy="false">)</mo><mo>⋅</mo><msub><mi>T</mi><mi>s</mi></msub><mo>⋅</mo><mi>v</mi><mo form="postfix" stretchy="true">}</mo></mrow></mrow></semantics></math></p>
+<p>即以历史位置为心、半径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>t</mi><mi>′</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>T</mi><mi>s</mi></msub><mi>v</mi></mrow></semantics></math> 的球。若下一间隔预测区域内无 UAV（遮挡／漏定位），则保留该区域并把半径增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mi>v</mi></mrow></semantics></math> 并入后续估计（Fig. 6 给出正常更新、扩张、新增、超时、同时扩张五种协议）。跨视角投射注意力需匹配 3D 坐标与 2D 特征，故设计含距离信息的 Query 生成（1×1 卷积嵌入各坐标分量距离 → 3×1 卷积融合 → 1×1 卷积扩展到视觉特征空间）得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>v</mi></msub></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>v</mi></msub></semantics></math> 由基于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mrow><mi>m</mi><mi>p</mi><mi>a</mi></mrow></msub></semantics></math> 的 CEBlock 生成；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>v</mi></msub></semantics></math> 由 1×1 卷积 + GELU 重组；由式 9—10 得融合动态视角特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mrow><mi>v</mi><mi>p</mi><mi>a</mi></mrow></msub></semantics></math>。</p>
+<p><strong>D. 跨域定位</strong>（PDF 第 9 页）：2D 侧用 <strong>FPN + PAN</strong> 三尺度定位，经 NMS 排除无效位置输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（细节见 [39]）。3D 侧因相机参数变化与深度不确定，直接逆透视变换困难，改用<strong>跨坐标投射注意力</strong>：把估计的 UAV 运动（projection query）与视觉定位结果（projection key）对齐得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Γ</mi></semantics></math>，再乘 <strong>Fastdepth</strong> [40] 估计的深度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi></semantics></math>，最后由式 6 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>P</mi><mrow><mn>3</mn><mi>D</mi></mrow></msup></semantics></math>。</p>
+<p><strong>E. 训练与损失</strong>（PDF 第 9 页）：雷达标签缺失（实际难区分目标与干扰），故端到端训练——图像标签监督 2D 定位，3D 定位自监督。2D 用 GIoU 损失 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>p</mi></msub></semantics></math>，置信度用预测与真值置信度的交叉熵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>c</mi></msub></semantics></math>；时空融合损失用<strong>三元掩码</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>l</mi><mi>a</mi><mi>b</mi><mi>e</mi><mi>l</mi></mrow></msub></semantics></math>（无 UAV 区 = 0、单 UAV 区 = 1、多 UAV 重叠区 = UAV 数量）与 SSIM [41] 约束融合特征结构（式 16）：</p>
+<p><span class="math display">$$
+L_s=\tfrac12\,\mathrm{SSIM}(e_{mpa},M_{label})+\tfrac12\,\mathrm{SSIM}(e_{vpa},M_{label}),\qquad L=\lambda_1L_p+\lambda_2L_c+\lambda_3L_s \tag{17}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></semantics></math> 为损失权重，<strong>取值原文未报告</strong>；按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi></semantics></math> 梯度下降反传更新。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">在自采外场数据上，遮挡组 mAP 88.7%，非遮挡组 89.8%，推理速度 20.2 FPS。</p><h3 id="平台数据与设置">5.1 平台、数据与设置</h3>
+<p>&lt;!– Page 10 –&gt;</p>
+<p><strong>性质判定</strong>：本文为<strong>真实外场实验（实际搭建的车载定位系统）+ 真实采集数据集评测</strong>；<strong>原文未报告任何仿真实验</strong>。平台在巡逻厢式车顶部加装传感器支架与云台，车内改装容纳基于 <strong>NVIDIA RTX3060</strong> 的边缘终端；相机、相控阵脉冲多普勒雷达、GPS 以固定相对位置安装在支架上，作者称系统可方便迁移到其他车辆（Fig. 7，PDF 第 10 页）。在<strong>三条空域、两条巡逻路径</strong>上作业，巡逻覆盖面积<strong>超过 1 km²</strong>。</p>
+<p><strong>集群 UAV 与数据</strong>（Fig. 8，PDF 第 10 页）：采用 <strong>4 类</strong>不同尺寸 UAV——DJI Phantom 4、DJI Air 2 及两款定制 UAV；采集 <strong>10 条定位数据流、总时长超过 2.1 小时</strong>，UAV 与巡逻车距离 <strong>300—800 m</strong>，每条巡逻路径各采 5 条流；从中选取 <strong>12,000 帧</strong>构成数据集。挑战条件占比（TABLE II，PDF 第 10 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>条件</th>
+<th style="text-align: right;">Occluded</th>
+<th style="text-align: right;">Obscure</th>
+<th style="text-align: right;">Dense</th>
+<th style="text-align: right;">Complex background</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>比例</td>
+<td style="text-align: right;">14.3%</td>
+<td style="text-align: right;">23.6%</td>
+<td style="text-align: right;">28.6%</td>
+<td style="text-align: right;">19.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>（四项合计 85.6%，其余比例原文未说明。）</p>
+<p><strong>划分与标注</strong>（PDF 第 10 页）：两种划分——性能评估按 80%/20% 划训练／测试，<strong>从每条序列随机采样</strong>，同时保证各挑战场景分布相近；泛化评估把 path I 与 path II 数据分别划分训练／测试（记为 I、II）做迁移测试。所有图像中的 UAV 位置均标注，<strong>雷达数据不标注</strong>；提供“标注遮挡 UAV（Occlude）”与“不标注遮挡 UAV（Non-occlude）”两套标注；因 ASTNet 需时空融合，训练与测试时每条数据另提供上一时刻的定位结果。</p>
+<p><strong>传感器参数</strong>（TABLE III，PDF 第 11 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>器件</th>
+<th>型号</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可见光相机</td>
+<td>P20A1POE</td>
+<td>1920×1080，25 FPS，变焦 1–23</td>
+</tr>
+<tr class="even">
+<td>相控阵脉冲多普勒雷达</td>
+<td>D6000</td>
+<td>15.6 GHz，帧率原文排版为“1 6 FPS”（疑为 1/6 FPS）</td>
+</tr>
+<tr class="odd">
+<td>GPS 接收机</td>
+<td>原文未报告（Type -）</td>
+<td>10 FPS</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>训练与基线</strong>（PDF 第 10 页）：训练 200 episodes；三个网络优化器均为 Adam [42]；ShuffleNet 骨干沿用 [43] 设置；MOSSNet 中用 3 个 Res3DBlock 与 4 个特征融合块（<strong>MOSSNet 原文未定义</strong>）。基线含 5 种视觉方法（两阶段、单阶段、轻量、NAS、注意力类）、2 种雷达方法（CA-CFAR+DBSCAN、GO-CFAR+DBSCAN，[46][47]）、3 种融合方法（CRFNet [48]、FusionNet [49] 为特征级，SSFR [50] 为雷达点级）。5 个指标：<strong>mAP、Precision、Recall、FPS、IoU</strong>；判定为 UAV 的阈值是 <strong>IoU &gt; 0.6</strong>。</p>
+<h3 id="主结果">5.2 主结果</h3>
+<p><strong>TABLE IV（单模态对比，单位 %／FPS，PDF 第 11 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">Precision Non-occlude</th>
+<th style="text-align: right;">Occlude</th>
+<th style="text-align: right;">Recall Non</th>
+<th style="text-align: right;">Occlude</th>
+<th style="text-align: right;">mAP Non</th>
+<th style="text-align: right;">Occlude</th>
+<th style="text-align: right;">Speed (FPS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLOv5</td>
+<td style="text-align: right;">91.5</td>
+<td style="text-align: right;">67.6</td>
+<td style="text-align: right;">73.1</td>
+<td style="text-align: right;">42.4</td>
+<td style="text-align: right;">72.1</td>
+<td style="text-align: right;">67.4</td>
+<td style="text-align: right;">31.4</td>
+</tr>
+<tr class="even">
+<td>Faster-RCNN</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">66.1</td>
+<td style="text-align: right;">74.0</td>
+<td style="text-align: right;">51.3</td>
+<td style="text-align: right;">75.2</td>
+<td style="text-align: right;">68.5</td>
+<td style="text-align: right;">18.6</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5-lite</td>
+<td style="text-align: right;">94.8</td>
+<td style="text-align: right;">69.0</td>
+<td style="text-align: right;">70.2</td>
+<td style="text-align: right;">35.9</td>
+<td style="text-align: right;">72.6</td>
+<td style="text-align: right;">66.6</td>
+<td style="text-align: right;">36.1</td>
+</tr>
+<tr class="even">
+<td>YOLO-NAS</td>
+<td style="text-align: right;">94.2</td>
+<td style="text-align: right;">68.7</td>
+<td style="text-align: right;">73.7</td>
+<td style="text-align: right;">53.3</td>
+<td style="text-align: right;">74.5</td>
+<td style="text-align: right;">64.8</td>
+<td style="text-align: right;">14.7</td>
+</tr>
+<tr class="odd">
+<td>RT-DETR</td>
+<td style="text-align: right;">97.4</td>
+<td style="text-align: right;">69.7</td>
+<td style="text-align: right;">72.9</td>
+<td style="text-align: right;">66.2</td>
+<td style="text-align: right;">77.3</td>
+<td style="text-align: right;">69.7</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+<tr class="even">
+<td>CA-CFAR+DBSCAN</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">63.7</td>
+<td style="text-align: right;">62.0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">5.7</td>
+</tr>
+<tr class="odd">
+<td>GO-CFAR+DBSCAN</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">64.6</td>
+<td style="text-align: right;">61.7</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">5.9</td>
+</tr>
+<tr class="even">
+<td><strong>Proposed ASTNet</strong></td>
+<td style="text-align: right;"><strong>93.8</strong></td>
+<td style="text-align: right;"><strong>93.0</strong></td>
+<td style="text-align: right;"><strong>85.2</strong></td>
+<td style="text-align: right;"><strong>83.7</strong></td>
+<td style="text-align: right;"><strong>89.8</strong></td>
+<td style="text-align: right;"><strong>88.7</strong></td>
+<td style="text-align: right;"><strong>20.2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>（“–” 为原表空缺。）作者结论（PDF 第 11 页）：标注遮挡数据时视觉方法 mAP 最多下降 6.7%，ASTNet 原文称“仅下降 0.7%”（按表 IV 数值为 89.8% → 88.7%、差 1.1 个百分点，<strong>口径原文未说明</strong>）；雷达类方法 precision 极低（3.0—3.5%）但 recall 较高（约 62—65%），源于分类能力弱而定位运动目标能力强。</p>
+<p><strong>TABLE V（雷达—视觉融合方法对比，PDF 第 11 页）</strong>：Calibration 列中 “!” 表示依赖标定、“#” 表示免标定；数值列按 TABLE IV 口径（Non-occlude／Occlude × Precision／Recall／mAP）与 Speed 排列，原表头 “Single Occlude” 排版混乱。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>标定</th>
+<th style="text-align: right;">Precision Non / Occ</th>
+<th style="text-align: right;">Recall Non / Occ</th>
+<th style="text-align: right;">mAP Non / Occ</th>
+<th style="text-align: right;">Speed (FPS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRFNet</td>
+<td>!</td>
+<td style="text-align: right;">60.2 / 53.9</td>
+<td style="text-align: right;">54.6 / 53.4</td>
+<td style="text-align: right;">50.1 / 49.7</td>
+<td style="text-align: right;">18.2</td>
+</tr>
+<tr class="even">
+<td>FusionNet</td>
+<td>!</td>
+<td style="text-align: right;">58.1 / 56.7</td>
+<td style="text-align: right;">51.1 / 52.1</td>
+<td style="text-align: right;">50.4 / 48.2</td>
+<td style="text-align: right;">16.8</td>
+</tr>
+<tr class="odd">
+<td>SSFR</td>
+<td>!</td>
+<td style="text-align: right;">57.3 / 50.5</td>
+<td style="text-align: right;">71.1 / 62.3</td>
+<td style="text-align: right;">58.2 / 53.1</td>
+<td style="text-align: right;">18.7</td>
+</tr>
+<tr class="even">
+<td><strong>Proposed ASTNet</strong></td>
+<td>#</td>
+<td style="text-align: right;"><strong>93.8 / 93.0</strong></td>
+<td style="text-align: right;"><strong>85.2 / 83.7</strong></td>
+<td style="text-align: right;"><strong>89.8 / 88.7</strong></td>
+<td style="text-align: right;"><strong>20.2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>作者归因：固定标定参数在<strong>视角变化 + 相机旋转</strong>场景下失效，故标定类方法精度很低；ASTNet 依自适应匹配适应动态视角，且省去标定过程、节省定位时间（PDF 第 11 页）。</p>
+<p><strong>定位距离误差与复杂度</strong>（Fig. 9—10，PDF 第 11—12 页）：视觉方法 IoU 高于现有雷达—视觉方法，因标定误差与雷达感知误差放大定位误差；ASTNet 从“投射注意力的软加权跨模态融合（而非基于雷达的硬监督）”与“UAV 运动区域预测带来更显著特征”两方面降误差。雷达方法用 UAV 控制端 <strong>IMU</strong> 信息（并考虑 IMU 定位误差）给出物理定位距离误差，误差可<strong>超过 UAV 尺寸</strong>，源于测向误差与空间信号干扰。Fig. 10 以 <strong>20 FPS 为实时判据</strong>比较推理速度与模型大小：ASTNet 因三个融合过程模型较大，但仍达 20.2 FPS；Faster-RCNN、YOLO-NAS、RT-DETR 与 CFAR 类方法不达实时。</p>
+<p><strong>挑战条件与遮挡类型</strong>（Fig. 12—13，PDF 第 12—13 页）：条件分“不可见类”（occluded、complex background）与“混淆类”（obscure、dense）；现有方法在混淆类以召回下降为代价有一定适应性，在不可见类 precision/recall 大幅下降，ASTNet 凭时空感知与运动预测保持较高精度。遮挡分相互遮挡、小型设施遮挡、长期建筑遮挡：前两者影响小；长期遮挡下 ASTNet <strong>短期（&lt; 15 s）可预测 UAV 位置，长期（&gt; 15 s）只给出可能的飞行范围</strong>，引导巡逻车换视角重捕获；因输出是区域而非点，作者把 IoU 转换为“UAV 区域与真值中心的最大距离”来评估。</p>
+<p><strong>泛化与特征可视化</strong>（Fig. 14—16，PDF 第 13 页）：按巡逻路径互做迁移（I：path I 训练→path II 测试；II：反向），初始与最终迁移结果差异小、收敛快；训练图像数在 <strong>&gt; 8,400</strong> 后 mAP 收敛（测试范围 6,000—9,600），作者据此称不需大量标注图像。Fig. 16 显示跨模态融合提升 UAV 区域显著性并压低背景，跨视角融合进一步收缩潜在区域。</p>
+<h3 id="消融">5.3 消融</h3>
+<p>&lt;!– Page 14 –&gt;</p>
+<p><strong>TABLE VI（各单元贡献，Occlude 口径，PDF 第 14 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>配置</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">mAP</th>
+<th style="text-align: right;">FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Proposed ASTNet</strong></td>
+<td style="text-align: right;"><strong>93.0%</strong></td>
+<td style="text-align: right;"><strong>83.7%</strong></td>
+<td style="text-align: right;"><strong>88.7%</strong></td>
+<td style="text-align: right;">20.2</td>
+</tr>
+<tr class="even">
+<td>– without cross-modal fusion</td>
+<td style="text-align: right;">82.7%</td>
+<td style="text-align: right;">73.1%</td>
+<td style="text-align: right;">76.2%</td>
+<td style="text-align: right;">22.6</td>
+</tr>
+<tr class="odd">
+<td>– without cross-view fusion</td>
+<td style="text-align: right;">76.1%</td>
+<td style="text-align: right;">60.7%</td>
+<td style="text-align: right;">66.5%</td>
+<td style="text-align: right;">23.2</td>
+</tr>
+<tr class="even">
+<td>– without cross-domain positioning</td>
+<td style="text-align: right;">83.8%</td>
+<td style="text-align: right;">77.6%</td>
+<td style="text-align: right;">80.6%</td>
+<td style="text-align: right;">25.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>正文（PDF 第 13 页）称：跨模态融合使 recall 提升 10.6%（与表 VI 的 83.7−73.1 = 10.6 个百分点一致）；跨视角融合使 mAP 提升 23.2%、3D 定位单元使 mAP 提升 18.1%（按表 VI 分别为 22.2 与 8.1 个百分点，<strong>原文表述与表值口径不符，疑有笔误</strong>）。作者另指出各单元耗时相近、融合过程占主要计算，跨域定位因需遍历特征图略慢，但每个单元只带来小幅 FPS 损失（PDF 第 14 页）。</p>
+<p><strong>讨论与结论</strong>（PDF 第 14 页）：作者区分“集群 UAV”与“多 UAV”——集群具备协同能力，可通过编队（前机遮挡、利用视场物体）规避监控，隐蔽性更高，且间距可近可远，要求更细粒度定位与更高适应性。车载系统优势为广域巡逻、高灵活、载荷多样、长续航；短期靠时空跨模态融合预测位置缓解遮挡，长期给出飞行范围估计并让巡逻车主动调整感知位置换视角重捕获；可与多巡逻车协同或分布式固定监测设施结合（<strong>本文未实现</strong>）。相比蜂窝网络（视角静态、易被编队欺骗、依赖固定基础设施、应急部署贵）与 UAV 载体（载荷有限、续航多 &lt; 30 min、全向感知盲区），车载平台更适合长期广域定位。网络方面，本设计用车载计算、感知结果<strong>有线</strong>直传；与其它设备联动只需传决策级位置结果；若车上无计算设备，方法支持 WiFi／毫米波／802.11bd 等协议低时延传输图像与雷达信息（PDF 第 14 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">观测对象是无人机群。遮挡组和无遮挡组适合分别作为关联难度对照。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 9 –&gt;</p>
+<ul>
+<li>雷达标签缺失（实际难区分目标与干扰），3D 定位只能自监督（PDF 第 9 页）。</li>
+<li>相机参数变化与深度不确定使直接逆透视变换困难，需借 Fastdepth 与跨坐标注意力（PDF 第 9 页）。</li>
+<li>三个融合过程使模型偏大（Fig. 10，PDF 第 12 页）。</li>
+<li>长期遮挡（&gt; 15 s）只能给出可能飞行范围而非精确位置（PDF 第 13 页）。</li>
+<li>系统可与多巡逻车协同、分布式固定设施结合以扩大覆盖、缩短巡逻时间，但<strong>本文未实现</strong>（PDF 第 14 页）。</li>
+<li>固定标定在视角变化与相机旋转下失效（对基线的批评，亦界定本方法适用前提）（PDF 第 11 页）。</li>
+<li><strong>原文未设置独立的未来工作段落</strong>。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>原文内部数值不一致，影响可复现性</strong>：贡献部分称“five types of UAVs”“nine clustering UAVs sensing streams”（PDF 第 2 页），实验部分称“four types of UAVs”“10 positioning data streams”（PDF 第 10 页）；“定位精度最多提升 18.2%”（PDF 第 2 页）与 TABLE IV 的口径未说明；“ASTNet 仅下降 0.7%”（PDF 第 11 页）与表值 1.1 pp 不符；消融所述 23.2%／18.1%（PDF 第 13 页）与 TABLE VI 的 22.2／8.1 pp 不符。</li>
+<li><strong>关键超参未报告</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></semantics></math>、速度上限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi></semantics></math>、采样间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub></semantics></math>、雷达采样时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>a</mi></msub></semantics></math>、距离分辨率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi></semantics></math>、CEBlock 结构、200 episodes 的 batch size／学习率、NMS 阈值、mAP 的 IoU 口径（仅给出“判为 UAV 需 IoU &gt; 0.6”）<strong>原文均未报告</strong>。</li>
+<li><strong>术语与排版问题</strong>：MOSSNet 在实验设置中突然出现而未定义；SSFR／SFFR 混用；式 1 的 “<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>δ</mi></mrow></semantics></math>”、式 8a／8b 排版残缺；TABLE V 表头 “Single Occlude” 混乱；TABLE III 雷达帧率 “1 6 FPS” 不清；Fig. 10 的散点数值（14.7／1.7／162.5／244.5／366.8 等）无完整坐标与图注对应关系。</li>
+<li><strong>评测统计与泄漏风险</strong>：12,000 帧、2.1 小时、两条路径、单车单场地；80/20 明确“从每条序列随机采样”（PDF 第 10 页），相邻帧极可能跨训练／测试，存在时间泄漏；泛化仅两条路径互换；未报告多次运行、置信区间或显著性检验。</li>
+<li><strong>3D 定位缺独立定量验证</strong>：3D 分支无人工标签、靠自监督，Fig. 9 只给定性 IoU／物理误差对比，<strong>未报告 3D 位置误差的数值表</strong>；雷达物理误差以 UAV 控制端 IMU 为参照，“考虑 IMU 误差”却未量化。</li>
+<li><strong>对比公平性</strong>：标定类基线在“动态视角 + 旋转相机”下仍使用固定标定参数，等于置于不利设定，缺“重新标定／在线标定”的对照；ASTNet 额外使用历史帧定位结果，而视觉基线为单帧输入，信息量不对等；雷达类基线的 3.0% precision 也说明其未做必要的杂波／分类适配。</li>
+<li><strong>实时性余量极小</strong>：20.2 FPS 刚过自定 20 FPS 阈值；TABLE VI 显示去掉融合单元可到 22.6—25.4 FPS，实时性对模块裁剪敏感；RTX3060 车载终端的功耗、温升、长时运行稳定性，以及“无车载计算设备时无线传输”的实测延迟<strong>原文未报告</strong>。</li>
+<li><strong>任务语境边界</strong>：实验对象为配合飞行的自有 UAV 集群；未报告真实非合作／对抗性集群、电磁干扰、夜间、雨雾等恶劣条件；本文属<strong>反无人机监控</strong>，与海事／水面感知无关。</li>
+<li>以上为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>“以匹配替代标定”对动平台协同最有价值</strong>：空海协同中 UAV 与 USV 均在运动、视角持续变化，外参与时间基准难以保持精确；本文证明把跨模态融合写成特征级自适应匹配（式 3、9—10）比固定标定更鲁棒（PDF 第 2、11 页）。这与 AMGT 类工作中“相对拓扑优于绝对坐标”的结论互为佐证。</li>
+<li><strong>“预测 → 换视角 → 重捕获”闭环可移植为跨平台调度</strong>：移动平台主动调整观测位置、并对长期遮挡输出区域而非点（PDF 第 13—14 页），可直接映射为“一方被遮挡／丢失时由 UAV 或 USV 补视角”的协同策略；区域级输出比强行给点更诚实。</li>
+<li><strong>速度上限先验是低成本的跨平台关联门控</strong>：式 15 的球形可达域 + 遮挡时半径递增，可替代复杂的坐标统一，用于空海异构轨迹的时序关联；但依赖“速度有上界”假设，对高速目标或强机动需重新设计。</li>
+<li><strong>异构模态注意力的统一模板</strong>：位置型特征作 Q、可分类型特征作 K/V、sigmoid 独立归一化（PDF 第 6 页），为“雷达点 / AIS 轨迹 / 图像块”三类异构输入的融合提供可直接借鉴的结构，尤其适合雷达点稀疏、图像特征密集的不对称场景。</li>
+<li><strong>雷达无标签时的自监督路径</strong>：三元掩码 + SSIM 结构损失（式 16）与“3D 靠下一时刻 2D 增益自监督”（式 8b），适合同样缺乏 3D／雷达真值的空海数据集，可缓解标注成本。</li>
+<li><strong>边缘推理 + 决策级回传</strong>：把融合放在平台本地、只回传位置结果（PDF 第 14 页），契合空海链路带宽受限的现实；但本文实测为车载<strong>有线</strong>传输，无线协同场景仅“支持”而未验证，迁移前需补链路实测。</li>
+<li><strong>不可外推的边界</strong>：本文是“车（地）—空”反 UAV 监控，非“空—海”协同；目标为小型 UAV、距离 300—800 m、覆盖 &gt; 1 km²、陆地巡逻车，传感器为 15.6 GHz 脉冲多普勒雷达 + 可见光相机；<strong>无海杂波、无水面平台运动、无 AIS／身份融合、无跨介质视角</strong>。其 88.7% mAP 与 20.2 FPS 不能作为空海协同系统的性能预期。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">引用遮挡结果优先采用表中的绝对数值。比较时记录 Radar 的有效观测周期、相机帧率和平台位姿变化。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+复现硬件：巡逻车顶部支架 + 云台；P20A1POE 相机（1920×1080／25 FPS／1–23 变焦）、D6000 相控阵脉冲多普勒雷达（15.6 GHz）、GPS（10 FPS）、NVIDIA RTX3060 车载边缘终端；澄清 TABLE III 雷达帧率 “1 6 FPS” 的真实值（PDF 第 10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现采集：3 条空域 × 2 条巡逻路径，覆盖 &gt; 1 km²；4 类 UAV（DJI Phantom 4、DJI Air 2、两款定制）；10 条流／&gt; 2.1 小时／300—800 m／12,000 帧；核对贡献部分“5 类 UAV／9 条流”与实验部分“4 类／10 条流”的不一致（PDF 第 2、10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标注与划分：图像全标注、雷达不标注；Occlude／Non-occlude 两套标签；每条数据附上一时刻定位结果；80%/20% 按序列随机采样（<strong>建议改为按时间切分以排除泄漏</strong>）与 path I／path II 迁移划分（PDF 第 10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现雷达预处理：式 1 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>s</mi><mi>d</mi></mrow></msub></semantics></math> 和差测角、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>P</mi><mi>D</mi><mi>P</mi></mrow></msub></semantics></math> 脉冲多普勒测距、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>C</mi><mi>F</mi><mi>A</mi><mi>R</mi></mrow></msub></semantics></math> 静止目标滤除，输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo>,</mo><mi>γ</mi><mo>,</mo><mi>D</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；补齐 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi></semantics></math>、CFAR 门限等原报告缺失参数（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现时域对齐与统一坐标系：动态雷达—图像对齐（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>t</mi><mo>−</mo><msub><mi>T</mi><mi>a</mi></msub><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 内最近全距扫描）；式 2 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><mo form="prefix" stretchy="false">(</mo><msub><mo>ς</mo><mi>t</mi></msub><mo>−</mo><msub><mo>ς</mo><msub><mi>t</mi><mn>0</mn></msub></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现投射注意力：式 9 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>r</mi><mi>e</mi><mi>s</mi><mi>h</mi><mi>a</mi><mi>p</mi><mi>e</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo><mo>⊗</mo><msub><mstyle mathvariant="bold"><mn>1</mn></mstyle><mi>Q</mi></msub></mrow></semantics></math> + sigmoid 独立归一化、式 10 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>⋅</mo><mi>V</mi></mrow></semantics></math>；三种任务定制的元素提取方式（PDF 第 6、8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现跨模态分支：式 11 权重共享 MLP 分三维提取、式 12 的 3×1 卷积压维、ShuffleNet 视觉骨干、式 13 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>m</mi></msub></semantics></math>、式 14 的 CEBlock 生成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>m</mi></msub></semantics></math>、1×1 卷积生成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>m</mi></msub></semantics></math>（PDF 第 7—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现跨视角分支：式 15 球形可达域（需自行设定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub></semantics></math>）、Fig. 6 的 5 种区域更新协议、含距离信息的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>v</mi></msub></semantics></math> 生成、CEBlock 生成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>v</mi></msub></semantics></math>、GELU 重组 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>v</mi></msub></semantics></math>（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现跨域定位：FPN + PAN 三尺度 + NMS 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup><mo>,</mo><mo>Pr</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>p</mi><mrow><mn>2</mn><mi>D</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；跨坐标投射注意力求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Γ</mi></semantics></math>、Fastdepth 求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi></semantics></math>、式 6 逆透视变换得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>P</mi><mrow><mn>3</mn><mi>D</mi></mrow></msup></semantics></math>（PDF 第 9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现训练：200 episodes、Adam；GIoU 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>p</mi></msub></semantics></math>、置信度交叉熵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>c</mi></msub></semantics></math>、式 16 三元掩码 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>l</mi><mi>a</mi><mi>b</mi><mi>e</mi><mi>l</mi></mrow></msub></semantics></math> + SSIM 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>s</mi></msub></semantics></math>、式 17 加权的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi></semantics></math>；补齐 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></semantics></math>、batch size、学习率（PDF 第 9—10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现评测：mAP／Precision／Recall／FPS／IoU（IoU &gt; 0.6 判为 UAV）；复算 TABLE IV、TABLE V、TABLE VI 及 Fig. 9—16；20 FPS 实时判据（PDF 第 10—14 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现基线：YOLOv5／Faster-RCNN／YOLOv5-lite／YOLO-NAS／RT-DETR、CA-CFAR+DBSCAN／GO-CFAR+DBSCAN、CRFNet／FusionNet／SSFR；<strong>建议补充“重新标定／在线标定”的公平对照</strong>（PDF 第 10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原报告缺失项：正式卷期页码、代码／数据／许可协议；3D 定位误差的独立数值表与真值方案；IMU 参照误差量化；多次运行与显著性检验、置信区间；功耗／温升／长时运行与无线链路实测延迟；对抗性集群、夜间与恶劣天气评测；核对并澄清 18.2%／0.7%／23.2%／18.1% 等提升幅度口径及 MOSSNet 定义。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

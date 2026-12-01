@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search</h1><p class="meta">Saad Saoud 等 · Journal of Field Robotics · 2026</p>
+    <div class="paper-links"><a href="https://onlinelibrary.wiley.com/doi/10.1002/rob.70048" target="_blank" rel="noopener noreferrer">论文原文与出处</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Real‐time vessel detection in maritime environments is crucial for diverse applications requiring speed and accuracy. Static camera views often introduce blind spots, compromising detection efficiency. This paper proposes a novel, real‐time UAV‐based system that uses a dynamic camera control strategy to address this limitation. This strategy leverages pre‐defined search patterns, historical data (if available), and real‐time sensor information (e.g., radar or LiDAR) to dynamically adjust the UAV&#x27;s camera gimbal angles. This ensures comprehensive search area coverage while minimizing the risk of undetected vessels. Beyond dynamic camera control, our system incorporates a unique feature‐based prioritization scheme for real‐time target vessel identification. This scheme analyzes features extracted from captured images, including object size and shape. Additionally, movement analysis helps distinguish stationary objects from potential vessels. The combined approach of dynamic camera control and feature‐based prioritization offers significant advantages. Firstly, it enhances search efficiency by systematically scanning the area and prioritizing promising candidates based on dynamic camera adjustments and feature analysis. Secondly, it improves detection accuracy by employing feature similarity (cosine similarity with a reference vessel stored in the system using a ResNet50 module) to reduce false positives and expedite target identification, especially in scenarios with multiple vessels. A comprehensive evaluation process has been conducted to validate the effectiveness of our proposed system in diverse simulated and real‐world environments encompassing various conditions (weather, traffic density, background clutter). The results from this evaluation are highly promising and suggest the system&#x27;s strong potential for real‐time vessel detection in maritime environments.</p></details><h3>中文译文</h3><p>海上实时船舶检测需要兼顾速度和精度，固定相机视角会产生盲区。本文提出无人机动态相机控制方案，依据预设搜索模式、可用的历史数据以及雷达或 LiDAR 等实时信息调节云台角度，以扩大覆盖并减少漏检。系统还按物体尺寸和形状等图像特征优先识别候选船只，并讨论用运动信息区分船和静物。ResNet50 提取特征后，通过与预存参考船舶的余弦相似度减少假阳性、加速多船识别。仿真和真实环境评估涉及天气、交通密度与背景杂波，结果指向实时海上检测的应用潜力。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">无人机执行海上搜索时，为可能包含目标的图像区域优先分配检测预算。</p><p>用“几何约束驱动的多轮云台动态扫描”消除固定视场盲区，再用“YOLOv5 检测 + 参考船特征余弦相似度 + 时序两层过滤”对候选船实时排序确认，在 MBZIRC 海事挑战的仿真与真实场景上取得 TABLE 6 所报 AP50 99.1%、mAP50-95 80.9%、Jetson Xavier NX 单帧 19.8 ms（PDF 第 1、10、13 页）。</p>
+<ol type="1">
+<li><strong>主动扫描替代静态视场</strong>：以 geofence 几何约束推导俯仰角序列、水平 FOV、偏航范围与速度，多轮扫描强制垂直重叠以消除盲区并避免目标被跨轮切分（Algorithm 1，PDF 第 5—8 页）。</li>
+<li><strong>规则式而非学习式控制的工程取舍</strong>：TABLE 1 用 4%–7% vs &gt;25% CPU、确定性 vs 推理延迟、可解释 vs 不透明三组对比，论证边缘实时场景下解析规则的适用性（PDF 第 7 页）。</li>
+<li><strong>不依赖 AIS 的目标优先级</strong>：纯视觉／几何特征 + 参考船余弦相似度，覆盖未注册或隐蔽船（PDF 第 8 页），并明确“检测（≥32 px）”与“确认（≥128 px）”的分层门槛（PDF 第 10 页）。</li>
+<li><strong>两层误报抑制</strong>：每周期只报 Top-1 + 记录错选目标标识符与相对位置并在后续帧排除，形成时间过滤（PDF 第 9 页）。</li>
+<li><strong>仿真 + 真实世界 + 竞赛外场的三层评估</strong>（PDF 第 9、12、14 页），并按骨干与通道维度系统给出精度—时延—误报率权衡（TABLE 7）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实验重点对比检测精度和处理时间。选用的图像输入分辨率、硬件和目标尺寸都会影响吞吐。</p><p><strong>研究空白</strong>（PDF 第 2 页）：既有工作分别优化飞行路径与检测算法，但“在船舶检测过程中<strong>直接集成实时决策与目标优先级排序</strong>”仍有缺口；VTS 数据分析虽按最近会遇距离 CPA／到达时间 TCPA 排优先级，却未把这些方面直接并入实时检测方法。贡献部分（1.2，PDF 第 3 页）明确列三项：动态相机控制策略、基于特征的优先级方案、覆盖仿真与真实世界的综合评估。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">将图像检测预算优先分给可能含船的区域，以支持搜索时的精度和算力权衡。</p><h3 id="系统架构fig.-2">4.1 系统架构（Fig. 2）</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>系统由四部分组成（PDF 第 5 页）：<strong>UAV 平台 U</strong>（承载相机与机载处理单元，图注注明搜索过程中<strong>悬停静止</strong>）；<strong>吊舱相机 C</strong>（高分辨率、可控变焦）；<strong>机载处理单元 PU</strong>（执行 YOLOv5 检测、特征提取模块与相机调整控制算法）；<strong>通信模块 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>c</mi></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>g</mi></msub></semantics></math></strong>（GCS→UAV 下发 geofence 任务区数据；UAV→GCS 回传捕获图像与目标跟踪数据）。</p>
+<h3 id="动态相机控制两阶段扫描3.2fig.-3">4.2 动态相机控制：两阶段扫描（3.2，Fig. 3）</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>阶段一：轨迹规划</strong>（PDF 第 5—7 页）。输入为 UAV 原点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 与 GCS 下发的任务区多边形 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>a</mi></msub></semantics></math>；两个由识别需求导出的关键参数：</p>
+<ul>
+<li><strong>地平线长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>h</mi></msub><mo>=</mo><mn>100</mn></mrow></semantics></math> m</strong>：相机画面顶边的实际水平地面距离，即视场最远处捕获的海面宽度；由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>h</mi></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>v</mi><mi>e</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub><mi>/</mi><mi>λ</mi></mrow></semantics></math> 给出，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>v</mi><mi>e</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><mn>10</mn></mrow></semantics></math> m（目标船长）、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.1</mn></mrow></semantics></math>（宽度比），以确保水平视场至少覆盖 <strong>10 倍船长</strong>以便可靠识别（PDF 第 5—6 页）。</li>
+<li><strong>最小扫描时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow></semantics></math> s</strong>：横向扫描时稳定识别目标所需最小时长；相机水平移动速度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub></semantics></math> 过大会运动模糊，该值由<strong>经验确定</strong>（PDF 第 6 页）。</li>
+</ul>
+<p><strong>覆盖优化</strong>：迭代计算各轮俯仰角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub></semantics></math>，强制相邻扫描轮之间的垂直重叠，防止目标船被跨轮切分（例如船体下半部落在第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> 轮、上层建筑落在第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></semantics></math> 轮）。原文给出的约束为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>u</mi><mi>t</mi><mi>e</mi><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>P</mi><mi>i</mi><mi>t</mi><mi>c</mi><mi>h</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&lt;</mo><mfrac><mrow><mi>v</mi><mi>F</mi><mi>o</mi><msub><mi>V</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac></mrow></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>F</mi><mi>o</mi><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>L</mi><mi>h</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为俯仰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub></semantics></math> 处的垂直视场，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>u</mi><mi>t</mi><mi>e</mi><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>P</mi><mi>i</mi><mi>t</mi><mi>c</mi><mi>h</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>o</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>l</mi><mi>a</mi><mi>p</mi></mrow></msub></semantics></math>（重叠距离）与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>arctan</mo></semantics></math> 表达式，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>h</mi></msub><mo>=</mo><mi>h</mi><mi>/</mi><mo>tan</mo><mo form="prefix" stretchy="false">(</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 的非线性关系需用<strong>二分搜索</strong>求解（PDF 第 7 页）。<strong>该处公式排版严重残缺，函数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>o</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>l</mi><mi>a</mi><mi>p</mi></mrow></msub></semantics></math> 的完整定义原文未报告。</strong></p>
+<p>每轮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math> 为俯仰层数）输出（PDF 第 7 页）：水平 FOV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>L</mi><mi>h</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、优化俯仰角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>i</mi><mi>B</mi></msubsup></semantics></math>、受搜索多边形约束的偏航范围 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msubsup><mi>y</mi><mi>i</mi><mi>s</mi></msubsup><mo>,</mo><msubsup><mi>y</mi><mi>i</mi><mi>e</mi></msubsup><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>、以及偏航速度</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>θ</mi><mi>i</mi></msub><mi>τ</mi></mfrac></mrow></semantics></math></p>
+<p>以保证横向移动期间目标可见；环形扫描轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub></semantics></math> 由俯仰优化自然产生。<strong>Algorithm 1</strong>（PDF 第 7 页）从最近点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></semantics></math> 起，循环计算 vFoV、以二分搜索满足重叠约束得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>i</mi><mi>B</mi></msubsup></semantics></math>、再按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>c</mi><mi>u</mi><mi>r</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><mi>v</mi><mi>F</mi><mi>o</mi><msub><mi>V</mi><mi>i</mi></msub><mi>/</mi><mn>2</mn></mrow></semantics></math> 传播到下一轮，直至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>c</mi><mi>u</mi><mi>r</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>p</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></semantics></math>。作者称 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math> 在实际作业中依任务区大小与优化约束动态确定，但<strong>具体优化目标函数原文未报告</strong>。</p>
+<p><strong>控制范式选择</strong>（TABLE 1，PDF 第 7 页）：因机载算力与严格实时约束，采用<strong>规则式控制</strong>而非 RL／MPC：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>准则</th>
+<th>规则式（本文）</th>
+<th>RL/MPC 式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>实时响应</td>
+<td>基于解析规则的确定性即时俯仰／偏航更新</td>
+<td>存在推理或优化延迟；对预测漂移敏感</td>
+</tr>
+<tr class="even">
+<td>计算效率</td>
+<td>开销极小（<strong>4%–7% CPU</strong>），可支撑实时视觉模块</td>
+<td>资源需求高（<strong>&gt; 25% CPU</strong>），不兼容嵌入式</td>
+</tr>
+<tr class="odd">
+<td>可解释性</td>
+<td>几何约束导出的完全透明逻辑，无需训练</td>
+<td>策略行为不透明，改动常需重训</td>
+</tr>
+<tr class="even">
+<td>模块化集成</td>
+<td>与 YOLOv5、ResNet50 无缝，保持流水线稳定</td>
+<td>集成复杂，与感知模块争资源</td>
+</tr>
+<tr class="odd">
+<td>目标逻辑适应性</td>
+<td>评分规则可直接调整，无需重训</td>
+<td>优先级逻辑变更需重训或调策略</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者称该架构支持 <strong>10–15 FPS</strong> 稳定检测与并发特征提取，杂乱场景下<strong>端到端延迟 &lt; 1.2 s</strong>（PDF 第 7 页，指向第 4 节）；代码见 https://www.github.com/kaik24/vessel_det。</p>
+<p><strong>阶段二：相机调整</strong>（3.2.2，PDF 第 8 页）：每轮开始时吊舱把相机转至起点，设 hFoV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow></semantics></math>、俯仰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msubsup><mi>p</mi><mi>i</mi><mi>B</mi></msubsup></mrow></semantics></math>、偏航 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msubsup><mi>y</mi><mi>i</mi><mi>s</mi></msubsup></mrow></semantics></math>；扫描中沿体坐标系 B 的轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub></semantics></math> 旋转，保持 hFoV 与俯仰不变，偏航以恒速 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub></semantics></math> 从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>y</mi><mi>i</mi><mi>s</mi></msubsup></semantics></math> 连续变至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>y</mi><mi>i</mi><mi>e</mi></msubsup></semantics></math>；全程捕获图像并传 GCS。</p>
+<p><strong>Algorithm 2</strong>（PDF 第 8 页）给出完整搜索流程：输入为 MBZIRC 提供的 geofence（GPS 坐标）、参考船特征向量、阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>t</mi></msub></semantics></math>（判为目标的最小余弦相似度）；要求 UAV 从海岸起飞并<strong>悬停于 7.5 m 高度</strong>；先按 geofence 计算吊舱搜索轨迹（原点、任务区多边形、扫描轨迹、各轮区域与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>i</mi><mi>B</mi></msubsup></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mi>s</mi></msubsup><mo>→</mo><msubsup><mi>y</mi><mi>i</mi><mi>e</mi></msubsup></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub></semantics></math>），随后对每轮：转起点→转终点→YOLOv5 检测→对每个检测框裁剪并提特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi></semantics></math>→计算相似度分数</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>−</mo><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>e</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>→按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 分类；若最低 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&lt;</mo><msub><mi>t</mi><mi>t</mi></msub></mrow></semantics></math> 则判定目标、停止扫描并跟踪。流程末尾按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 排序取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>0</mn></msub></semantics></math> 为目标，继续扫描至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mn>0</mn></msub></semantics></math> 后计算并下发跟踪用偏航／俯仰角。</p>
+<h3 id="基于特征的优先级方案3.2.3fig.-4">4.3 基于特征的优先级方案（3.2.3，Fig. 4）</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>与依赖 AIS 的方法不同，本方案<strong>不依赖应答机数据</strong>，仅用光学传感器的视觉与几何特征，因而可检测 AIS 与非 AIS 船舶，覆盖未注册或隐蔽船（PDF 第 8 页）。</p>
+<p><strong>检测</strong>：预训练 YOLOv5 输出候选船的边界框与置信度（PDF 第 8 页）。</p>
+<p><strong>特征</strong>（PDF 第 8 页）：三类——<em>几何特征</em>（bbox 面积、长宽比、周长）、<em>纹理特征</em>（LBP 或 HOG）、<em>颜色特征</em>（颜色直方图或主色描述子）；与预先提供的参考船对应特征比对。摘要与结论进一步指明用 <strong>ResNet50 模块</strong>提取特征、以<strong>余弦相似度</strong>与系统内预存参考船比对（PDF 第 1、15 页）；TABLE 7 则系统评估了 ResNet18／50／101、MobileNetv3 与 128／256／512／1024 维通道配置。</p>
+<p><strong>排序与误报抑制</strong>（PDF 第 9 页）：</p>
+<ul>
+<li><em>组合分数</em>：YOLOv5 置信度与特征相似度得分的<strong>加权平均</strong>，权重按两者相对重要性调整（<strong>具体权重原文未报告</strong>）。</li>
+<li><em>优先级排序</em>：按组合分数<strong>降序</strong>排列，高分者优先进入后续调查。</li>
+<li><em>两层过滤</em>：① 每个分析周期只保留排名第一的船用于报告；② 若选中的是“视觉相似但错误”的船，记录其标识符与相对位置，并在后续帧中排除，形成时间过滤以渐进精化识别。</li>
+</ul>
+<p><strong>需注意的口径矛盾</strong>：Algorithm 2 用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>−</mo><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>e</mi></mstyle></mrow></semantics></math>（距离）并取<strong>最低</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&lt;</mo><msub><mi>t</mi><mi>t</mi></msub></mrow></semantics></math> 判目标，输入说明却称 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>t</mi></msub></semantics></math> 为“最小余弦相似度”，3.2.3 又按组合分数<strong>降序</strong>取最高；三者方向不一致，原文未统一（PDF 第 8—9 页）。此外摘要与贡献／结论宣称的“运动分析区分静止物与船”“红外热特征”“雷达／LiDAR 实时反馈调整云台”（PDF 第 1、3、15 页），在 3.2.3 与 Algorithm 1/2 中<strong>均无对应算法实现</strong>，平台清单亦无红外传感器，应视为设计愿景而非已验证功能。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">实验比较检测精度和运行时间，可用于估计小目标海上搜索的处理代价。</p><h3 id="实验性质三类齐全需明确区分">5.1 实验性质（三类齐全，需明确区分）</h3>
+<p><strong>本文是 6 篇中唯一同时报告仿真、数据集评测与真实外场实验者</strong>：</p>
+<ul>
+<li><strong>仿真测试</strong>：使用 <strong>MBZIRC Maritime Grand Challenge 仿真器</strong>，4.1 明确称“两管齐下的评估：真实世界测试与仿真测试”（PDF 第 9 页）；TABLE 5 为仿真结果（PDF 第 12 页）；自建数据集中 <strong>20% 为仿真器生成</strong>序列（PDF 第 10 页）。</li>
+<li><strong>数据集评测</strong>：公开 <strong>SeaShips</strong>（7,000 张标注图，1920×1080，6 类船，TABLE 2 给出环境构成，PDF 第 10 页）与自建 UAV 采集数据集（TABLE 3，PDF 第 11 页）；TABLE 4 为“真实世界测试”、TABLE 6 为精度／时延综合对比。</li>
+<li><strong>真实外场实验</strong>：4.4 提及 <strong>field trials</strong> 中的误报与确认时间统计（PDF 第 12 页）；Fig. 8 明确为“真实 MBZIRC 竞赛测试”中的定性结果（PDF 第 14 页）。</li>
+</ul>
+<h3 id="训练与推理设置">5.2 训练与推理设置</h3>
+<p>&lt;!– Page 9 –&gt;</p>
+<p><strong>训练</strong>（4.1.1，PDF 第 9 页）：迁移学习，用 ImageNet 预训练（1,500 万张图）的 YOLOv5 在自定义船舶数据集上微调；硬件 Intel Core i7-12700KF（3.6 GHz）+ 单卡 NVIDIA RTX 3090（24 GB）；软件 Python 3.8.10 + PyTorch 1.7.0。两个模型均以 <strong>COCO 预训练权重</strong>初始化、均训练 <strong>32 epochs</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>模型</th>
+<th style="text-align: right;">batch size</th>
+<th style="text-align: right;">图像尺寸</th>
+<th style="text-align: right;">学习率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>yolov5s6</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1280 px</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="even">
+<td>yolov5s</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">640 px</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!– Page 10 –&gt;</p>
+<p><strong>推理</strong>（PDF 第 9—10 页）：平台为 <strong>NVIDIA Jetson Xavier NX</strong>，配 4K 机载相机、64 GB microSD，UAV 载 GPS、雷达与 LiDAR；软件 Ubuntu 20.04 + JetPack 6.5、PyTorch 1.7.0 + CUDA 10.2、OpenCV 4.5.0、ROS2 Galactic。相机虽支持 4K，但<strong>作业视频流限制为 1080p</strong> 以保实时；YOLO 输入按配置缩放到 640×640；特征比对的裁剪直接在原始 1080p 图上完成。系统可可靠检测占画面<strong>最少 32 像素</strong>的船，但成功特征比对与确认<strong>至少需 128 像素</strong>；所有候选 patch 统一缩放到 128×128 后提特征。Xavier NX 平均推理时间 <strong>19.8 ms／帧</strong>（PDF 第 10 页）。</p>
+<p><strong>数据集环境条件</strong>（TABLE 2／TABLE 3，PDF 第 10—11 页，照录“约占比”）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>数据集</th>
+<th>条件类型</th>
+<th>类别</th>
+<th style="text-align: right;">约占比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SeaShips (TABLE 2)</td>
+<td>Occlusion</td>
+<td>Slight (1%–30%)</td>
+<td style="text-align: right;">12%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td>Moderate (30%–70%)</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Severe (&gt; 70%)</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Weather</td>
+<td>Rainy</td>
+<td style="text-align: right;">15%–20%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Cloudy</td>
+<td style="text-align: right;">8%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Lighting</td>
+<td>Twilight/Dawn</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Nighttime</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td>自建集 (TABLE 3)</td>
+<td>Viewpoint</td>
+<td>Front View</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Side View</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td>Oblique View</td>
+<td style="text-align: right;">75%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Occlusion</td>
+<td>Slight (1%–30%)</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td>Moderate (30%–70%)</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Severe (&gt; 70%)</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Lighting</td>
+<td>Twilight/dawn</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>Backlight</td>
+<td style="text-align: right;">15%</td>
+</tr>
+</tbody>
+</table></div>
+<p>自建集由 <strong>真实世界 80% + 仿真器生成 20%</strong> 序列构成（PDF 第 10 页）；<strong>自建集规模、训练／测试划分、标注方式与评估重复次数原文未报告</strong>。</p>
+<p><strong>对比方法与指标</strong>（PDF 第 10 页）：Faster R-CNN、DETR（正文一处误写 “DERT”）、YOLOv5、YOLOv7；指标为 AP50、mAP50-95、推理时间、Rank-1／Rank-5 与误报率。</p>
+<h3 id="主结果">5.3 主结果</h3>
+<p><strong>TABLE 4（真实世界测试，单位 %，PDF 第 11 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>Backbone</th>
+<th style="text-align: right;">AP50</th>
+<th style="text-align: right;">mAP50-95</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster-RCNN</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">33.1</td>
+</tr>
+<tr class="even">
+<td>DETR</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">61.1</td>
+<td style="text-align: right;">34.7</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">75.4</td>
+<td style="text-align: right;">41.3</td>
+</tr>
+<tr class="even">
+<td>YOLOv7-E6</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">78.9</td>
+<td style="text-align: right;">43.1</td>
+</tr>
+<tr class="odd">
+<td><strong>Ours</strong></td>
+<td><strong>CSPDarknet-53</strong></td>
+<td style="text-align: right;"><strong>82.7</strong></td>
+<td style="text-align: right;"><strong>47.7</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>TABLE 5（仿真测试，单位 %，PDF 第 12 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>Backbone</th>
+<th style="text-align: right;">AP50</th>
+<th style="text-align: right;">mAP50-95</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster-RCNN</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">54.9</td>
+<td style="text-align: right;">36.4</td>
+</tr>
+<tr class="even">
+<td>DETR</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">57.4</td>
+<td style="text-align: right;">37.4</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">64.3</td>
+<td style="text-align: right;">45.2</td>
+</tr>
+<tr class="even">
+<td>YOLOv7-E6</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">72.0</td>
+<td style="text-align: right;">54.2</td>
+</tr>
+<tr class="odd">
+<td><strong>Ours</strong></td>
+<td><strong>CSPDarknet-53</strong></td>
+<td style="text-align: right;"><strong>73.4</strong></td>
+<td style="text-align: right;"><strong>55.6</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>TABLE 6（检测精度与推理时间综合对比，PDF 第 13 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>Backbone</th>
+<th style="text-align: right;">Inference Time (ms)</th>
+<th style="text-align: right;">AP50 (%)</th>
+<th style="text-align: right;">mAP50-95 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster-RCNN</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">46.7</td>
+<td style="text-align: right;">82.1</td>
+<td style="text-align: right;">56.8</td>
+</tr>
+<tr class="even">
+<td>DETR</td>
+<td>ResNet-101</td>
+<td style="text-align: right;">16.3</td>
+<td style="text-align: right;">92.5</td>
+<td style="text-align: right;">75.6</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">93.6</td>
+<td style="text-align: right;">69.3</td>
+</tr>
+<tr class="even">
+<td>YOLOv7-E6</td>
+<td>CSPDarknet-53</td>
+<td style="text-align: right;">21.1</td>
+<td style="text-align: right;">98.5</td>
+<td style="text-align: right;">74.1</td>
+</tr>
+<tr class="odd">
+<td><strong>Ours</strong></td>
+<td><strong>CSPDarknet-53</strong></td>
+<td style="text-align: right;"><strong>19.8</strong></td>
+<td style="text-align: right;"><strong>99.1</strong></td>
+<td style="text-align: right;"><strong>80.9</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>正文 4.2.3 与 4.1 分别表述为“推理时间 19 ms”和“19.8 ms”（PDF 第 10、11 页），并称 AP50 99.1%、mAP50-95 80.9% 优于所有对比方法（PDF 第 10—11 页）。<strong>必须指出</strong>：TABLE 6 与 TABLE 4／5 中同一 “Ours” 的 AP50（99.1% vs 82.7%／73.4%）及同一批基线（Faster-RCNN 82.1% vs 60.0%／54.9%）差异巨大，<strong>原文未说明三表所用评测集、划分或是否包含优先级模块的差别</strong>，因此 99.1% 不可直接与其真实世界／仿真结果并列解读。</p>
+<p><strong>遮挡鲁棒性</strong>（4.3，PDF 第 11 页）：Fig. 7 给出部分遮挡下的定性可视化，作者称系统仍能准确识别；<strong>未报告遮挡条件下的定量数值表</strong>。</p>
+<h3 id="消融">5.4 消融</h3>
+<p><strong>特征匹配模块消融</strong>（4.4，PDF 第 12—14 页）：作者声明“禁用特征匹配模块会在所有骨干与通道配置下一致降低 Rank-1 与 Rank-5”，但 TABLE 7 <strong>未给出禁用前后的对照列</strong>；另给出外场试验的描述性收益：特征匹配模块使<strong>误报船舶交战减少 27%</strong>、<strong>确认时间提升 1.6×</strong>（相对无优先级的基线检测）（PDF 第 12 页），<strong>未报告样本量、测量方法与置信区间</strong>。</p>
+<p><strong>TABLE 7（不同骨干 × 特征向量通道数，PDF 第 13 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 13%"/>
+<col style="width: 17%"/>
+<col style="width: 17%"/>
+<col style="width: 17%"/>
+<col style="width: 17%"/>
+<col style="width: 17%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Backbone</th>
+<th style="text-align: right;">通道数</th>
+<th style="text-align: right;">Rank-1 (%)</th>
+<th style="text-align: right;">Rank-5 (%)</th>
+<th style="text-align: right;">Inference time (ms)</th>
+<th style="text-align: right;">False positive rate (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ResNet18</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">69.3</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">3.9</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">68.7</td>
+<td style="text-align: right;">87.7</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">4.3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">66.9</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">2.6</td>
+<td style="text-align: right;">6.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">66.7</td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">6.5</td>
+</tr>
+<tr class="odd">
+<td><strong>ResNet50</strong></td>
+<td style="text-align: right;"><strong>128</strong></td>
+<td style="text-align: right;"><strong>73.5</strong></td>
+<td style="text-align: right;"><strong>90.5</strong></td>
+<td style="text-align: right;"><strong>4.8</strong></td>
+<td style="text-align: right;"><strong>3.2</strong></td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">72.2</td>
+<td style="text-align: right;">89.9</td>
+<td style="text-align: right;">5.1</td>
+<td style="text-align: right;">3.5</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">5.7</td>
+<td style="text-align: right;">4.7</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">70.1</td>
+<td style="text-align: right;">87.5</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">5.1</td>
+</tr>
+<tr class="odd">
+<td>ResNet101</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">72.2</td>
+<td style="text-align: right;">88.6</td>
+<td style="text-align: right;">8.3</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">71.2</td>
+<td style="text-align: right;">88.1</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">3.8</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">87.6</td>
+<td style="text-align: right;">9.5</td>
+<td style="text-align: right;">4.3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">86.1</td>
+<td style="text-align: right;">11.2</td>
+<td style="text-align: right;">5.2</td>
+</tr>
+<tr class="odd">
+<td>MobileNetv3</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">70.9</td>
+<td style="text-align: right;">86.9</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">5.1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">86.3</td>
+<td style="text-align: right;">2.6</td>
+<td style="text-align: right;">5.8</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">6.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">65.5</td>
+<td style="text-align: right;">84.1</td>
+<td style="text-align: right;">3.6</td>
+<td style="text-align: right;">7.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>（原表注：粗体为各骨干在不同通道设置下的最优值。）结论（PDF 第 14 页）：Rank-1 介于 <strong>65.5%–73.5%</strong>、Rank-5 介于 <strong>84.1%–90.5%</strong>；<strong>ResNet50 + 128 通道最优</strong>（Rank-1 73.5%、误报率 3.2%）；ResNet101 精度相近但延迟最高达 11.2 ms 且高维增益递减；MobileNetv3 增加通道反使误报率升至 7.4% 而精度无显著提升，说明维度过高引入噪声；轻量骨干更快但精度略低，需在精度、时延、误报风险间权衡。作者自述该消融只分析<strong>单一</strong>特征匹配模块配置，未比较模块设计变体或 Siamese／Transformer 匹配等替代方案（PDF 第 14 页）。</p>
+<p><strong>定性结果</strong>（4.4.1，PDF 第 14 页）：Fig. 8 展示真实 MBZIRC 竞赛测试中不同光照／环境条件下的成功检测，为定性图，<strong>无定量统计</strong>。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">该研究侧重船舶发现与视觉处理调度。工程比较需记录图像尺寸、硬件和处理吞吐。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 14 –&gt;</p>
+<ul>
+<li>消融仅覆盖<strong>单一</strong>特征匹配模块配置，未比较模块变体或 Siamese／Transformer 匹配等替代优先级方法（PDF 第 14 页）。</li>
+<li><strong>传感器数据与图像质量</strong>（5.1，PDF 第 15 页）：雨、雾、低能见度会损害读数与图像；不准的传感器数据导致次优相机角度、覆盖不全与漏检；低光、霾、运动模糊妨碍特征提取，使船与背景杂波难区分、产生误报或漏检。未来方向为多传感器融合（雷达、LiDAR、罗盘、陀螺仪）与图像增强／降噪。</li>
+<li><strong>计算复杂度</strong>（5.2，PDF 第 15 页）：实时动态相机控制 + 特征优先级的算力需求可能超出资源受限 UAV 的机载 PU，造成延迟与低效。未来方向为算法优化（剪冗余、并行化）与硬件加速（GPU／FPGA）。</li>
+<li>数据需向通信作者请求获取，非公开（PDF 第 16 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>三表数值口径矛盾</strong>：TABLE 6 的 “Ours” AP50 99.1% 与 TABLE 4／5 的 82.7%／73.4% 差距悬殊，基线同样如此；原文未说明评测集／划分／模块配置差异。正文另有 “19 ms” 与 “19.8 ms” 两种推理时间表述（PDF 第 10、11 页）。</li>
+<li><strong>消融声明与证据不匹配</strong>：4.4 宣称“禁用特征匹配模块一致降低 Rank-1／Rank-5”，但 TABLE 7 无该对照数据；27% 误报减少、1.6× 确认加速为文字描述，无样本量、方法与统计检验。</li>
+<li><strong>第一贡献缺乏独立定量评测</strong>：TABLE 4／5／6 全部是检测器 AP 类指标，衡量的是 YOLO 微调与优先级后处理，<strong>没有“固定相机 vs 动态相机”的覆盖率、漏检率或搜索耗时对照</strong>；10–15 FPS、&lt; 1.2 s 端到端延迟、4%–7% CPU 也均未给出测量方法与原始数据。</li>
+<li><strong>关键参数与公式不完整</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>v</mi><mi>e</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><mn>10</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.1</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow></semantics></math> s（明确“经验确定”）、悬停 7.5 m、32／128 px 门槛、阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>t</mi></msub></semantics></math>、组合分数权重、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math> 的优化目标<strong>原文均未给出取值依据或敏感性分析</strong>；3.2.1 的覆盖约束、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>u</mi><mi>t</mi><mi>e</mi><mi>A</mi><mi>d</mi><mi>j</mi><mi>u</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>P</mi><mi>i</mi><mi>t</mi><mi>c</mi><mi>h</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>F</mi><mi>o</mi><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>L</mi><mi>h</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>h</mi></msub><mo>=</mo><mi>h</mi><mi>/</mi><mo>tan</mo><mo form="prefix" stretchy="false">(</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 排版残缺且缺函数定义，复现困难。</li>
+<li><strong>相似度方向自相矛盾</strong>：Algorithm 2 用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>−</mo><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>e</mi></mstyle></mrow></semantics></math> 取最低、输入说明称 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>t</mi></msub></semantics></math> 为“最小余弦相似度”、3.2.3 按组合分数降序取最高（PDF 第 8—9 页）。</li>
+<li><strong>宣称功能与实现不符</strong>：运动分析、红外热特征、雷达／LiDAR 实时反馈调整云台在摘要／贡献／结论中被强调，但正文无算法、平台无红外、Algorithm 中雷达／LiDAR 仅作为名词出现（PDF 第 1、3、8、15 页）。</li>
+<li><strong>软件栈可疑</strong>：Ubuntu 20.04 + JetPack 6.5 + CUDA 10.2 + PyTorch 1.7.0 的版本组合在常规发行版中并不兼容，复现前需核对（PDF 第 10 页）。</li>
+<li><strong>评测统计与外场细节不足</strong>：自建集规模、训练／测试划分、真值标注方式、评估重复次数、置信区间与显著性检验<strong>原文未报告</strong>；TABLE 2／3 只给“约占比”无计数；真实 MBZIRC 外场的地点、天气、船数、飞行架次、任务成功率均未报告；Rank-1／Rank-5 的“目标船”如何指定、评测图像数与类别数亦未说明。</li>
+<li><strong>对比公平性</strong>：“Ours” 与 CSPDarknet-53 基线之间具体改动（是否仅为微调 + 后处理）未清晰界定，难以分离“检测改进”与“优先级模块”各自贡献；TABLE 6 中 YOLOv5s 仅 7.2 ms 而 Ours 19.8 ms，“处理速度优于所有方法”的表述（PDF 第 10 页）与表中数据不符。</li>
+<li>以上为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>从被动感知转向主动扫描</strong>：以 geofence 几何约束规划云台多轮扫描并强制轮间重叠（PDF 第 5—8 页），可直接迁移为 UAV／USV 按区域分工的主动覆盖策略，比固定视角更少盲区；“避免目标被跨轮切分”对跨平台视野拼接同样关键。</li>
+<li><strong>边缘算力下的控制范式取舍</strong>：TABLE 1（PDF 第 7 页）说明在算力受限、需可解释与确定性的机载节点上，解析式几何规则优于 RL／MPC；空海协同的边缘侧资源调度可沿用这一判断，把学习式策略留给岸基／云端长时规划。</li>
+<li><strong>非合作目标的纯视觉路径</strong>：不依赖 AIS（PDF 第 8 页）契合物联网船舶、AIS 关闭或欺骗场景；代价是需要预存参考船特征，可考虑与 AIS 身份库联动形成“有 AIS 用身份、无 AIS 用外观”的双通道。</li>
+<li><strong>检测与确认的分层分辨率门槛</strong>：32 px 可检出、128 px 才能确认（PDF 第 10 页）→ 空海协同应分“高空／远距广域发现”与“低空／近距身份确认”两级，与 AMGT 类工作中“远距小目标 + 近距精跟踪”的分层思路呼应。</li>
+<li><strong>跨平台触发机制</strong>：贡献部分提出用机载雷达／LiDAR 的实时信息对云台做短期调整以核查潜在目标（PDF 第 3 页），可映射为“水面雷达发现弱回波 → 空中平台转向确认”的协同触发；但本文未实现该融合逻辑，仅提供思路。</li>
+<li><strong>误报的两层时序过滤</strong>：每周期只报 Top-1、错选目标记录并在后续帧排除（PDF 第 9 页），可用于多平台目标交接时避免同一错配被反复上报；ResNet50 + 128 通道在 TABLE 7 中给出的 3.2% 误报率与 4.8 ms 时延可作为边缘侧特征模块的参考预算。</li>
+<li><strong>边界</strong>：本文为<strong>单 UAV 悬停 7.5 m、MBZIRC 竞赛场景、单目标参考船匹配</strong>，无机间协同、无跨视角融合、无 AIS／雷达融合实测、无海况与浪涌定量；真实外场仅给定性图。TABLE 6 的 99.1% AP50 与 TABLE 4／5 口径不一致，不宜作为空海协同系统的性能预期；4%–7% CPU、&lt; 1.2 s 延迟等指标也需在自身平台上重测。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">复现时记录每帧处理覆盖、有效召回、处理时延分位数，再比较整幅图统一推理的基线。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+取得代码（https://www.github.com/kaik24/vessel_det，PDF 第 7 页）与数据（需向通信作者请求，PDF 第 16 页）；<strong>核对许可协议与代码版本</strong>。</li>
+<li><input disabled="" type="checkbox"/>
+复现平台：UAV 悬停 <strong>7.5 m</strong>；吊舱高分辨率可控变焦相机；机载 PU 执行 YOLOv5 + 特征提取 + 控制；GCS 下发 geofence、回传图像与跟踪数据（PDF 第 5、8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现推理环境：NVIDIA Jetson Xavier NX；Ubuntu 20.04 + JetPack 6.5、PyTorch 1.7.0 + CUDA 10.2、OpenCV 4.5.0、ROS2 Galactic（<strong>先核实版本兼容性</strong>）；4K 相机但作业流限制 1080p；YOLO 输入 640×640（PDF 第 9—10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现分辨率门槛：检测 ≥ 32 px、确认 ≥ 128 px；候选 patch 统一缩放到 128×128（PDF 第 10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现训练：ImageNet 预训练 YOLOv5 + COCO 权重初始化 + 自定义船舶集微调；yolov5s6（batch 32／1280 px／lr 0.01）与 yolov5s（batch 64／640 px／lr 0.01），各 32 epochs；i7-12700KF + RTX 3090，Python 3.8.10／PyTorch 1.7.0（PDF 第 9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现数据集：SeaShips 7,000 张／1920×1080／6 类，核对 TABLE 2 环境构成；自建集 80% 真实 + 20% 仿真，核对 TABLE 3 视角／遮挡／光照构成（PDF 第 10—11 页）；补齐原文未报告的规模与划分。</li>
+<li><input disabled="" type="checkbox"/>
+复现动态相机控制：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>h</mi></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>v</mi><mi>e</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub><mi>/</mi><mi>λ</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>v</mi><mi>e</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><mn>10</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.1</mn></mrow></semantics></math>）、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>3</mn></mrow></semantics></math> s、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi>i</mi><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>/</mi><mi>τ</mi></mrow></semantics></math>；Algorithm 1 的俯仰角二分搜索与轮间垂直重叠约束（<strong>需补齐 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>o</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>l</mi><mi>a</mi><mi>p</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi>r</mi><mi>d</mi></mrow></msub></semantics></math> 优化目标的定义</strong>）；Algorithm 2 的分轮扫描流程（PDF 第 5—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现特征优先级：YOLOv5 bbox + 置信度；几何／纹理／颜色特征或 ResNet50 特征；与参考船的余弦相似度；组合分数加权平均（<strong>权重需自定</strong>）；降序排序 + 两层误报过滤；澄清 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>−</mo><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>e</mi></mstyle></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>t</mi></msub></semantics></math> 的方向矛盾（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现对比：Faster R-CNN、DETR、YOLOv5s、YOLOv7-E6；分别复算 TABLE 4（真实世界）、TABLE 5（仿真）、TABLE 6（精度／时延）与 TABLE 7（骨干 × 通道）（PDF 第 11—13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现三类实验的区分：MBZIRC 仿真器测试；SeaShips／自建集评测；真实 MBZIRC 竞赛外场（Fig. 8），并补充外场定量统计（PDF 第 9、12、14 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原报告缺失项：TABLE 6 与 TABLE 4／5 的评测口径差异说明；“禁用特征匹配模块”的真实对照数据；固定相机 vs 动态相机的覆盖率／漏检率／搜索耗时对照；10–15 FPS、&lt; 1.2 s、4%–7% CPU 的测量方法；27% 误报减少与 1.6× 确认加速的样本量与统计检验；关键参数敏感性分析；运动分析、红外、雷达／LiDAR 反馈的具体实现；置信区间、显著性检验与自建集划分方式。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

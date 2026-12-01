@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comments on “Variations of Joint Integrated Data Association with Radar and Target-Provided Measurements”｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Comments on “Variations of Joint Integrated Data Association with Radar and Target-Provided Measurements”</h1><p class="meta">Gaglione 等 · JAIF · 2024</p>
+    <div class="paper-links"><a href="https://isif.org/media/comments-variations-joint-integrated-data-association-radar-and-target-provided-measurements" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://isif.org/files/isif/2024-04/05-122023-0016R1.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Recently, a method for including target-provided measurements within a joint integrated probabilistic data association (JIPDA) filter was presented and compared with a belief propagation (BP)based multitarget tracking method. While the JIPDA-based approach uses multiple kinematic models within an interacting multiple model framework, the BP-based approach uses only a single kinematic model. Here, we present and analyze the results of similar experiments conducted on both simulated and real data. Our results show that the JIPDA-based method tends to outperform the BP-based method when the targets are well-separated and perform sharp maneuvers, whereas the BP-based method outperforms the JIPDA-based method when the targets are closely spaced.</p></details><h3>中文译文</h3><p>已有工作将由目标提供的量测加入 JIPDA 滤波器，并将其与基于 Belief Propagation 的多目标跟踪方法比较。前者使用交互多模型框架下的多个运动模型，后者使用单一运动模型。本文在仿真和真实数据上开展类似实验并分析结果。结果显示，目标相隔较远且剧烈机动时，JIPDA 方法往往表现更好。目标间距较小时，BP 往往更有优势。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">用原始 BP 实现复核 JIPDA 与 BP 的比较，并补充目标轨迹交叉的场景。</p><ol type="1">
+<li><strong>以“原始实现”取代“自研复刻”作为对照基准</strong>：把 [1] 中“BP-PF+AIS 不如纯雷达”这一结论直接推翻（PDF 第 2—4 页），示范了跨团队比较中“实现保真度”应优先于“参数公平”。</li>
+<li><strong>把“谁更好”改写成条件命题</strong>：分离/急机动 vs 密集/交叉，两类场景给出相反排序，并用机制（CT 模型 vs Murty 假设上限）解释，而不是给出一个平均分排名（PDF 第 5—6 页）。</li>
+<li><strong>用 GOSPA 成分分解定位差异来源</strong>：把总分差归因到漏检与虚假成本而非定位成本，纠正了“总分低=定位差”的读法（Table I、Table III）。</li>
+<li><strong>显式标注评估偏置并主动弃权</strong>：指出 CT 下目标自带量测似然无闭式，故 BP 一方结构上无法用 CT；指出计算时间因实现/模型数/语言不同而不可比（PDF 第 3—4 页）。</li>
+<li><strong>双方作者联署的再评估范式</strong>：被评论论文的作者参与署名，使“更正”具备可执行性与权威性，对多目标跟踪领域的基准治理有示范意义（PDF 第 1 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">目标间距和机动强度变化会改变算法排序。海上数据中，两种融合方法的表现接近，仿真交叉场景则更能区分关联行为。</p><p><strong>被评论的结论</strong>：[1] 在 JIPDA 框架里提出三种纳入“目标自带量测（target-provided measurements，如 AIS/ADS-B）”的方式，并在一个仿真海上场景与 NTNU Autosea 实测数据上，与文献 [9] 的 BP-PF+AIS 比较；[1] 的观察是 BP-PF+AIS 差于 VIMMJIPDA 系方法，且在某些情况下<strong>甚至差于只用雷达的方法</strong>（PDF 第 2 页）。</p>
+<p><strong>本文要回答的问题</strong>：这个“差”是<strong>方法本身</strong>的差，还是<strong>对照实现与实验设计</strong>造成的差？为此作者做了三件事（PDF 第 2 页）：(1) 因为 BP-PF+AIS 的代码不公开，[1] 只能用自己的复刻实现，本文改用 [8][9] 的<strong>原始实现</strong>；(2) 在 [1] 的仿真场景上重跑，并额外加一个“9 目标轨迹交叉”的仿真场景（源自 [9] Sec. VI-A）；(3) 在 Autosea 真实数据上重跑。对照方法为：纯雷达 VIMMJIPDA [2]、[1] 的顺序法 VIMMJIPDA+AIS、原始 BP-PF+AIS、以及把 BP 扩展到多模型的 BP-PF+AIS+IMM（据 [11]）。</p>
+<p><strong>边界（非常关键）</strong>：本文<strong>不提出新算法、不修改任何一方的似然或关联模型</strong>，只做“用对的实现、对等的参数、分解的指标”重测。因此它的合法性完全建立在“重测过程可核对”上：仿真场景参数、随机种子组数（100 次）、GOSPA 阶数与截断、各方法的模型集与噪声参数都照录给出（PDF 第 3—5 页）。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">复核采用原 BP 实现，并明确 IMM 模型集和计算口径。把 GOSPA 分为定位、漏目标与虚假目标代价。</p><h3 id="先复述被比较的四条链路">3.1 先复述被比较的四条链路</h3>
+<p><strong>VIMMJIPDA</strong>（PDF 第 2 页）：由 [2] 作为 PMBM 滤波器的特例导出，是 JIPDA 的变体——JIPDA 本身是“联合集成概率数据关联”，把“目标存在概率”与“量测关联”联合处理；VIMMJIPDA 加入 <strong>IMM 多运动模型</strong>与<strong>可见性状态</strong>（目标对传感器是否可见），并用假设枚举建模目标—量测关联。实现细节很重要：先用<strong>单链接聚类</strong>把共享量测的目标分组；组内目标数 &lt;4 或量测数 &lt;2 时<strong>暴力枚举全部假设</strong>，否则用 <strong>Murty 算法、最多保留 8 个假设</strong>（PDF 第 2 页）。这两条上限在第 5 节会成为解释“密集目标失效”的关键。</p>
+<p><strong>VIMMJIPDA+AIS</strong>（[1] 的顺序法）：在 VIMMJIPDA 上加目标自带量测。关键技术手段是把<strong>目标出生建模为带标记的泊松点过程（marked PPP）</strong>，标记即目标的唯一识别码（PDF 第 2 页）。这一步解决了“用带 ID 的量测初始化航迹”的问题——这是 JIPDA 系方法过去做不到的（雷达点无标签，AIS 点有标签）。</p>
+<p><strong>BP-PF</strong>（PDF 第 2 页）：基于因子图与和积算法的多目标跟踪，核心是把跟踪问题的条件独立结构画成因子图，用消息传递近似贝叶斯推断；数据关联用 [14] 的迭代 BP；非线性/非高斯用粒子滤波（PF）实现 [15]。</p>
+<p><strong>BP-PF+AIS</strong>（[9]）：在上述框架上为“目标自带量测”建立<strong>专门的似然</strong>与<strong>数据关联的统计模型</strong>，从而把 AIS 与雷达量测在量测级融合（PDF 第 2 页）；<strong>BP-PF+AIS+IMM</strong>（[11]）再叠加 IMM 多模型与自估计检测概率。</p>
+<h3 id="反驳点一对照实现不是那一份代码">3.2 反驳点一：对照实现不是“那一份代码”</h3>
+<p>这是整篇论证的起点，也是“对方错在哪一步”的第一步。[1] 面对的困境是 BP-PF+AIS 的代码不公开，<strong>因此 [1] 的作者只能用自己的实现</strong>（PDF 第 2 页原文：the implementation … is not publicly available, which led the authors of [1] to use their own implementation）。本文则直接采用 [8][9] 使用的原始实现。结果在图 2 与图 3 上立刻显现：<strong>在同一个仿真场景、同一组参数下，原始 BP-PF+AIS 的时间平均 GOSPA 反而低于纯雷达 VIMMJIPDA</strong>（PDF 第 3—4 页，作者特意写 “differently from the results reported in [1]”）。也就是说，[1] 观察到的“BP 甚至不如纯雷达”这一现象，<strong>在原始实现下不复现</strong>。</p>
+<p>这里的逻辑是“可复现性优先”：当两个实现的差异足以翻转结论符号时，任何基于自研复刻的优劣判断都不成立。</p>
+<h3 id="反驳点二运动模型集不对等且这种不对等是结构性的">3.3 反驳点二：运动模型集不对等，且这种不对等是结构性的</h3>
+<p>这是最锋利的一条。三方配置如下（PDF 第 3 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>运动模型集</th>
+<th>驱动噪声方差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VIMMJIPDA / VIMMJIPDA+AIS</td>
+<td><strong>2 个 NCV + 1 个 CT</strong>（共 3 个）</td>
+<td>沿用 [1] Table III；场景真值 NCV 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.1</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math></td>
+</tr>
+<tr class="even">
+<td>BP-PF+AIS</td>
+<td><strong>仅 1 个 NCV</strong></td>
+<td>为补偿机动被调到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.8</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>BP-PF+AIS+IMM</td>
+<td><strong>2 个 NCV</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.05</mn><mn>2</mn></msup></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.8</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>关键事实是：<strong>BP 一方在结构上拿不到 CT 模型</strong>。作者给出的原因是技术性的——[9] 补充材料中“目标自带量测”的似然在 CT 模型下<strong>没有简单闭式解</strong>，构造可处理的实现超出本文范围（PDF 第 3 页）。于是出现一个不可避免的比较偏差：JIPDA 一方拥有一个“为协调转弯量身定做”的模型，BP 一方只能用“高过程噪声的单个匀速模型”去硬扛机动。在这种配置下，结论“目标急机动时 JIPDA 更优”几乎是<strong>由模型集保证的</strong>，而不是由关联算法保证的。作者没有隐藏这一点，反而用 Table I 与图 5 的分解把“JIPDA 的优势来自哪里”讲清楚。</p>
+<p>注意这里<strong>没有</strong>指控 [1] 的似然或关联先验有数学错误：似然公式本身双方都用 [9] 的版本；被质疑的是“模型集不对等导致结论不可比”这一实验设计问题。</p>
+<h3 id="反驳点三整体指标会掩盖成分差异用-gospa-分解把话说清">3.4 反驳点三：整体指标会掩盖成分差异——用 GOSPA 分解把话说清</h3>
+<p>评价指标是 GOSPA（广义最优子模式分配），阶数 2、截断 200 m、100 次蒙特卡洛平均（PDF 第 3 页）。原文对它的描述是“既计入被正确确认目标的定位误差，也计入漏检与虚假目标带来的误差”（PDF 第 3 页），并在表格中以三列分项呈现。按这两个表述，可把本文实际使用的量写成</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mstyle mathvariant="normal"><mi>G</mi><mi>O</mi><mi>S</mi><mi>P</mi><mi>A</mi></mstyle><mo accent="true">¯</mo></mover><mo>=</mo><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>l</mi><mi>o</mi><mi>c</mi></mstyle></msub><mo>+</mo><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>f</mi><mi>a</mi><mi>l</mi><mi>s</mi><mi>e</mi></mstyle></msub><mo>+</mo><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>m</mi><mi>i</mi><mi>s</mi><mi>s</mi></mstyle></msub></mrow></semantics></math></p>
+<p>即<strong>时间平均的总误差等于三项时间平均成本之和</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>l</mi><mi>o</mi><mi>c</mi></mstyle></msub></semantics></math> 为已确认目标的定位成本，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>f</mi><mi>a</mi><mi>l</mi><mi>s</mi><mi>e</mi></mstyle></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>C</mi><mo accent="true">¯</mo></mover><mstyle mathvariant="normal"><mi>m</mi><mi>i</mi><mi>s</mi><mi>s</mi></mstyle></msub></semantics></math> 分别为虚假与漏检成本）。<strong>说明</strong>：本文未给出 GOSPA 本身的定义式（只引用 [17]），上式是按 Table I 的列结构与第 3 页文字对“可加分解”的重述，用于后续讨论，不代表原文另有公式。</p>
+<p>作者对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.9</mn></mrow></semantics></math> 的情形给出分解（Table I，PDF 第 4 页，单位 m）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>定位成本</th>
+<th>虚假成本</th>
+<th>漏检成本</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VIMMJIPDA+AIS</td>
+<td><strong>12.3</strong></td>
+<td><strong>0.3</strong></td>
+<td><strong>12.7</strong></td>
+</tr>
+<tr class="even">
+<td>BP-PF+AIS</td>
+<td>12.6</td>
+<td>0.8</td>
+<td>16.9</td>
+</tr>
+<tr class="odd">
+<td>BP-PF+AIS+IMM</td>
+<td><strong>11.2</strong></td>
+<td>1.6</td>
+<td>17.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>读法很关键：三种方法的<strong>定位成本几乎相同（11.2–12.6 m）</strong>，甚至 BP-PF+AIS+IMM 的定位成本<strong>最低</strong>；总分差主要来自<strong>漏检成本（12.7 vs 16.9/17.5）与虚假成本（0.3 vs 0.8/1.6）</strong>。所以 [1] 若只看 GOSPA 总分，会把“BP 漏检与虚假航迹偏多”读成“BP 定位不准”，这是一个<strong>指标聚合导致的口径错误</strong>。本文的反驳方式是“分解指标”，而不是“换一个更有利的指标”——这一点在方法学上是干净的做法。</p>
+<h3 id="反驳点四把实现缺陷当成算法缺陷">3.5 反驳点四：把“实现缺陷”当成“算法缺陷”</h3>
+<p>[1] 还报告 BP 未能在目标出现时刻正确初始化。本文在图 3（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.9</mn></mrow></semantics></math> 的 GOSPA–时间曲线）上指出：两法在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> s 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></semantics></math> s（目标出现时刻）的 GOSPA 相近，说明<strong>都正确初始化了目标</strong>，与 [1] 的观察相反（PDF 第 4 页）。至于 BP 一方虚假航迹偏多的原因，作者归因于它使用了 [15] 中<strong>启发式的新目标生成模型</strong>，而该启发式后来已被 [13] 的<strong>全贝叶斯 BP 跟踪方法</strong>取代（PDF 第 4 页）。</p>
+<p>这条的意义在于归因层次：虚假航迹多不是“BP 框架不行”，而是“这份 BP 实现用了过时的出生模型”。同理，JIPDA 在密集目标下的失分也不是“JIPDA 不行”，而是“Murty 只保 8 个假设 + 暴力枚举仅限 4 目标以内”（见 3.1 与第 6 节）。</p>
+<h3 id="反驳点五计算时间不可比作者主动收手">3.6 反驳点五：计算时间不可比，作者主动收手</h3>
+<p>Table II（PDF 第 4 页）给出每帧平均计算时间（s）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>D</mi></msub></semantics></math>=0.50</th>
+<th>0.60</th>
+<th>0.70</th>
+<th>0.80</th>
+<th>0.90</th>
+<th>0.99</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VIMMJIPDA</td>
+<td>0.32</td>
+<td>0.31</td>
+<td>0.28</td>
+<td>0.28</td>
+<td>0.25</td>
+<td>0.26</td>
+</tr>
+<tr class="even">
+<td>VIMMJIPDA+AIS</td>
+<td>0.79</td>
+<td>0.70</td>
+<td>0.58</td>
+<td>0.57</td>
+<td>0.45</td>
+<td>0.46</td>
+</tr>
+<tr class="odd">
+<td>BP-PF+AIS</td>
+<td><strong>0.20</strong></td>
+<td><strong>0.19</strong></td>
+<td><strong>0.20</strong></td>
+<td><strong>0.21</strong></td>
+<td><strong>0.21</strong></td>
+<td><strong>0.21</strong></td>
+</tr>
+<tr class="even">
+<td>BP-PF+AIS+IMM</td>
+<td>0.55</td>
+<td>0.53</td>
+<td>0.56</td>
+<td>0.56</td>
+<td>0.56</td>
+<td>0.56</td>
+</tr>
+</tbody>
+</table></div>
+<p>BP-PF+AIS 最快，甚至快于不处理 AIS 的纯雷达 VIMMJIPDA。但作者紧接着声明：由于<strong>实现不同、运动模型数不同、编程语言不同</strong>，不能据此下确定结论（PDF 第 4 页）。这一句是全文方法学水准的体现——它在对自己有利的数据上主动弃权，从而让前面的反驳更可信。</p>
+<h3 id="第二个场景把结论变成条件命题">3.7 第二个场景：把结论变成条件命题</h3>
+<p>第二个仿真场景取自 [9] Sec. VI-A 并做了调整（PDF 第 4 页）：<strong>9 个目标、4 m/s 匀速</strong>，起点均匀分布在以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math> 为心、<strong>半径 4 km</strong> 的圆上，轨迹为<strong>确定性</strong>（每次运行相同）且<strong>近似在原点交叉</strong>；5 个目标在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> 出现且不消失，另 4 个在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>40</mn></mrow></semantics></math> s 出现、约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>32</mn></mrow></semantics></math> min 消失；随机选 6 个目标在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1.5</mn><mo>∼</mo><mn>31.5</mn></mrow></semantics></math> min 之间发 AIS（3 个均值 0.5 条/帧、3 个均值 1 条/帧）；扫描周期 10 s；雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.5</mn></mrow></semantics></math>、距离—方位量测噪声协方差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>250</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup></mstyle><mo>,</mo><mspace width="0.167em"></mspace><msup><mn>2.56</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><mi>d</mi><mi>e</mi><msup><mi>g</mi><mn>2</mn></msup></mstyle><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、虚警泊松均值 2。两法都用<strong>单个 NCV、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>0.15</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math></strong>（模型集这次对等），VIMMJIPDA+AIS 参数取 [1] Table III，但杂波密度改 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.7</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mstyle></mrow></semantics></math>、未知目标率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mstyle></mrow></semantics></math>、量测方差按上值（PDF 第 5 页）。指标改用 <strong>GOSPA-T</strong>（针对轨迹集合），阶数 2、截断 500 m、航迹切换惩罚 125 m、100 次平均。</p>
+<p>结果（图 5、Table III，PDF 第 5 页）：<strong>前半段（目标分离）JIPDA 更优；约 24 min 目标交叉之后 BP 反超</strong>。这里用的指标是 GOSPA-T（针对轨迹集合的 GOSPA），原文说明它在 GOSPA 之外“通过加入 125 m 的切换惩罚来计入航迹切换”（PDF 第 5 页），即</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>G</mi><mi>O</mi><mi>S</mi><mi>P</mi><mi>A</mi><mtext mathvariant="normal">-</mtext><mi>T</mi></mstyle><mo>=</mo><mstyle mathvariant="normal"><mi>G</mi><mi>O</mi><mi>S</mi><mi>P</mi><mi>A</mi></mstyle><mo>+</mo><mn>125</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle><mo>×</mo><msub><mi>N</mi><mstyle mathvariant="normal"><mi>s</mi><mi>w</mi><mi>i</mi><mi>t</mi><mi>c</mi><mi>h</mi></mstyle></msub></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mstyle mathvariant="normal"><mi>s</mi><mi>w</mi><mi>i</mi><mi>t</mi><mi>c</mi><mi>h</mi></mstyle></msub></semantics></math> 为航迹切换（track switch）次数。<strong>说明</strong>：该式是按原文文字（“adding a switching penalty of 125 m”）的线性重述，原文未给出显式表达式；Table III 中的 switch 列（9.5 与 10.5 m）即切换成本的时间平均。成分分解如下：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>定位</th>
+<th>虚假</th>
+<th>漏检</th>
+<th>切换</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VIMMJIPDA+AIS</td>
+<td><strong>249.9</strong></td>
+<td><strong>138.3</strong></td>
+<td>532.3</td>
+<td><strong>9.5</strong></td>
+</tr>
+<tr class="even">
+<td>BP-PF+AIS</td>
+<td>325.0</td>
+<td>271.7</td>
+<td><strong>394.8</strong></td>
+<td>10.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>也就是说，JIPDA 的<strong>定位与虚假成本更好</strong>，但<strong>漏检成本显著更差</strong>（532.3 vs 394.8）——这与图 6 的定性观察一致：目标路径交叉后，VIMMJIPDA+AIS <strong>丢失了部分目标</strong>。计算时间上 BP 为 0.61 s/帧、JIPDA+AIS 为 0.81 s/帧（PDF 第 5 页）。</p>
+<h3 id="真实数据autosea结论再一次翻转">3.8 真实数据（Autosea）：结论再一次翻转</h3>
+<p>数据来自 NTNU Autosea 项目（PDF 第 5 页）：雷达装在<strong>半自主水面艇</strong>上，4 个未知目标——一艘 <strong>30 m 长的慢速船（持续发 AIS）</strong> + 三艘<strong>快速刚性充气艇（RHIB）</strong>，其中一艘只发过<strong>一条</strong> AIS。VIMMJIPDA 与 VIMMJIPDA+AIS 用 3 个模型（2 NCV + 1 CT）并按 [1] Table III 取参；BP-PF+AIS 用单 NCV，但把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 提到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.7</mn><mn>2</mn></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math>（高于两个 JIPDA 方法，也<strong>明显高于 [1] 中给 BP 用的值</strong>）；BP-PF+AIS+IMM（两 NCV）的结果<strong>未报告</strong>，因为与 BP-PF+AIS 等价（PDF 第 5 页）。</p>
+<p>图 6 的结果（PDF 第 5—6 页）：<strong>BP-PF+AIS 反而优于纯雷达 VIMMJIPDA</strong>——后者在三艘 RHIB 路径交叉时<strong>丢失了其中一艘</strong>；BP-PF+AIS 与 VIMMJIPDA+AIS 表现<strong>几乎相同</strong>。仅用单个 NCV 的 BP 也能高精度估计所有目标轨迹。代价也被如实写出：由于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 偏高，慢速船的估计轨迹出现<strong>方向突变</strong>，且在区域右上角<strong>生成了一条虚假航迹</strong>（图 6(c) 蓝线）。需要强调：三艘 RHIB <strong>没有真值</strong>，只有慢速船的真值（由其 AIS 点连成），因此这一节的比较本质上是<strong>定性</strong>的。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">两种方法的相对表现随目标间距与机动性变化。交叉场景 BP 更有利，分离目标急机动时带 IMM 的 JIPDA 更有利。</p><p><strong>性质</strong>：<strong>仿真（两组，各 100 次蒙特卡洛）+ 真实数据复算（Autosea 实测，一次运行）</strong>。没有做新的海上试验，也没有采集新数据。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>场景/试验</th>
+<th>关键设置与参数</th>
+<th>结果与对比（PDF 页码）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>仿真 A（复现 [1] VIII-A）</td>
+<td>单雷达位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>、半径 500 m、扫描 2.5 s；5 目标、初速 3.75 m/s、3 个在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>、2 个在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></semantics></math> s；NCV 驱动噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.1</mn><mn>2</mn></msup></semantics></math> + 偶发 CT 机动；雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>D</mi></msub></semantics></math> 扫描 0.5–0.99、噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>8</mn><mn>2</mn></msup><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup></mstyle><mo>,</mo><msup><mn>1</mn><mn>2</mn></msup><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>d</mi><mi>e</mi><msup><mi>g</mi><mn>2</mn></msup></mstyle><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、虚警泊松均值 2；AIS 均值 0.5 条/帧、噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>3</mn><mn>2</mn></msup><mo>,</mo><msup><mn>3</mn><mn>2</mn></msup><mo>,</mo><msup><mn>0.1</mn><mn>2</mn></msup><mo>,</mo><msup><mn>0.1</mn><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；GOSPA 阶 2/截断 200 m/100 次</td>
+<td>VIMMJIPDA+AIS 优于两个 BP 变体；BP 加 IMM 只带来<strong>边际改善</strong>；与 [1] 相反，<strong>原始 BP-PF+AIS 的时间平均 GOSPA 低于纯雷达 VIMMJIPDA</strong>；两法在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></semantics></math> s 均<strong>正确初始化</strong>（图 2—3、Table I，PDF 第 3—4 页）</td>
+</tr>
+<tr class="even">
+<td>仿真 B（源自 [9] VI-A）</td>
+<td>9 目标、4 m/s、起点在 4 km 半径圆上、轨迹在原点交叉；5 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> 出现、4 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>40</mn></mrow></semantics></math> s 出现；6 目标发 AIS（均值 0.5 或 1）；扫描 10 s、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.5</mn></mrow></semantics></math>、噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>250</mn><mn>2</mn></msup><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup></mstyle><mo>,</mo><msup><mn>2.56</mn><mn>2</mn></msup><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>d</mi><mi>e</mi><msup><mi>g</mi><mn>2</mn></msup></mstyle><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；两法均单 NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>0.15</mn><mn>2</mn></msup></mrow></semantics></math>；GOSPA-T 阶 2/截断 500 m/切换惩罚 125 m/100 次</td>
+<td>前 ~24 min（目标分离）JIPDA+AIS 更优，<strong>交叉后 BP 反超</strong>；漏检成本 532.3 vs 394.8 说明 JIPDA 交叉后丢目标，定位/虚假成本则 JIPDA 更好（249.9/138.3 vs 325.0/271.7）；计算 0.81 s vs 0.61 s/帧（图 5、Table III，PDF 第 5 页）</td>
+</tr>
+<tr class="odd">
+<td>真实数据（Autosea）</td>
+<td>半自主水面艇载雷达 + 4 未知目标（30 m 慢船持续 AIS；3 艘 RHIB，其中 1 艘仅 1 条 AIS）；JIPDA 系 3 模型、参数取 [1] Table III；BP-PF+AIS 单 NCV，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>1.7</mn><mn>2</mn></msup></mrow></semantics></math>；BP+IMM 结果与 BP 等价故未报</td>
+<td>BP-PF+AIS <strong>优于纯雷达 VIMMJIPDA</strong>（后者在三 RHIB 交叉时丢失一艘），与 VIMMJIPDA+AIS <strong>几乎相同</strong>；BP 单 NCV 即可高精度跟踪全部目标；代价是慢船轨迹<strong>方向突变</strong>并产生<strong>一条虚假航迹</strong>；RHIB <strong>无真值</strong>，比较为定性（图 6，PDF 第 5—6 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>结论表述</strong>（PDF 第 6 页）：VIMMJIPDA+AIS 在目标分离时优于两个 BP 变体；BP 两变体在目标密集时占优；原因很可能是 <strong>Murty 关联在密集场景下的局限</strong>（可用 [19] 的变分近似改进），而 BP 的关联在紧密间距下更稳（[14]）；由于用了 CT 模型，JIPDA 系在目标急机动时估计更准；真实数据说明“单个 NCV + 足够高的驱动噪声”也能跟踪敏捷 RHIB，性能与 VIMMJIPDA+AIS 相当。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">结论受模型集、关联机制及数据影响，应同时报告定位、漏检、虚警和身份连续性。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：BP-PF+AIS+IMM <strong>无法使用 CT 模型</strong>，因为 [9] 补充材料中目标自带量测的似然在 CT 下没有简单闭式解，构造可处理实现超出本文范围（PDF 第 3 页）；计算时间<strong>不能据此下确定结论</strong>（实现、模型数、编程语言均不同，PDF 第 4 页）；BP 一方虚假航迹偏多源于 [15] 的<strong>启发式新目标生成</strong>（已被 [13] 的全贝叶斯方法取代，PDF 第 4 页）；VIMMJIPDA+AIS 在密集目标下变差很可能是 <strong>Murty 关联的局限</strong>，可用 [19] 的变分近似改进（PDF 第 6 页）；真实数据中 BP 因 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 偏高出现慢船轨迹<strong>方向突变</strong>与<strong>虚假航迹</strong>（PDF 第 6 页）。</p>
+<p><strong>读者判断</strong>：</p>
+<ul>
+<li><strong>真实数据只有 1 个目标有真值</strong>：三艘 RHIB 无真值，因此“BP 与 VIMMJIPDA+AIS 几乎相同”是<strong>看图说话</strong>，没有量化指标。这是全文最弱的一环，也是它不能被当作“BP 在海上优于 JIPDA”证据的原因。</li>
+<li><strong>驱动噪声是被“手工调平”的</strong>：为让单 NCV 的 BP 追上机动目标，作者把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 从场景真值的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.1</mn><mn>2</mn></msup></semantics></math> 提到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.8</mn><mn>2</mn></msup></semantics></math>（仿真）甚至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>1.7</mn><mn>2</mn></msup></semantics></math>（实测）。这种调参既可能救它（跟得上 RHIB），也可能害它（慢船轨迹抖动 + 假航迹）。<strong>作者未报告 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 的敏感性扫描</strong>，因此“单 NCV 足够”这一结论对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 的依赖程度不明。反过来说，这也说明 [1] 的原始设置（给 BP 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 较小）本身不利，而本文的修正同样带主观性——两边都有“调参空间”，这正是这类比较最难做干净的地方。</li>
+<li><strong>没有触碰似然与关联先验的数学层面</strong>：本文未质疑 [1] 的 AIS 似然、ID 置信模型（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>C</mi></msub></semantics></math>）、可见性建模或关联先验；它把战场限定在“实现与实验设计”。所以若 [1] 的似然本身有偏，本文不会发现。</li>
+<li><strong>重复性有限</strong>：仿真各 100 次，但只报均值（未报方差/置信区间）；真实数据只有一次运行、一个数据集（Autosea）、一个海域。</li>
+<li><strong>未报告的雷达参数</strong>：Autosea 数据中雷达的扫描周期、分辨率、检测概率、量测噪声<strong>本文均未给出</strong>（只说参数取 [1] Table III 用于滤波器侧），因此无法把实测结果换算成“单位面积目标数”或做容量外推。</li>
+<li><strong>向海面多目标/舰载降落的扩展难度</strong>：(1) 本文目标数 4–9、间距数百米到数公里，而港内/护航场景目标间距可能只有 10–50 m，Murty 的 8 假设上限与“&lt;4 目标暴力枚举”会迅速失效；(2) AIS 的“无虚警”假设在现实中会被<strong>伪造/错报</strong>打破（论文脚注 1 明确说本框架未考虑故意错报，PDF 第 1 页）；(3) 没有涉及 RemoteID 这类<strong>低占空比、含身份但精度较差</strong>的量测，其似然设计与 AIS 不同。</li>
+</ul>
+<h3>对课题的启示</h3><p>这篇文献对本项目最大的价值不是某个算法，而是<strong>一套比较方法论 + 三条可直接落地的建模结论</strong>。</p>
+<p><strong>可复用的结论</strong>：</p>
+<ol type="1">
+<li><strong>带 ID 量测必须走“标记出生”或“每量测初始化”</strong>：AIS/RemoteID 不是检测结果，因此<strong>不可能是虚警</strong>，但也<strong>不能从“没收到”推断目标不存在</strong>（[1] 的 M5/M8 假设）。本文沿用了这一处理（marked PPP 出生，PDF 第 2 页）。本项目若把 AIS 当普通点迹塞进 JPDA，会在“船关了 AIS”时把航迹误删。</li>
+<li><strong>关联器要按目标间距切换</strong>：目标分离时 JIPDA 类（带 IMM/CT）更准；目标密集交叉时 BP 类更稳（PDF 第 5—6 页）。舰载降落场景恰好横跨两种状态：远距/单目标 → JIPDA + CT；近岸/护航/多船密集 → BP 或变分近似（[19]）。<strong>不要用一个关联器打全场</strong>。</li>
+<li><strong>运动模型集决定了机动场景的胜负</strong>：如果对手有 CT、你只有高噪声 NCV，那么“急机动时你更差”是被设计出来的结论。本项目的滤波器选型（CV/CT/Singer）必须在<strong>同一模型集</strong>下比较，否则内部评审会重复 [1] 的错误。</li>
+<li><strong>GOSPA 成分分解作为验收口径</strong>：把“漏检成本 / 虚假成本 / 定位成本 / 航迹切换”分开报。对舰载引导，<strong>漏检成本与航迹切换</strong>比定位成本更致命（一次切换可能导致引导指向错误目标）。</li>
+<li><strong>高过程噪声换机动性的代价</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>1.7</mn><mn>2</mn></msup></mrow></semantics></math> 能跟住 RHIB，但慢船轨迹会抖、会生出假航迹（PDF 第 6 页）。舰载降落末段需要的是<strong>平滑且连续</strong>的相对状态，宁可略滞后也不能抖，因此应采用 IMM/CT 而不是“一个大 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 的 CV”。</li>
+</ol>
+<p><strong>不可直接搬</strong>：</p>
+<ul>
+<li>本文是<strong>单雷达 + AIS</strong>、以海面船为目标；本项目还有视觉、RemoteID、艇载/机载平台，量测的异步性、坐标系、时延特性都更复杂，直接套用其门控与出生率会失真。</li>
+<li>它是“量测级融合”的对比，不涉及<strong>航迹级融合</strong>（track-to-track），而工程上艇—船之间常只能交换航迹。本文引 [6] 明确指出航迹级融合性能有上限，但未做实验。</li>
+<li>结论基于 4–9 个目标、数百米到数公里间距；港内 10–50 m 间距、目标数 &gt;20 的情形<strong>论文未覆盖</strong>。</li>
+</ul>
+<h3>复现要点</h3><p class="lead">不要只看综合分。记录 ID switch、碎片、计算时延和存在阈值，并确保模型集和输入一致。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+复现仿真 A：单雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>、半径 500 m、扫描 2.5 s、5 目标（3 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>、2 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></semantics></math> s、初速 3.75 m/s）、NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>0.1</mn><mn>2</mn></msup></mrow></semantics></math> + 偶发 CT、雷达噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>8</mn><mn>2</mn></msup><mo>,</mo><msup><mn>1</mn><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、虚警泊松 2、AIS 0.5 条/帧 + <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>3</mn><mn>2</mn></msup><mo>,</mo><msup><mn>3</mn><mn>2</mn></msup><mo>,</mo><msup><mn>0.1</mn><mn>2</mn></msup><mo>,</mo><msup><mn>0.1</mn><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现四套方法：VIMMJIPDA（[2]）、VIMMJIPDA+AIS（[1]，代码 DOI 10.24433/CO.4125751.v2）、BP-PF+AIS（[8][9] 原始实现）、BP-PF+AIS+IMM（[11]）；<strong>务必确认用的是原始 BP 实现而非自研复刻</strong>（PDF 第 2 页）。</li>
+<li><input disabled="" type="checkbox"/>
+对齐模型集与噪声：JIPDA 系 2 NCV + 1 CT；BP-PF+AIS 单 NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>0.8</mn><mn>2</mn></msup></mrow></semantics></math>；BP+IMM 双 NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.05</mn><mn>2</mn></msup><mi>/</mi><msup><mn>0.8</mn><mn>2</mn></msup></mrow></semantics></math>；记录“CT 无法用于 BP”这一限制（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现评价：GOSPA 阶 2、截断 200 m、100 次蒙特卡洛；并<strong>分别输出定位/虚假/漏检三项成本</strong>，核对 Table I 的 12.3/0.3/12.7 与 12.6/0.8/16.9、11.2/1.6/17.5（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>D</mi></msub></semantics></math> 扫描 0.50–0.99 的曲线，核对“原始 BP-PF+AIS 的 GOSPA 低于纯雷达 VIMMJIPDA”这一与 [1] 相反的结果（图 2，PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现仿真 B：9 目标、4 km 半径圆、4 m/s、确定性交叉轨迹（5 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>、4 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>40</mn></mrow></semantics></math> s）、6 目标 AIS（0.5 或 1 条/帧）、扫描 10 s、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.5</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mn>250</mn><mn>2</mn></msup><mo>,</mo><msup><mn>2.56</mn><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、两法单 NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>0.15</mn><mn>2</mn></msup></mrow></semantics></math>、GOSPA-T 截断 500 m/切换惩罚 125 m（PDF 第 4—5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复算仿真 B 的成分成本与交叉时刻：JIPDA 在约 24 min 后被 BP 反超；核对 249.9/138.3/532.3/9.5 与 325.0/271.7/394.8/10.5（Table III，PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+取 Autosea 数据（[7]）复现真实数据实验：4 目标（30 m 慢船 + 3 RHIB，其中 1 艘仅 1 条 AIS）、BP 单 NCV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mn>1.7</mn><mn>2</mn></msup></mrow></semantics></math>、JIPDA 系 3 模型取 [1] Table III；观察 BP 是否丢失 RHIB、慢船轨迹抖动与右上角虚假航迹（图 6，PDF 第 5—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现计算时间表并<strong>保留作者“不可下结论”的限定</strong>：注明实现语言、模型数、是否多线程（Table II，PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+做原文未做的敏感性分析：对 BP 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 做扫描（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.1</mn><mn>2</mn></msup><mo>∼</mo><msup><mn>1.7</mn><mn>2</mn></msup></mrow></semantics></math>），量化“单 NCV 足够”这一结论对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 的依赖。</li>
+<li><input disabled="" type="checkbox"/>
+<strong>补齐原文空白</strong>：Autosea 雷达的扫描周期/分辨率/检测概率/量测噪声、仿真结果的方差或置信区间、RHIB 的真值（若有 AIS 之外的手段）、以及 [1] 似然在 CT 下的可处理近似（作者留作开放问题）。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeaCrossTrack: A Framework for Cooperative UAV–USV 3D Object Detection and Tracking｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>SeaCrossTrack: A Framework for Cooperative UAV–USV 3D Object Detection and Tracking</h1><p class="meta">SeaCrossTrack · JMSE · 2026</p>
+    <div class="paper-links"><a href="https://www.mdpi.com/2077-1312/14/21/2097" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://www.mdpi.com/2077-1312/14/21/2097/pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Unmanned aerial vehicles (UAVs) and unmanned surface vehicles (USVs) provide complementary maritime observations, but heterogeneous viewpoints, duplicate detections, and intermittent visibility complicate cooperative object tracking. This paper presents SeaCrossTrack, an object-level framework that integrates observation-quality-aware fusion, multidimensional trajectory association, and shared track memory in a common world coordinate frame. The fusion module retains selected observation geometry and supplies quality information to track updating and confirmation, while the association module combines position, velocity, heading, dimensions, and stored trajectory states. Experiments on the simulated SeaV2U-SCT dataset show that SeaCrossTrack achieves MOTA, IDF1, and HOTA scores of 85.42%, 78.19%, and 62.58%, respectively. Under native lifecycle settings, SeaCrossTrack improves MOTA, IDF1, and HOTA over NMS fusion followed by AB3DMOT by 0.68, 7.47, and 1.43 percentage points, respectively, with the largest improvement observed in IDF1. Under unified track lifecycle rules, SeaCrossTrack retains a 3.63-percentage-point IDF1 advantage over NMS + AB3DMOT. QCF achieves BEV and 3D mAP scores of 85.01% and 81.65% at IoU 0.5. The evaluated serial implementation requires 303.05 ms per frame for dual-platform detection, fusion, and tracking, corresponding to an estimated computational throughput of 3.30 FPS, excluding communication and synchronization delays. On the evaluated simulated sequences, SeaCrossTrack improves aggregate identity matching, with the largest gain in IDF1 and a tradeoff in local continuity reflected by higher IDS and fragmentation counts.</p></details><h3>中文译文</h3><p>无人机和无人艇在海事观测中具有互补视角，但异构视角、重复检测和间歇可见性使协同跟踪困难。本文提出目标级 SeaCrossTrack，在共同世界坐标系中融合观测质量、多维轨迹关联和共享航迹记忆。融合模块保留选定的观测几何并将质量信息用于航迹更新与确认；关联模块结合位置、速度、航向、尺寸及历史状态。仿真 SeaV2U-SCT 上 MOTA、IDF1、HOTA 分别为 85.42%、78.19%、62.58%。在原生生命周期设置下，相对 NMS 加 AB3DMOT 分别提高 0.68、7.47、1.43 个百分点。统一生命周期后，IDF1 仍高 3.63 个百分点。QCF 在 IoU 0.5 下的 BEV/3D mAP 分别为 85.01% 和 81.65%。串行实现每帧 303.05 ms，约 3.30 FPS，不含通信与同步。仿真中的总体身份匹配改善伴随更多身份切换和片段，体现局部连续性上的权衡。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">在共同坐标系对齐 UAV 与 USV 检测，以质量加权融合检测，再做跨平台轨迹关联与共享航迹管理。</p><ol type="1">
+<li><strong>把“质量”与“几何”解耦的对象级融合</strong>：QCF 不做参数平均而保留最高置信成员的实测框，只用双平台证据估计可靠性标签，避免了系统性定位偏移下融合出“非物理框”的问题（PDF 第 10–11 页）。</li>
+<li><strong>四项线索的质量模型与软权聚合</strong>：置信度、点云密度、观测距离、历史一致性经式 (4)–(6) 归一化后以温度 0.35 的 softmax 聚合，且作者明确声明“线索相关且未经概率标定，因此只作为有界控制信号而非观测协方差”（PDF 第 11 页）。</li>
+<li><strong>多维轨迹一致性关联</strong>：用位置、速度、朝向、尺寸与历史一致性五项归一化成本（式 9–12）替代单一 IoU/中心距，历史项按真实时间差投影 6 条存储状态并以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>ℓ</mi></mrow></semantics></math> 衰减（PDF 第 12–14 页）。</li>
+<li><strong>质量进入跟踪内环的双通道设计</strong>：质量既控制状态平滑增益 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0.55</mn><mo>+</mo><mn>0.35</mn><mi>q</mi></mrow></semantics></math>，又通过“初始质量 ≥0.75 立即确认”影响生命周期，而航迹置信度本身不参与阈值判定（PDF 第 16 页）。</li>
+<li><strong>受控且可复核的评测包</strong>：序列级划分防泄漏、三个检测种子给出均值±标准差、原生与统一生命周期双报告、通信与运行时分量分离测量（PDF 第 17、24、28–30 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">主测试集为 345 帧，另有额外序列和多个检测种子的对照。原生航迹生命周期和统一生命周期分别报告，后者使 IDF1 差距收窄。</p><p>论文的出发点是一个观测几何上的互补事实：机载 LiDAR 覆盖广、俯视遮挡少，但飞行高度与目标距离使远船只剩稀疏、残缺的局部几何；艇载 LiDAR 近距点密，却被近船、水面回波与有限视线遮挡（PDF 第 2 页）。因此两类观测“不应被当作同等可靠”，作者据此提出以检测置信度、点云密度、观测距离、与历史预测的一致性四项构成的观测质量模型（PDF 第 2 页）。</p>
+<p>与已有工作的差异被作者表述得很清楚：现有海上研究多停在单平台多模态感知、多艇协同定位、机艇视觉与避碰决策，其主任务仍是检测、定位、场景理解或协同导航；“世界坐标身份必须在同帧重复观测、观测平台切换与短暂可见性中断下存活”的持续跨平台 3D 跟踪，在海上机艇系统中关注得很少（PDF 第 2 页）。而车载 V2X、同构多机跟踪与空地协同基准虽已提供不确定性建模、时序上下文与稀疏实例交换的经验，却面向结构化道路、固定路侧设施或同构平台（PDF 第 6–7 页）。</p>
+<p>模型的边界条件有若干条值得注意：</p>
+<ol type="1">
+<li><strong>只做目标级融合</strong>。平台之间仅交换包围盒、速度、类别、置信度、点云点数与观测距离等紧凑状态，原始点云与特征图不出本地（PDF 第 8–9 页）。因此本文不讨论带宽受限下的特征压缩、也不讨论原始级融合的精度上限。</li>
+<li><strong>单帧融合与跨帧关联被显式切开</strong>。QCF 只解决“当前时刻重复观测与可靠性打标”，CTA 与 GTM 才负责时间维身份（PDF 第 8 页）。</li>
+<li><strong>框只建 yaw</strong>，不表示 roll/pitch；艇体横摇纵摇在本文中不以目标姿态形式建模（PDF 第 9、19 页）。</li>
+<li><strong>不做平台交接规则</strong>。因为“global”指身份属于共享世界系跟踪器而非任一传感器，任一平台都可更新同一条全局航迹，所以作者不需要专门的 handover 机制（PDF 第 11、17 页）。</li>
+<li><strong>实验全部在仿真中完成</strong>，且只用 LiDAR 点云；数据集虽记录了 RGB、位姿、外参与时间戳，但正文实验不含图像（PDF 第 17、19 页）。</li>
+<li><strong>不覆盖范围</strong>包括：真实海况下的水面反射与天气对 LiDAR 的影响、真实定位漂移与网络时延、丢包、双平台同时退化、长时录制下的身份保持（PDF 第 31 页）。</li>
+</ol>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">质量感知融合先处理跨视角检测，再用位置、形状及运动一致性匹配航迹。共享记忆管理暂时缺失的目标，只交换目标状态。</p><figure><a href="../figures/sea-fig2.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：UAV 与 USV 检测在共同世界坐标系中合并，再经过轨迹关联和记忆"><img src="../figures/sea-fig2.webp" alt="UAV 与 USV 检测在共同世界坐标系中合并，再经过轨迹关联和记忆" loading="lazy" decoding="async"></a><figcaption><p>查看从检测坐标变换、质量加权，到跨平台轨迹关联和共享记忆的完整流程。</p><p class="meta"><a href="https://www.mdpi.com/2077-1312/14/21/2097">Xu 等，原文图 2（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><figure><a href="../figures/sea-fig3.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：观测质量感知的跨平台检测融合"><img src="../figures/sea-fig3.webp" alt="观测质量感知的跨平台检测融合" loading="lazy" decoding="async"></a><figcaption><p>观察不同视角 detections 的质量评估、配对与输出。</p><p class="meta"><a href="https://www.mdpi.com/2077-1312/14/21/2097">Xu 等，原文图 3（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><h3 id="问题形式化与流水线组成">3.1 问题形式化与流水线组成</h3>
+<p>对平台 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mi>u</mi><mo>,</mo><mi>s</mi><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi></semantics></math> 为无人机、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 为无人艇），本地检测器输出</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="script"><mi>𝒟</mi></mstyle><mi>t</mi><mi>a</mi></msubsup><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msubsup><mi>d</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><msubsup><mo form="postfix" stretchy="false">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msubsup><mi>N</mi><mi>t</mi><mi>a</mi></msubsup></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>d</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><mo>,</mo><mspace width="0.222em"></mspace><msubsup><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><mo>,</mo><mspace width="0.222em"></mspace><msubsup><mi>c</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><mo>,</mo><mspace width="0.222em"></mspace><msubsup><mi>s</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mi>a</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>,</mo></mrow></semantics></math></p>
+<p>即 3D 框、水平速度、类别与置信度；前端采用 <strong>CenterPoint</strong>（速度直接回归），但作者声明任何能给出这些状态的检测器都可替换（PDF 第 8 页）。流水线为五段：本地 3D 检测 → 共同时空对齐 → QCF → CTA → GTM（PDF 第 8 页）。</p>
+<h3 id="跨平台时空对齐与统一目标状态">3.2 跨平台时空对齐与统一目标状态</h3>
+<p>齐次点变换为</p>
+<p><span class="math display">$$
+\tilde{\mathbf p}^w=\mathbf T^w_{a,t}\,\mathbf T^a_m\,\tilde{\mathbf p}^m,
+\tag{1}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mstyle mathvariant="bold"><mi>𝐓</mi></mstyle><mrow><mi>a</mi><mo>,</mo><mi>t</mi></mrow><mi>w</mi></msubsup></semantics></math> 为平台到世界的位姿（仿真中由环境给出，实物可由 GNSS/INS 或视觉惯性定位获得），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mstyle mathvariant="bold"><mi>𝐓</mi></mstyle><mi>m</mi><mi>a</mi></msubsup></semantics></math> 为传感器到平台外参（由标定得到）（PDF 第 9 页）。作者强调“只用一个世界参考”避免了为每对平台定义两两变换，使融合与跟踪共用一套坐标（PDF 第 9 页）。对齐后的状态向量为</p>
+<p><span class="math display">$$
+\mathbf z^{w,a}_{t,i}=[x,y,z,l,w,h,\theta,v_x,v_y,c,s,a,t]^{\mathsf T},
+\tag{2}
+$$</span></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为世界系中心、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>l</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为尺寸、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi></semantics></math> 为朝向、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为水平速度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>,</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>t</mi></mrow></semantics></math> 依次记类别、置信度、来源平台与时间戳（PDF 第 9 页）。变换细节：框中心用旋转加平移，速度只用旋转分量，尺寸不变，朝向由水平单位方向向量旋转后用 atan2 反解 yaw（PDF 第 9 页）。</p>
+<p>基准数据为 <strong>5 Hz</strong> 同步观测；异步部署时按</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mrow><mi>w</mi><mo>,</mo><mi>a</mi></mrow></msubsup><mo>=</mo><msubsup><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mo>,</mo><mi>i</mi></mrow></msub><mrow><mi>w</mi><mo>,</mo><mi>a</mi></mrow></msubsup><mo>+</mo><msubsup><mover><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mo accent="true">‾</mo></mover><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mrow><mi>a</mi><mo>,</mo><mi>i</mi></mrow></msub><mrow><mi>w</mi><mo>,</mo><mi>a</mi></mrow></msubsup><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mover><mi>t</mi><mo accent="true">̂</mo></mover><mi>a</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mo accent="true">‾</mo></mover><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo>,</mo><mn>0</mn><msup><mo form="postfix" stretchy="false">]</mo><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow></semantics></math></p>
+<p>把允许区间内最近一次观测外推到融合时刻，外推只作用在水平面、高度保持观测值，更旧的观测直接丢弃（PDF 第 9 页）。值得注意的是，第 4.2.4 节的时延实验<strong>反而直接使用延迟观测、不做时间补偿也不做超时过滤</strong>，以暴露敏感性（PDF 第 9、25 页）。</p>
+<h3 id="qcf质量感知的协同检测融合">3.3 QCF：质量感知的协同检测融合</h3>
+<p>QCF 对同类观测做跨平台匹配，<strong>保留一个实测框而不做参数平均</strong>，并把双平台证据聚合成质量标签（PDF 第 9–10 页）。作者给出的理由是：存在系统性定位偏移时，跨平台参数平均可能生成一个“既不 correspond 于无人机观测也不对应于艇载观测”的框；因此几何选择与可靠性估计必须分离——保留真实观测的几何，用双平台证据决定该观测对后续状态更新与航迹确认应有的影响强度（PDF 第 10 页）。</p>
+<p>匹配代价为</p>
+<p><span class="math display">$$
+C^{\mathrm{det}}_{ij}=\lambda_d\|\mathbf o^u_{t,i}-\mathbf o^s_{t,j}\|_2+\lambda_{\mathrm{iou}}\bigl(1-\mathrm{IoU}_{3D}(\mathbf b^u_{t,i},\mathbf b^s_{t,j})\bigr)+\lambda_v\|\mathbf v^u_{t,i}-\mathbf v^s_{t,j}\|_2,
+\tag{3}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>d</mi></msub><mo>,</mo><msub><mi>λ</mi><mstyle mathvariant="normal"><mi>i</mi><mi>o</mi><mi>u</mi></mstyle></msub><mo>,</mo><msub><mi>λ</mi><mi>v</mi></msub></mrow></semantics></math> 与接受阈在附录给出，实取 <strong>0.08/1.00/0.15</strong>、接受代价 <strong>≤1.15</strong>（PDF 第 32 页）；缺失速度时速度差项记 0。同类候选先用类别门控，再以匈牙利算法一对一指派，未匹配观测保留为“平台独占候选”（PDF 第 10 页）。作者明确论证保留未匹配观测的必要性：目标可能只对无人机或只对无人艇可见，丢弃它们会抹掉协同最主要的覆盖收益（PDF 第 10 页）。</p>
+<p>四个归一化线索为</p>
+<p><span class="math display">$$
+\tilde s^a_{t,i}=s^a_{t,i},\quad
+\tilde\rho^a_{t,i}=\min\!\left(\frac{n^a_{t,i}/\max(V^a_{t,i},10^{-6})}{\rho_{\max}},1\right),\quad
+\tilde r^a_{t,i}=e^{-d^a_{t,i}/d_0},\quad
+\tilde h^a_{t,i}=e^{-\|\mathbf o^a_{t,i}-\hat{\mathbf o}_{t|t-1}\|_2/\sigma_h},
+\tag{4}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>V</mi></mrow></semantics></math> 为点数与框体积，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi></semantics></math> 为观测距离，实取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mo>max</mo></msub><mo>=</mo><mn>8</mn></mrow></semantics></math> 点/m³、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>=</mo><mn>80</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>h</mi></msub><mo>=</mo><mn>8</mn></mrow></semantics></math> m；点数与距离在本地计算，线索缺失时取 0.5（PDF 第 10–11 页）。历史一致性线索依赖一次<strong>独立</strong>的同类匈牙利预匹配（20 m 中心距门控），该预匹配只提供 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>h</mi><mo accent="true">̃</mo></mover></semantics></math>，既不更新记忆也不决定最终身份（PDF 第 11 页）。质量分与聚合权重为</p>
+<p><span class="math display">$$
+Q^a_{t,i}=\alpha_1\tilde s^a_{t,i}+\alpha_2\tilde\rho^a_{t,i}+\alpha_3\tilde r^a_{t,i}+\alpha_4\tilde h^a_{t,i},
+\tag{5}
+$$</span></p>
+<p><span class="math display">$$
+\omega^a_{t,i}=\frac{\exp(Q^a_{t,i}/T_Q)}{\sum_{\mathbf z^{w,b}_{t,j}\in\mathcal S_{t,k}}\exp(Q^b_{t,j}/T_Q)},\qquad T_Q=0.35,
+\tag{6}
+$$</span></p>
+<p>实取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>α</mi><mn>1</mn></msub><mo>,</mo><msub><mi>α</mi><mn>2</mn></msub><mo>,</mo><msub><mi>α</mi><mn>3</mn></msub><mo>,</mo><msub><mi>α</mi><mn>4</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0.45</mn><mo>,</mo><mn>0.15</mn><mo>,</mo><mn>0.20</mn><mo>,</mo><mn>0.20</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，即置信度权重最大（PDF 第 11 页）。关键一点：<strong>这些权重只聚合可靠性、不平均几何</strong>（PDF 第 11 页）。融合状态取</p>
+<p><span class="math display">$$
+(a^\ast,i^\ast)=\arg\max_{\mathbf z^{w,a}_{t,i}\in\mathcal S_{t,k}} s^a_{t,i},\qquad
+\hat Q_{t,k}=\sum_{\mathbf z^{w,a}_{t,i}\in\mathcal S_{t,k}}\omega^a_{t,i}Q^a_{t,i},
+\tag{7}
+$$</span></p>
+<p>即融合状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mover><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mo accent="true">̂</mo></mover><mo>,</mo><mover><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>c</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>s</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>Q</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi>a</mi><mo accent="true">̂</mo></mover><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 从最高置信成员继承框、速度、朝向、类别与分数，只把质量替换为聚合值（PDF 第 11 页）。实现上把“融合类型”（<code>qcf_fused</code> 或 <code>qcf_single</code>）与“贡献平台元数据”分开记录，避免把融合观测误当成某个平台的本地航迹身份（PDF 第 11 页）。未匹配观测在置信度与质量都不低于 0.05 时保留；每次 QCF 调用以<strong>类别感知的 BEV NMS（IoU 0.05）</strong>收尾，注意是 BEV NMS 而非 3D NMS（PDF 第 11、20 页）。</p>
+<h3 id="cta跨平台轨迹一致性关联">3.4 CTA：跨平台轨迹一致性关联</h3>
+<p>CTA 的输入是协同检测集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mstyle mathvariant="script"><mi>𝒟</mi></mstyle><mi>t</mi><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>o</mi><mi>p</mi></mstyle></msubsup></semantics></math> 与预测后的全局航迹集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mstyle mathvariant="script"><mi>𝒢</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></semantics></math>。与只比较“当前检测 vs 上一帧预测框”的常规 tracking-by-detection 不同，本文关联的是<strong>轨迹段</strong>：</p>
+<p><span class="math display">$$
+\Gamma_{t-1,k}=\{\mathbf x^{(\ell)}_k\}_{\ell=1}^{L_k},\qquad L_k\le 6,
+\tag{8}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi></semantics></math> 按最近到最旧排序，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>τ</mi><mi>k</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>ℓ</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup></semantics></math> 为该存储更新的时间戳；这些更新不一定来自连续帧，丢失帧的预测不写入历史，每条记录保存位置、速度、尺寸、朝向、来源标签与时间戳（PDF 第 12 页）。</p>
+<p>关联代价为五项归一化成本之和：</p>
+<p><span class="math display">$$
+C^{\mathrm{trk}}_{ik}=\beta_1\bar C^{\mathrm{pos}}_{ik}+\beta_2\bar C^{\mathrm{vel}}_{ik}+\beta_3\bar C^{\mathrm{dir}}_{ik}+\beta_4\bar C^{\mathrm{size}}_{ik}+\beta_5\bar C^{\mathrm{hist}}_{ik},
+\tag{9}
+$$</span></p>
+<p>实取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>β</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>β</mi><mn>5</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0.42</mn><mo>,</mo><mn>0.14</mn><mo>,</mo><mn>0.12</mn><mo>,</mo><mn>0.12</mn><mo>,</mo><mn>0.20</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（PDF 第 33 页）。原始项为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>C</mi><mrow><mi>i</mi><mi>k</mi></mrow><mstyle mathvariant="normal"><mi>p</mi><mi>o</mi><mi>s</mi></mstyle></msubsup><mo>=</mo><mo form="postfix" stretchy="false">∥</mo><msub><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><msub><mo form="postfix" stretchy="false">∥</mo><mn>2</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msubsup><mi>C</mi><mrow><mi>i</mi><mi>k</mi></mrow><mstyle mathvariant="normal"><mi>v</mi><mi>e</mi><mi>l</mi></mstyle></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msub><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>⋅</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub></mrow><mrow><mo form="postfix" stretchy="false">∥</mo><msub><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo form="postfix" stretchy="false">∥</mo><mo form="postfix" stretchy="false">∥</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo form="postfix" stretchy="false">∥</mo><mo>+</mo><mi>ϵ</mi></mrow></mfrac><mo>,</mo></mrow></semantics></math> <span class="math display">$$
+C^{\mathrm{dir}}_{ik}=1-\cos(\theta_{t,i}-\hat\theta_{t|t-1,k}),\quad
+C^{\mathrm{size}}_{ik}=\|\mathbf d_{t,i}-\hat{\mathbf d}_{t|t-1,k}\|_1,
+\tag{10}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold"><mi>𝐝</mi></mstyle><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>l</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>h</mi><msup><mo form="postfix" stretchy="false">]</mo><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi></semantics></math> 为数值稳定项；余弦相似度截断到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>，速度缺失或任一速度模长小于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></semantics></math> 时归一化速度代价取中性值 0.5，且<strong>不使用速度幅值惩罚</strong>（PDF 第 13、33 页）。历史一致性项把每条存储状态按其真实时间差投影到当前观测时刻并加权平均：</p>
+<p><span class="math display">$$
+C^{\mathrm{hist}}_{ik}=\frac{\sum_{\ell=1}^{L_k}\eta_\ell\|\mathbf o^{(\ell)}_k+\mathbf v_{t-1,k}(\tau_t-\tau^{(\ell)}_k)-\mathbf o_{t,i}\|_2}{\sum_{\ell=1}^{L_k}\eta_\ell},\qquad \eta_\ell=\frac{1}{\ell},
+\tag{11}
+$$</span></p>
+<p>时间戳缺失或时间差非正时回退为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mi>ℓ</mi></mrow></semantics></math> s；历史为空时归一化代价取 0.5（PDF 第 13 页）。归一化为</p>
+<p><span class="math display">$$
+\bar C^{\mathrm{pos}}_{ik}=\min\!\left(\frac{C^{\mathrm{pos}}_{ik}}{\tau_{p,ik}},1\right),\quad
+\bar C^{\mathrm{vel}}_{ik}=\frac{C^{\mathrm{vel}}_{ik}}{2},\quad
+\bar C^{\mathrm{dir}}_{ik}=\frac{C^{\mathrm{dir}}_{ik}}{2},\quad
+\bar C^{\mathrm{size}}_{ik}=\min\!\left(\frac{C^{\mathrm{size}}_{ik}}{\tau_s},1\right),\quad
+\bar C^{\mathrm{hist}}_{ik}=\min\!\left(\frac{C^{\mathrm{hist}}_{ik}}{\tau_h},1\right),
+\tag{12}
+$$</span></p>
+<p>其中位置尺度随框尺寸自适应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi><mi>k</mi></mrow></msub><mo>=</mo><mn>12</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle><mo>+</mo><mn>0.25</mn><mo>max</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>l</mi><mi>i</mi></msub><mo>,</mo><msub><mi>w</mi><mi>i</mi></msub><mo>,</mo><msub><mi>l</mi><mi>k</mi></msub><mo>,</mo><msub><mi>w</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，尺寸与历史尺度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>s</mi></msub><mo>=</mo><mn>8</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>h</mi></msub><mo>=</mo><mn>16</mn></mrow></semantics></math> m；速度与朝向项由余弦构造、落在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>，除以 2 映到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>（PDF 第 14 页）。门控在构造成本矩阵之前执行：</p>
+<p><span class="math display">$$
+C^{\mathrm{trk}}_{ik}=+\infty,\quad\text{若}\quad C^{\mathrm{pos}}_{ik}&gt;\tau_{p,ik}\ \text{或}\ c_i\ne c_k\ \text{或}\ |\mathrm{wrap}(\theta_i-\hat\theta_k)|&gt;\tau_\theta,
+\tag{13}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>θ</mi></msub><mo>=</mo><mn>3</mn><mi>π</mi><mi>/</mi><mn>4</mn></mrow></semantics></math> rad，是与余弦朝向代价相互独立的角门控（PDF 第 14 页）。可接受对由“先最大化匹配基数、再最小化总代价”的门控匈牙利求解器指派（PDF 第 14 页）。</p>
+<p>两阶段关联沿用 ByteTrack/ByteTrackV2 的高低分分层思想，但<strong>分数切分发生在协同融合之前、按平台各做一次</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>H</mi><mi>u</mi></msubsup><mo>=</mo><mn>0.6</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>H</mi><mi>s</mi></msubsup><mo>=</mo><mn>0.5</mn></mrow></semantics></math>、缓存下限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mn>0.1</mn></mrow></semantics></math>，高分协同集为</p>
+<p><span class="math display">$$
+\mathcal Z^{H,a}_t=\{z\in\mathcal Z^{w,a}_t: s(z)\ge\tau^a_H\},\qquad
+\mathcal D^H_t=\Phi_{\mathrm{qcf}}(\mathcal Z^{H,u}_t,\mathcal Z^{H,s}_t,\hat{\mathcal G}_{t|t-1}),
+\tag{14}
+$$</span></p>
+<p>低分分支独立融合后再按“分数 ≥0.3 且与高分同类 BEV IoU ≤0.05”过滤：</p>
+<p><span class="math display">$$
+\mathcal D^L_t=\{d\in\mathcal D^{L,0}_t: s(d)\ge 0.3,\ I_H(d)\le 0.05\}.
+\tag{15}
+$$</span></p>
+<p>第一阶段高分集与全部预测航迹关联，接受代价 <strong>≤0.78</strong>；第二阶段低分集只与“已确认且此前零丢失”的第一阶段未匹配航迹关联，接受代价 <strong>≤0.50</strong>，且<strong>低分检测不能新建航迹</strong>（PDF 第 14–15 页）。</p>
+<h3 id="gtm共享航迹记忆与生命周期">3.5 GTM：共享航迹记忆与生命周期</h3>
+<p>全局航迹记忆写作</p>
+<p><span class="math display">$$
+\mathcal G_t=\{g_{t,k}=(id_k,\mathbf x_{t,k},\mathcal H_{t,k},a_{t,k},r_{t,k},m_{t,k})\}_{k=1}^{M_t},
+\tag{19}
+$$</span></p>
+<p><span class="math display">$$
+\mathbf x_{t,k}=[x,y,z,v_x,v_y,l,w,h,\theta]^{\mathsf T},
+\tag{20}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><msub><mi>d</mi><mi>k</mi></msub></mrow></semantics></math> 为全局身份、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="script"><mi>ℋ</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub></semantics></math> 为历史轨迹段、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub></semantics></math> 为最近观测来源、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub></semantics></math> 为航迹置信度、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub></semantics></math> 为连续未匹配帧数；<strong>不显式估计垂直速度</strong>，高度在预测时保持、在获得新观测时更新（PDF 第 15 页）。预测用匀速模型</p>
+<p><span class="math display">$$
+\hat{\mathbf x}_{t|t-1,k}=\mathbf F\mathbf x_{t-1,k},
+\tag{21}
+$$</span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold"><mi>𝐅</mi></mstyle></semantics></math> 把中心推进 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>x</mi></msub><mi>Δ</mi><mi>t</mi><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mi>Δ</mi><mi>t</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，速度、尺寸、朝向不变；名义采样间隔 0.2 s 亦作为首帧或缺失间隔的回退值。作者明确写：<strong>该跟踪器没有协方差传播、没有卡尔曼增益</strong>，只有匀速预测加显式平滑更新（PDF 第 15 页）。</p>
+<p>匹配航迹的更新为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mstyle mathvariant="normal"><mi>U</mi><mi>p</mi><mi>d</mi><mi>a</mi><mi>t</mi><mi>e</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>,</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>q</mi><mo>=</mo><mstyle mathvariant="normal"><mi>c</mi><mi>l</mi><mi>i</mi><mi>p</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mover><mi>Q</mi><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0.55</mn><mo>+</mo><mn>0.35</mn><mi>q</mi><mo>,</mo></mrow></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><mi>K</mi><msub><mstyle mathvariant="bold"><mi>𝐨</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mstyle mathvariant="bold"><mi>𝐝</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo><msub><mover><mstyle mathvariant="bold"><mi>𝐝</mi></mstyle><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo form="prefix" stretchy="false">|</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><mi>K</mi><msub><mstyle mathvariant="bold"><mi>𝐝</mi></mstyle><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo></mrow></semantics></math> <span class="math display">$$
+\theta_{t,k}=\mathrm{wrap}\bigl(\hat\theta_{t|t-1,k}+K\,\mathrm{wrap}(\theta_{t,i}-\hat\theta_{t|t-1,k})\bigr),\quad
+\mathbf v_{t,k}=0.65\,\mathbf v_{t-1,k}+0.35\,\mathbf v_{t,i},
+\tag{22–23}
+$$</span></p>
+<p>即<strong>质量直接控制增益</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>∈</mo><mo form="prefix" stretchy="false">[</mo><mn>0.55</mn><mo>,</mo><mn>0.90</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>），速度做固定权重的低通；检测速度缺失时用“相对最近一次存储更新的水平位移除以经过时间”估计（PDF 第 16 页）。航迹置信度按</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mi>μ</mi><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo form="postfix" stretchy="false">)</mo><msub><mover><mi>Q</mi><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>μ</mi><mo>=</mo><mn>0.70</mn></mrow></semantics></math></p>
+<p>平滑，但作者强调航迹置信度只作元数据存储，<strong>不作为关联、输出或删除阈值</strong>（PDF 第 16 页）。</p>
+<p>未匹配航迹保留预测状态、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mrow><mi>t</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><mn>1</mn></mrow></semantics></math>，丢失期间置信度乘 0.70；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mo>max</mo></msub><mo>=</mo><mn>5</mn></mrow></semantics></math> 意味着<strong>连续 5 次丢失保留、第 6 次删除</strong>，且“仅预测”的输出被禁用，所以单纯保留不会产生任何上报框（PDF 第 16 页）。新航迹来自第一阶段未匹配的高分检测，要求分数与质量都 ≥0.05；分配新 ID 后立即入记忆（1 次命中、0 次丢失），<strong>初始质量 ≥0.75 立即确认，否则累计命中达 2 次确认（不必连续）</strong>（PDF 第 16 页）。生命周期四态为 candidate、confirmed、lost、deleted；输出只含“本帧被匹配上的已确认航迹”，ID 在序列内单调递增、跨序列重置（PDF 第 16–17 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">仿真测试集 IDF1 为 78.19%，NMS+AB3DMOT 为 70.72%。统一航迹生命周期后，差距缩为 3.63 个百分点。</p><figure><a href="../figures/sea-tracking.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：三种航迹指标的仿真对照"><img src="../figures/sea-tracking.webp" alt="三种航迹指标的仿真对照" loading="lazy" decoding="async"></a><figcaption><p>用同一纵轴读三种指标，注意 IDF1 的提升最大。</p><p class="meta"><a href="https://www.mdpi.com/2077-1312/14/21/2097">按 Xu 等，表 3 数据重绘</a></p></figcaption></figure><h3 id="数据与实现">4.1 数据与实现</h3>
+<p>SeaV2U-SCT 是 SeaV2U 的固定研究子集，由 Unreal Engine 5.5.4 与 Cosys-AirSim 2.0.0 生成，覆盖港口、湖泊、水道与晴/雨/雾/雪，平台运动含跟随、悬停与巡航，双平台各载虚拟 RGB 与 3D LiDAR，每 0.2 s 同步记录图像、点云、位姿、外参、时间戳与 3D 标注（PDF 第 17 页）。规模：<strong>12 条同步序列、2351 帧、25,264 个 3D 框、6 类船</strong>；UAV 训练/验证/测试为 7151/911/1913 框，USV 为 10,279/1991/3019 框；按<strong>完整序列</strong>划分为 8/2/2 条、1526/480/345 帧以避免时序泄漏；测试集为 Snowy Lake（105 帧）与 Rainy Port A（240 帧）（PDF 第 17 页）。补充序列 Rainy Port B 与 Sunny Island 各 100 对同步帧，每帧平均可见船数 6.17 与 16.08；Sunny Island 有 17.72% 的帧级真值实例在 10 m BEV 框边距内存在邻船（PDF 第 17 页）。</p>
+<p>检测器为<strong>两个独立训练的 CenterPoint-Pillar</strong>（PointPillars 风格骨干 + 6 个单类检测头），点云范围 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>180</mn><mo>,</mo><mn>180</mn><mo form="postfix" stretchy="false">]</mo><mo>×</mo><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>180</mn><mo>,</mo><mn>180</mn><mo form="postfix" stretchy="false">]</mo><mo>×</mo><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>120</mn><mo>,</mo><mn>30</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> m，体素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.45</mn><mo>×</mo><mn>0.45</mn><mo>×</mo><mn>150</mn></mrow></semantics></math> m，800×800 BEV 特征图；WSL2 Ubuntu 22.04、PyTorch 1.9.1、MMDetection3D 0.17.1、RTX 4070 Laptop 8 GB；50 epoch、每 GPU batch 2、AdamW、初学率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow></semantics></math>、权重衰减 0.01、随机种子 0（PDF 第 19 页）。检测缓存保留到分数 0.1。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>实验/算例</th>
+<th>关键设置与参数</th>
+<th>结果与对比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>对齐精度核查（Fig. 5）</td>
+<td>原始仿真位姿、210 m×210 m BEV 区域、0.2 m 体素降采样、1.0 m 对应阈值、双向最近邻</td>
+<td>Foggy Channel / Snowy Lake / Rainy Port A 的内点 RMSE 为 0.564/0.552/0.531 m，含采样与视角效应（PDF 第 18 页）</td>
+</tr>
+<tr class="even">
+<td>坐标系与标注转换核查</td>
+<td>NED/FRD→FLU：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>↦</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mo>−</mo><mi>y</mi><mo>,</mo><mo>−</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，朝向符号相应调整；框中心由底面中心转为几何中心</td>
+<td>往返最大误差 4.97×10⁻¹³ m（中心）、7.20×10⁻⁴ rad（朝向）（PDF 第 19 页）</td>
+</tr>
+<tr class="odd">
+<td>协同 3D 检测（Table 2）</td>
+<td>测试集 345 帧；AP 用 101 点插值、6 类宏平均；协同真值取“至少被一个平台可见”的并集</td>
+<td>QCF 的 BEV/3D mAP@0.5 为 85.01%/81.65%，NMS 融合 84.08%/69.22%，WBF 68.47%/61.70%，UAV-only 43.42%/17.46%，USV-only 84.08%/69.08%（PDF 第 21 页）</td>
+</tr>
+<tr class="even">
+<td>检测覆盖与精度权衡</td>
+<td>BEV P/R@0.5（高分分支、贪心一对一）</td>
+<td>USV-only 召回 84.42%、UAV-only 37.03%，NMS 85.32%、QCF 85.29%；QCF 精度 88.92%，比 NMS 高 0.19 pp，召回低 0.03 pp（PDF 第 21 页）</td>
+</tr>
+<tr class="odd">
+<td>协同多目标跟踪（Table 3）</td>
+<td>TrackEval（rev 12c8791）；CLEAR/Identity 阈值 0.1；HOTA 19 个阈值 0.05–0.95；测试集 3100 个帧级真值实例</td>
+<td>SeaCrossTrack MOTA 85.42%、IDF1 78.19%、HOTA 62.58%，NMS+AB3DMOT 84.74%/70.72%/61.15%（PDF 第 21–22 页）</td>
+</tr>
+<tr class="even">
+<td>与 WBF、USV-only+CTA/GTM 比较</td>
+<td>同上，各自原生生命周期</td>
+<td>对 WBF 提升 MOTA 3.87、IDF1 12.40、HOTA 5.20 pp；对 USV-only+CTA/GTM 提升 3.16/5.54/2.35 pp，碎片减少 56，IDS 增加 15（PDF 第 22 页）</td>
+</tr>
+<tr class="odd">
+<td>局部连续性</td>
+<td>IDS 与碎片计数</td>
+<td>SeaCrossTrack 104/141，基线 39/86，即“聚合身份匹配变好、局部连续性变差”（PDF 第 22 页）</td>
+</tr>
+<tr class="even">
+<td>代表性轨迹（Fig. 8）</td>
+<td>Snowy Lake 真值 ID 6、第 40–79 帧、逐帧按类别+BEV IoU≥0.1 匹配</td>
+<td>NMS+AB3DMOT 只用 3 个预测 ID 匹配 17/40 帧、2 次 ID 切换；SeaCrossTrack 用单一 ID 匹配 35/40 帧，前 5 帧因 ID 32 未确认而未匹配（PDF 第 23 页）</td>
+</tr>
+<tr class="odd">
+<td>分船类跟踪（Fig. 9）</td>
+<td>345 帧测试集、种子 0 检测、各自原生生命周期</td>
+<td>小货船 IDF1 +12.60 pp 但 HOTA −0.66 pp；客船与帆船 IDF1 与 HOTA 均低于基线（PDF 第 23–24 页）</td>
+</tr>
+<tr class="even">
+<td>三个检测种子（Table 4）</td>
+<td>种子 0/1/2，跟踪设置固定，报告均值±样本标准差</td>
+<td>配对差 MOTA +0.70±0.02、IDF1 +7.46±0.18、HOTA +1.42±0.06 pp；IDS +64.67±2.52、碎片 +55.67±3.06（PDF 第 24 页）</td>
+</tr>
+<tr class="odd">
+<td>补充序列（Table 5）</td>
+<td>Rainy Port B、Sunny Island，各 100 帧对，不重训不调参</td>
+<td>Rainy Port B：86.71/79.50/63.80 对 NMS 85.74/71.60/62.10；Sunny Island：IDF1 72.10 对 66.20（+5.90 pp），但 MOTA −1.18、HOTA −0.10 pp（PDF 第 24–25 页）</td>
+</tr>
+<tr class="even">
+<td>定位偏差敏感性（Table 6）</td>
+<td>给每条 USV 检测中心的世界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi></semantics></math> 加 0.5 m 或 1.0 m；不做补偿</td>
+<td>+1.0 m 时 SeaCrossTrack 85.03/77.46/61.88，NMS 84.13/69.86/59.94（PDF 第 25 页）</td>
+</tr>
+<tr class="odd">
+<td>时延敏感性（Table 6）</td>
+<td>USV 观测滞后 1 或 2 帧（0.2/0.4 s），保留原世界坐标与采集时间戳，无时间补偿、无超时过滤</td>
+<td>0.4 s 时 SeaCrossTrack 84.16/75.68/60.47，NMS 82.97/67.84/58.26（PDF 第 25 页）</td>
+</tr>
+<tr class="even">
+<td>模块消融（Table 7）</td>
+<td>同检测、同评测协议，各后端原生生命周期</td>
+<td>NMS+CTA/GTM 84.61/75.36/61.47（IDS 119）；QCF+AB3DMOT 84.81/71.03/61.26；QCF+CTA 去掉 GTM 骤降至 80.45/61.71/54.99（IDS 253）；全模型 85.42/78.19/62.58（PDF 第 26 页）</td>
+</tr>
+<tr class="odd">
+<td>质量标签消融（Table 8）</td>
+<td>固定检测、几何选择、CTA、GTM、两阶段参数，只换传给 GTM 的质量</td>
+<td>常数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>1</mn></mrow></semantics></math>：84.58/74.89/60.99；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>s</mi></mrow></semantics></math>：84.61/75.36/61.47；完整 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>ρ</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>h</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>：85.42/78.19/62.58（PDF 第 27 页）</td>
+</tr>
+<tr class="even">
+<td>权重与确认阈值敏感性（Table 9）</td>
+<td>W1/W2 置信度权重 ±0.10 其余按比例缩放，W3 等权；T1/T2 把立即确认阈值改为 0.65/0.85</td>
+<td>六组配置下 MOTA/IDF1/HOTA 极差仅 0.39/0.17/0.21 pp；T1 得 85.58/78.25/62.66（碎片 132），T2 得 99 次 IDS（PDF 第 27–28 页）</td>
+</tr>
+<tr class="odd">
+<td>单线索与单代价留一（Table A3）</td>
+<td>逐项置零并按比例重归一化，记忆每序列重置</td>
+<td>去掉 QCF 历史线索 IDF1 −0.31 pp，去掉 CTA 位置代价 IDF1 −0.45 pp；去掉密度线索 MOTA 与碎片反而变好；去掉朝向代价 IDF1 与 HOTA 变好（PDF 第 28、34 页）</td>
+</tr>
+<tr class="even">
+<td>统一生命周期对照（Table 10）</td>
+<td>立即确认、连续 5 次丢失保留、第 6 次删除、只输出当前匹配</td>
+<td>SeaCrossTrack IDF1 77.48 对 NMS 73.85，优势由 7.47 pp 收窄至 3.63 pp；IDS 112 对 88，碎片 134 对 135（PDF 第 28 页）</td>
+</tr>
+<tr class="odd">
+<td>通信开销（4.4.1）</td>
+<td>345 帧测试集检测缓存 7570 条（4321 高分 + 3249 低分），每条按 64 B 紧凑表示</td>
+<td>每对同步帧平均 1404.29 B，5 Hz 下 56.17 kbit/s；原始点云 1.573 MB/帧对≈7.50 MiB/s；1 Mbit/s 理想链路串行化 11.23 ms（PDF 第 29 页）</td>
+</tr>
+<tr class="even">
+<td>运行时（Table 11–12）</td>
+<td>RTX 4070 Laptop；双检测器串行；检测计 20 帧（5 帧预热），融合跟踪全测试集 2 次预热 + 20 次重复</td>
+<td>检测 251.7 ms、融合跟踪 51.35 ms（NMS 58.48 ms）、合计 303.05 ms，估计 3.30 FPS（NMS 3.22 FPS）；检测占 83.1% 时间（PDF 第 29–30 页）</td>
+</tr>
+<tr class="odd">
+<td>失败案例（Fig. 11）</td>
+<td>Rainy Port A 第 62、217 帧</td>
+<td>第 62 帧近邻混淆：SeaCrossTrack 2 FP/3 FN，NMS 0 FP/1 FN；第 217 帧多出 3 条假航迹，两者同为 8 TP/2 FN（PDF 第 30–31 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p>消融的核心结论有两条值得单独提出。第一，<strong>CTA/GTM 的贡献远大于 QCF</strong>：把 QCF+CTA 的 GTM 去掉，MOTA/IDF1/HOTA 直接掉到 80.45/61.71/54.99 并产生 253 次 ID 切换，说明“共享航迹记忆 + 多维代价”才是身份保持的主力，QCF 与 AB3DMOT 组合时收益只有 0.07/0.31/0.11 pp（PDF 第 26 页）。第二，<strong>质量标签的收益来自“超越检测分数的额外线索”</strong>：完整质量相对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>s</mi></mrow></semantics></math> 提升 0.81/2.83/1.11 pp，相对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> 提升 0.84/3.30/1.59 pp，但相对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> 时 TP 减少 31、FN 增加 31，作者自陈这是“目标覆盖、假阳性控制与身份管理之间的权衡”（PDF 第 27 页）。</p>
+<p>第 10 节的统一生命周期对照是本文最诚实的一处：在把确认与删除规则对齐之后，IDF1 优势从 7.47 pp 降到 3.63 pp，而 IDS 仍高于基线（PDF 第 28 页）。这说明原生对比里确有一部分收益来自生命周期设置的差异。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">UAV、USV 是观测平台，船是目标。基线的航迹确认和删除规则会影响指标，应同时看碎片和身份切换。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：</p>
+<ul>
+<li>评测仅含 SeaV2U-SCT 两条测试序列（345 帧对）与两条补充序列（200 帧对）；分船类结果受不平衡测试集影响，更宽的船长与运动分布需要更多序列（PDF 第 31 页）。</li>
+<li>实际部署需要可靠平台位姿、已标定外参、统一时间基准，并要处理过期或缺失观测；敏感性测试只用了固定水平位移与延迟输入，<strong>未做时间补偿或超时过滤</strong>，真实定位与网络时延需进一步测试（PDF 第 31 页）。</li>
+<li>波浪引起的平台运动会同时影响位姿估计与对齐；<strong>只建 yaw 的框省略了目标 roll/pitch</strong>；水面反射与天气相关的 LiDAR 扰动需在真实海况下验证（PDF 第 31 页）。</li>
+<li>双平台同时退化会打断共享航迹；GTM 连续 5 次丢失（5 Hz 下约 1 s）后删除且不输出纯预测，因此更长的中断会导致删轨与目标重现时换 ID（PDF 第 31 页）。</li>
+<li>Snowy Lake 与 Rainy Port A 分别只有约 21 s 与 48 s，评估持续扰动下的身份保持需要更长的真实录制（PDF 第 31 页）。</li>
+<li>评测实现无法支撑 5 Hz 采集率，检测是主要瓶颈（占 83.1%），通信与同步时延未计入（PDF 第 32 页）。</li>
+</ul>
+<p><strong>读者判断</strong>：</p>
+<ul>
+<li><strong>“协同收益”主要来自艇而非机</strong>。UAV-only 的 BEV 召回只有 37.03%、MOTA 40.65%，而 USV-only 已达 84.42%/82.65%，QCF 相对 USV-only 的检测召回只提高 0.87 pp（PDF 第 21–22 页）。也就是说，在该仿真场景中无人机几乎没有提供“艇看不到的目标”，其价值主要体现在 3D 定位精度（3D mAP@0.5 从 69.08 提升到 81.65）与重复观测抑制上；这与摘要“跨平台覆盖互补”的叙事之间需要读者自行加权。</li>
+<li><strong>IDS 与碎片全面劣化未被充分解释</strong>。SeaCrossTrack 在几乎所有对比中 IDS/碎片都更高（104/141 对 39/86），作者归因于“聚合身份匹配提升伴随局部连续性代价”，但没有给出切换发生在哪些情形、是否集中在低分续轨或近邻混淆（PDF 第 22、31 页）。对下游“按船统计轨迹代价”的应用，这一项的负面影响可能抵消 IDF1 收益。</li>
+<li><strong>仿真到实船的差距未被量化</strong>。全部结论建立在 AirSim 提供的精确位姿与已标定外参上；Fig. 5 的 0.5 m 级点云一致性 RMSE 是仿真几何一致性的下限，真实 GNSS/INS + 波浪运动下的对齐误差很可能更大，而表 6 只测了单方向 1.0 m 平移（PDF 第 18、25 页）。</li>
+<li><strong>参数众多且大多未做全局敏感性</strong>。附录 A 列出二十余项阈值，正文只对四项质量权重与一个确认阈值做了 ±0.10 / ±0.10 的局部扫描；位置门控基值 12 m、历史尺度 16 m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>=</mo><mn>80</mn></mrow></semantics></math> m 等关键量的敏感性论文未报告（PDF 第 27–28、32–33 页）。</li>
+<li><strong>统计口径存在需要留意之处</strong>：Table 3 的“3100 个帧级真值实例”与测试集 345 帧、每帧多船的规模自洽，但分船类图的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi></semantics></math> 是帧级累计而非唯一船数，跨类别比较需谨慎（PDF 第 21、24 页）。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>可直接复用的“世界系 + 目标级交换”骨架</strong>。式 (1)–(2) 的对齐方式（框中心用完整变换、速度只用旋转、朝向用 atan2 反解）与 64 B/条、56.17 kbit/s 的通信预算（PDF 第 9、29 页），是机—艇协同检测在窄带链路上的现实基线；对本项目而言，把“每帧同步”改成“事件触发上报 + 时间戳”即可迁移到船—机—艇三节点。</li>
+<li><strong>质量标签应显式给下游用</strong>。本文把质量做成“有界控制信号”，用于平滑增益与即时确认两处，而不是塞进协方差。舰载回收场景中同样可以用它来决定“该观测是否足以触发一次甲板相对位姿修正”，避免把远距稀疏观测当成可靠量测。</li>
+<li><strong>历史投影式关联对间歇可见极有价值</strong>。式 (11) 用真实时间差把 6 条存储中心投影到当前时刻再做 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>ℓ</mi></mrow></semantics></math> 加权，本质是“用短记忆弥补单帧匹配”。机艇交替观测、艇体遮挡导致的间歇可见，正对应这一机制；Fig. 8 中 17/40 → 35/40 的匹配率提升可直接作为对照指标。</li>
+<li><strong>两阶段低分续轨要加“新轨禁止”这条硬约束</strong>。式 (15) 之后的“低分检测不能初始化航迹”是防止近邻混淆时凭空生成新 ID 的关键（PDF 第 14–15 页）；在舰载密集靠泊场景中，这条约束比阈值本身更重要。</li>
+<li><strong>直接搬用会踩的坑</strong>：其一，本文只建 yaw，而甲板与舰体目标在横摇下 roll/pitch 显著，框模型需要扩展；其二，删除策略为“5 次丢失即删且不输出预测”，在遮挡频繁的回收末段会导致换 ID，实际需要按任务阶段延长保留；其三，作者自己的统一生命周期实验表明，<strong>约一半的 IDF1 优势来自生命周期设置</strong>（7.47→3.63 pp），因此复现时必须先对齐生命周期再比较方法；其四，该框架单帧 303.05 ms、3.30 FPS，低于 5 Hz 采集率，若用于着舰引导需先解决检测器推理瓶颈或改为并行双检测。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">对照时固定确认、保留和删除规则。把通信负载估计与端到端实测延迟分开，同时报告 ID switch、碎片和失配持续时间。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 https://github.com/Dahuij/SeaV2U-SCT 取得 12 条序列、2351 帧、25,264 框与官方划分（8/2/2 条 = 1526/480/345 帧），核对测试集为 Snowy Lake 105 帧 + Rainy Port A 240 帧（PDF 第 17 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现坐标系转换：NED/FRD→FLU 用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>↦</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mo>−</mo><mi>y</mi><mo>,</mo><mo>−</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 并调整朝向符号；框中心由底面中心转几何中心；核查往返误差量级 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></semantics></math> m 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow></semantics></math> rad（PDF 第 19 页）。</li>
+<li><input disabled="" type="checkbox"/>
+训练两个 CenterPoint-Pillar：点云范围 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>180</mn><mo>,</mo><mn>180</mn><mo form="postfix" stretchy="false">]</mo><mo>×</mo><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>180</mn><mo>,</mo><mn>180</mn><mo form="postfix" stretchy="false">]</mo><mo>×</mo><mo form="prefix" stretchy="false">[</mo><mo>−</mo><mn>120</mn><mo>,</mo><mn>30</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> m、体素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.45</mn><mo>×</mo><mn>0.45</mn><mo>×</mo><mn>150</mn></mrow></semantics></math> m、800×800 BEV、6 个单类头、50 epoch、batch 2、AdamW、lr <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></semantics></math>、wd 0.01、种子 0（PDF 第 19 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现 QCF：式 (3) 代价权重 0.08/1.00/0.15、接受 ≤1.15、20 m 历史预匹配门控、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mo>max</mo></msub><mo>=</mo><mn>8</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>=</mo><mn>80</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>h</mi></msub><mo>=</mo><mn>8</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0.45</mn><mo>,</mo><mn>0.15</mn><mo>,</mo><mn>0.20</mn><mo>,</mo><mn>0.20</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>Q</mi></msub><mo>=</mo><mn>0.35</mn></mrow></semantics></math>、保留阈 0.05/0.05、收尾用类别 BEV NMS IoU 0.05（PDF 第 32–33 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现 CTA：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0.42</mn><mo>,</mo><mn>0.14</mn><mo>,</mo><mn>0.12</mn><mo>,</mo><mn>0.12</mn><mo>,</mo><mn>0.20</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>p</mi></msub><mo>=</mo><mn>12</mn><mo>+</mo><mn>0.25</mn><mo>max</mo><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>s</mi></msub><mo>=</mo><mn>8</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>h</mi></msub><mo>=</mo><mn>16</mn></mrow></semantics></math> m、角门控 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>π</mi><mi>/</mi><mn>4</mn></mrow></semantics></math>、历史容量 6 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>ℓ</mi></mrow></semantics></math> 衰减、两阶段接受 0.78/0.50、高分阈 UAV 0.6 / USV 0.5、缓存底 0.1、低分支输出底 0.3 且与高分同类 BEV IoU ≤0.05（PDF 第 33 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现 GTM：匀速预测 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><mn>0.2</mn></mrow></semantics></math> s 回退、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0.55</mn><mo>+</mo><mn>0.35</mn><mstyle mathvariant="normal"><mi>c</mi><mi>l</mi><mi>i</mi><mi>p</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>Q</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、速度 0.65/0.35 平滑、置信度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.70</mn></mrow></semantics></math> 与丢失乘 0.70、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mo>max</mo></msub><mo>=</mo><mn>5</mn></mrow></semantics></math>、2 次累计命中或初始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>≥</mo><mn>0.75</mn></mrow></semantics></math> 确认、禁用纯预测输出、序列边界重置记忆与 ID（PDF 第 33 页）。</li>
+<li><input disabled="" type="checkbox"/>
+搭建评测：TrackEval（rev 12c8791）CLEAR/Identity 阈值 0.1、HOTA 19 阈值 0.05–0.95、按序列 combine 后聚合；AP 用 101 点插值与 6 类宏平均；协同真值取双平台可见并集（PDF 第 20 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现基线：UAV-only、USV-only、NMS 融合（类别 BEV NMS IoU 0.1）、WBF 三维改造（BEV IoU 0.1 贪心、置信度加权均值、yaw 用正余弦圆均值）、AB3DMOT（KITTI/PointRCNN Car 预设：3D GIoU −0.2、min_hits 3、max_age 2）（PDF 第 20–21 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现三组敏感性：USV 中心 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi></semantics></math> 平移 +0.5/+1.0 m；USV 观测滞后 0.2/0.4 s 且不做补偿；三个检测种子给出均值±样本标准差（PDF 第 24–25 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现消融：模块组合（Table 7）、质量三档（Table 8）、权重 W1/W2/W3 与阈值 T1/T2（Table 9）、单线索与单代价留一（Table A3）（PDF 第 26–28、33–34 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现开销测量：检测 20 帧（5 帧预热）、融合跟踪 2 次预热 + 20 次重复；按 7570 条记录×64 B 估算 1404.29 B/帧对与 56.17 kbit/s；注明“仅串行、未含通信与同步”（PDF 第 29–30 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原文缺口：真实定位漂移与丢包下的鲁棒性、roll/pitch 目标姿态、长时（&gt;1 min）身份保持、检测器并行化后的端到端时延。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

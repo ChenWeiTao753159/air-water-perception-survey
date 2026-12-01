@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Time-Synchronized Multi-Sensor Drone Dataset Acquired from Multiple Radars and RF Receiver｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>A Time-Synchronized Multi-Sensor Drone Dataset Acquired from Multiple Radars and RF Receiver</h1><p class="meta">同步 Radar–RF 数据 · Scientific Data · 2026</p>
+    <div class="paper-links"><a href="https://doi.org/10.1038/s41597-026-06802-6" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13000259.1/PMC13000259.1.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">The widespread use of drones across industries has raised concerns about security threats. To provide a publicly available data set for developing robust drone detection and classification systems, we present a multi-sensor dataset composed of time-synchronized signals from Frequency-Modulated Continuous Wave (FMCW) radar, Continuous Wave (CW) radar, and Radio Frequency (RF) receiver. The dataset includes raw and processed signals collected from four different commercial drones and one non-drone target, and signals for different sensors are collected simultaneously. Measurements were taken across distances ranging from 2 to 30 meters in 2-meter intervals, with repeated trials under controlled conditions to ensure consistency. Unlike existing datasets that rely on a single sensing modality, our dataset enables direct comparison and fusion of multi-sensor signals. It contains both raw signals and processed representations—range-Doppler maps, Doppler spectrum, and power spectral densities—facilitating signal-level and image-based analysis. This time-synchronized dataset offers a reliable resource for developing and evaluating multimodal sensor-fusion strategies, distance-aware classification models, and advanced Artificial Intelligence-based detection algorithms, including supervised and self-supervised learning.</p></details><h3>中文译文</h3><p>为支持可靠的无人机探测与分类，本文发布同步采集的 FMCW 雷达、CW 雷达及 RF 接收信号数据。数据包含四种商用无人机和一种非无人机目标的原始或处理后观测，距离 2–30 m、步长 2 m，在受控条件下重复采集。距离–Doppler 图、Doppler 谱及功率谱密度等表征使信号级分析和图像式分析成为可能，并支持跨源比较与融合。可用于多传感器融合、距离感知分类，以及监督和自监督探测算法的开发和验证。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">将 FMCW Radar、CW Radar 和 RF 接收数据按时间对齐，构建无人机检测和分类数据集。</p><p>发布首个公开、时间同步的无人机检测多传感器数据集 TSMS-Drone：以 FMCW 雷达、CW 雷达与 RF 接收机三类异构传感器<strong>共址同步</strong>采集 4 款商用无人机与 1 个角反射器在 <strong>2–30 m（2 m 步进）</strong>、每条件 <strong>500 次重复测量</strong>的信号，同时提供原始信号与 range-Doppler 图／Doppler 谱／功率谱密度等处理后表示，并用 GoogLeNet 单模态与两种融合基线验证时间对齐数据对多传感器融合的价值（PDF 第 1—2、7、11—13 页）。</p>
+<ol type="1">
+<li><strong>首个公开的时间同步三传感器无人机数据集</strong>：CW 雷达、FMCW 雷达与 RF 接收机时间对齐，突破既有公开数据集普遍单传感器、无同步结构的限制（PDF 第 2 页）。</li>
+<li><strong>细粒度距离覆盖</strong>：2–30 m、2 m 步进、每条件 500 次重复，可直接分析距离依赖的检测／分类性能（PDF 第 1—2、6 页）。</li>
+<li><strong>软件级同步框架</strong>：单 master loop + 顺序索引 + 全部传感器落盘后才进入下一迭代，无需 GPS PPS 硬件触发、无需复杂后处理对齐（PDF 第 7 页）。</li>
+<li><strong>原始信号与处理后表示并存</strong>：CW／RF 保留完整 raw I/Q，FMCW 提供 range-Doppler maps 及代表性 raw 样本与重建代码，同时支持信号级、图像级、自监督与融合研究（PDF 第 7—11 页）。</li>
+<li><strong>含非无人机参考目标</strong>：四面体角反射器无旋转部件，用于直接比较电波反射特性（PDF 第 5—6 页）。</li>
+<li><strong>距离—性能关系的技术验证</strong>：以 GoogLeNet 单模态基线与 crop／RGB 融合实证信号衰减与分类精度的可复现关联（PDF 第 11—13 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">数据来自受控距离和采集条件，论文提供传感器配置与技术验证。适合搭建检测、分类前端。</p><p>无人机在各行业普及带来误用与安全威胁，需可靠的检测与识别系统（PDF 第 1 页）。声学传感器利用旋翼声但易受环境噪声与混响影响，视觉方法受光照与天气变化困扰；相比之下雷达与 RF 信号分析在夜间、雾、雨等环境中更鲁棒——雷达通过反射波时延与 Doppler 频移测距测速，RF 接收机被动捕获无人机与遥控器间的通信信号而无需无线电视距；雷达靠旋翼与结构振动产生的<strong>微多普勒特征（MDS）</strong>区分型号，RF 靠带宽占用、跳频图案与调制方式等随厂商／型号变化的特征分类（PDF 第 1 页）。数据驱动方法依赖大规模、可控条件下采集的公开数据集，而 TABLE 1 所列的代表性公开数据集（［18］FMCW 75.8k、［19］CW 4.8k、［20］RF 1.3 TB、［21］RF 3k、［22］RF 43.5 GB、［23］RF 0.7k）<strong>多基于单传感器架构</strong>，采集时未把时间同步作为主要考虑；已有研究又表明异构传感器互补信息能提升识别精度，因此<strong>缺少时间同步结构</strong>成为跨模态对齐／融合、以及需要实时处理或联合分析的算法的主要障碍（PDF 第 2 页）。研究问题遂定为：构建具备精确时间对齐、细粒度距离覆盖、且保留原始信号的多传感器数据集，以支撑信号级与图像级分析、融合策略与监督／自监督学习。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">CW Radar 侧重微多普勒，FMCW Radar 同时提供距离相关信息，RF 接收机记录射频观测。时间对齐便于在相同动作窗口比较传感器特征。</p><h3 id="三类传感器的型号与配置">4.1 三类传感器的型号与配置</h3>
+<p>三类传感器<strong>物理共址</strong>以保证从近乎相同位置观测同一目标，系统按时间同步架构同时采集（PDF 第 2 页）。</p>
+<p>&lt;!– Page 2 –&gt;</p>
+<p><strong>CW 雷达</strong>：前端用 <strong>ADALM-Pluto SDR</strong>（Analog Devices）同时充当发射机与接收机。正文称该模块原生支持 325 MHz–3.8 GHz、最高 20 MHz 带宽，经固件修改可扩展到 6 GHz 与 60 MHz；固有发射功率约 <strong>7 dBm</strong>；为提升探测距离与回波 SNR，外接 <strong>CN-0417</strong> RF 功率放大器（1.8–2.7 GHz 频段、最大输出约 <strong>1 W</strong>）（PDF 第 2—3 页）。TABLE 2、TABLE 3（PDF 第 3 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pluto SDR 参数</th>
+<th>规格</th>
+<th>CN-0417 参数</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RF frequency range</td>
+<td>70MHz ~ 6GHz</td>
+<td>Operating frequency</td>
+<td>1.8GHz ~ 2.7GHz</td>
+</tr>
+<tr class="even">
+<td>Number of channels</td>
+<td>1 Transmitter, 1 Receiver</td>
+<td>Input power range</td>
+<td>4dBm ~ 20dBm</td>
+</tr>
+<tr class="odd">
+<td>Bandwidth</td>
+<td>200 KHz ~ 60MHz</td>
+<td>Maximum output power</td>
+<td>Approximately 1W</td>
+</tr>
+<tr class="even">
+<td>Sample rate range</td>
+<td>65.1K samples/sec ~ 61.44M samples/sec</td>
+<td>Acceptable noise figure</td>
+<td>&lt;3dB</td>
+</tr>
+<tr class="odd">
+<td>RF Transceiver IC</td>
+<td>Analog Devices AD9363</td>
+<td>Power supply</td>
+<td>DC 5V</td>
+</tr>
+<tr class="even">
+<td>Transmit power</td>
+<td>Max 7dBm</td>
+<td>Operating current</td>
+<td>850mA</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>发射中心频率设为 <strong>2.495 GHz</strong>——作者说明该值刻意选在拥挤的 2.4 GHz ISM 带之外以减轻干扰，而具体载频对捕获 kHz 量级微多普勒特征影响可忽略（PDF 第 3 页）。发射波形为 <strong>1,024 Hz 复 I/Q 基带正弦</strong>，采样频率 <strong>65,536 Hz</strong>；每采集帧 <strong>16,384 样本</strong>，对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16384</mn><mi>/</mi><mn>65536</mn><mo>=</mo><mn>0.25</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>s</mi></mstyle></mrow></semantics></math>，足以提供分析旋翼微多普勒的频域分辨率；信号归一化、调制到载频后由 Pluto SDR 发射；接收端本振同步到同一载频以保持相干，工作于 fast-attack AGC 模式；接收 I/Q 经 FIR 滤波阻断直流偏移与低频噪声；收发使用垂直极化定向天线（SMA 接口）、约 <strong>8 dBi</strong> 增益、2.4–2.5 GHz、水平波束 80°／垂直 50°，全程精确对准目标；信号处理链在 <strong>MATLAB 2024a</strong> 实现（PDF 第 4 页）。TABLE 4（PDF 第 4 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Center frequency</td>
+<td>2.495GHz</td>
+</tr>
+<tr class="even">
+<td>Baseband tone frequency</td>
+<td>1,024Hz</td>
+</tr>
+<tr class="odd">
+<td>Sampling frequency</td>
+<td>65,536Hz</td>
+</tr>
+<tr class="even">
+<td>Number of samples</td>
+<td>16,384 samples per frame</td>
+</tr>
+<tr class="odd">
+<td>DC Blocker filter type</td>
+<td>FIR (Parks-McClellan Algorithm)</td>
+</tr>
+<tr class="even">
+<td>Receiver gain mode</td>
+<td>AGC – Fast Attack</td>
+</tr>
+<tr class="odd">
+<td>Antenna frequency range</td>
+<td>2.4GHz ~ 2.5GHz</td>
+</tr>
+<tr class="even">
+<td>Antenna gain</td>
+<td>8 dBi</td>
+</tr>
+<tr class="odd">
+<td>Horizontal beamwidth</td>
+<td>80deg</td>
+</tr>
+<tr class="even">
+<td>Vertical beamwidth</td>
+<td>50deg</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FMCW 雷达</strong>：采用 Analog Devices <strong>Eval-TinyRad</strong>（K 波段 24.00–24.25 GHz ISM），单板集成 RF 前端、天线与 DSP，USB 控制，支持 2 发 4 收 MIMO 与基本数字波束形成；内置阵列半功率波束宽度约水平 78°／垂直 62°（PDF 第 4 页）。TABLE 5（PDF 第 5 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Name</td>
+<td>Eval-Tinyrad (Analog Device)</td>
+</tr>
+<tr class="even">
+<td>Frequency</td>
+<td>24GHz (K band)</td>
+</tr>
+<tr class="odd">
+<td>Start-stop frequency</td>
+<td>24.00–24.25GHz</td>
+</tr>
+<tr class="even">
+<td>Number of chirps per frame</td>
+<td>64</td>
+</tr>
+<tr class="odd">
+<td>Upchirp duration</td>
+<td>512 μs</td>
+</tr>
+<tr class="even">
+<td>Chirp repetition period</td>
+<td>0.6ms</td>
+</tr>
+<tr class="odd">
+<td>Frame duration</td>
+<td>38.4ms</td>
+</tr>
+<tr class="even">
+<td>Sampling frequency</td>
+<td>1MHz</td>
+</tr>
+<tr class="odd">
+<td>Number of samples per chirp</td>
+<td>512</td>
+</tr>
+<tr class="even">
+<td>Transmit power</td>
+<td>8dBm</td>
+</tr>
+</tbody>
+</table></div>
+<p>TABLE 5 内部自洽：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>0.6</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>s</mi></mstyle><mo>=</mo><mn>38.4</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>s</mi></mstyle></mrow></semantics></math>，且 512 samples @ 1 MHz 对应 512 μs。<strong>但正文（PDF 第 4 页）另给一套参数</strong>：“each FMCW frame consisted of <strong>128 up-chirps</strong>, with each chirp lasting <strong>256 μs</strong> and containing <strong>256 samples</strong> collected at a 1MHz sampling rate”，发射功率同样约 8 dBm。128 × 256 μs 与 64 × 512 μs 的总时长相同（约 32.768 ms），但 chirp 数、单 chirp 时长与采样点数均不一致，且 TABLE 5 另有 38.4 ms 帧时长。<strong>此为原文内部矛盾，本文两处照录并提示</strong>。理论距离分辨率约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>R</mi><mo>≈</mo><mn>0.6</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math>（假设带宽 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>250</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>M</mi><mi>H</mi><mi>z</mi></mstyle></mrow></semantics></math>）、Doppler 频域分辨率约 <strong>30.5 Hz</strong>、最大可测径向速度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>12</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>/</mi><mi>s</mi></mstyle></mrow></semantics></math>（PDF 第 5 页）；理论探测距离可超 150 m，但受发射功率、天线增益、目标 RCS 与接收灵敏度约束，厂商规格最大约 <strong>100 m</strong>，本研究刻意限定在 <strong>2–30 m</strong> 以优先保证信号质量与测量可靠性（PDF 第 5 页）。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>RF 接收机</strong>：同样采用 <strong>ADALM-Pluto SDR</strong>，被动捕获商用无人机的无线通信信号（含 FPV 图传［17］）；中心频率配置在 2.4 GHz ISM 带内；外接定向天线接单接收通道；实验中连续实时捕获并存储 I/Q 样本；开启 AGC 以在变化距离下保持稳定接收；在 MATLAB 2024a 中复用为 CW 雷达开发的采集框架；采样频率 <strong>60 MHz</strong>（PDF 第 5 页）。TABLE 6（PDF 第 5 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Name</td>
+<td>ADALM-Pluto SDR (Analog Device)</td>
+</tr>
+<tr class="even">
+<td>Frequency</td>
+<td>S band</td>
+</tr>
+<tr class="odd">
+<td>Bandwidth</td>
+<td>60MHz</td>
+</tr>
+<tr class="even">
+<td>Number of receiving channels</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Antenna gain</td>
+<td>8 dBi</td>
+</tr>
+<tr class="even">
+<td>Antenna frequency range</td>
+<td>2.4GHz ~ 2.5GHz</td>
+</tr>
+<tr class="odd">
+<td>Horizontal beamwidth</td>
+<td>80deg</td>
+</tr>
+<tr class="even">
+<td>Vertical beamwidth</td>
+<td>50deg</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="采集环境与目标类别">4.2 采集环境与目标类别</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>实验在韩国航空大学 <strong>18 m × 38 m 开放室外场地</strong>（37.5994° N, 126.8634° E）进行；该场地特意选为无大型固定反射体或高楼，以减小电波反射与多径干扰；所有测量在<strong>夏季白天、平静、微风</strong>条件下完成，现场唯一显著干扰是低功率 2.4 GHz Wi-Fi 信号。所有传感器安装于<strong>离地 1.5 m</strong> 的三脚架，仔细朝向无人机目标以保证一致对准（PDF 第 5 页）。</p>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>共 <strong>5 类目标</strong>：4 款商用无人机 DJI Inspire 2、Mavic 2 Pro、Phantom 4 Pro、Matrice T30，以及一个<strong>四面体角反射器</strong>作为参考目标［28–31］（PDF 第 5 页）。每次测量中无人机<strong>悬停于固定高度 1.5 m</strong>、正对传感器；角反射器无旋转部件，置于与无人机相同距离与朝向，以便直接比较电波反射特性。传感器与目标的距离从 <strong>2 m 递增至 30 m、2 m 步进</strong>，每一距离重复测量以保证可靠性（PDF 第 6 页）。TABLE 7（PDF 第 6 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th>Dimensions (mm)</th>
+<th style="text-align: right;">Weights (kg)</th>
+<th>Operating frequency (GHz)</th>
+<th>RCS (dBsm)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DJI Inspire2</td>
+<td>427×425×317</td>
+<td style="text-align: right;">3.44</td>
+<td>2.4 / 5.8</td>
+<td>−11.09</td>
+</tr>
+<tr class="even">
+<td>DJI Mavic 2 Pro</td>
+<td>322×242×84</td>
+<td style="text-align: right;">0.9</td>
+<td>2.4 / 5.8</td>
+<td>−13.6</td>
+</tr>
+<tr class="odd">
+<td>DJI Phantom 4 Pro</td>
+<td>350×350×191</td>
+<td style="text-align: right;">1.37</td>
+<td>2.4 / 5.8</td>
+<td>−12.4</td>
+</tr>
+<tr class="even">
+<td>DJI Matrice 30</td>
+<td>470×585×215</td>
+<td style="text-align: right;">3.77</td>
+<td>2.4 / 5.8</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Corner Reflector</td>
+<td>65x56x53</td>
+<td style="text-align: right;">—</td>
+<td>—</td>
+<td>−10.47</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者明确说明 <strong>RCS 值未在本研究直接测量</strong>，而是引用 K 波段（18–27 GHz）前人研究（室内微波暗室、单站配置、转台或 ISAR 成像）的结果；DJI Matrice 30 无直接测量值，作者据其更大尺寸、更复杂结构与外露传感器<strong>估计</strong>其 RCS 高于 Inspire 2（PDF 第 6—7 页）。场地预先预留并管控、限制无关人员与车辆进入；电池耗尽时无人机自动垂直降落，更换电池后从<strong>同一位置</strong>重新起飞以保持采集连续性（PDF 第 7 页）。<strong>雷达距离标定、天线对准精度、RCS 校准流程原文未报告</strong>。</p>
+<h3 id="时间同步架构">4.3 时间同步架构</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>作者开发了<strong>基于软件的时间同步多传感器采集框架</strong>（MATLAB），因为 FMCW 雷达、CW 雷达与 RF 接收机的硬件架构与采集机制根本不同；<strong>不依赖 GPS PPS 等硬件触发信号</strong>。框架要点：三个传感器由<strong>单一代码</strong>控制，数据采集与存储与一个 master loop 并行执行；高分辨率定时器支配采集循环；每个文件按<strong>顺序索引</strong>保存以保持时间顺序；<strong>仅当所有传感器完成数据记录后循环才进入下一次迭代</strong>，防止时间偏移累积；作者称这对分析毫秒级现象（如微多普勒）与有效多模态融合尤为关键（PDF 第 7 页）。</p>
+<p>各传感器采用不同的采集结构：FMCW（Eval-TinyRad）做实时板载处理，经 Radarboard API 把原始 ADC 数据转为 <strong>range-Doppler maps</strong>；为保证统一循环下稳定的微秒级同步，配置为<strong>只存预处理后的 range-Doppler 帧而非完整 ADC 流</strong>——同时记录所有传感器的 raw ADC 会超出平台持续吞吐能力并损害时序稳定——故最终数据集中 FMCW 模态仅含这些处理帧；为支持复现，另提供<strong>一个代表性 raw FMCW 样本及对应重建代码</strong>（PDF 第 7、10—11 页）。相反，CW 雷达与 RF 接收机（两块 ADALM-Pluto SDR）<strong>捕获并存储未经预处理的原始复 I/Q 基带信号</strong>；作者说明 RF 接收机因采集通信信号、与雷达的精确时间对齐不那么关键，但仍纳入统一循环以保证时间一致（PDF 第 7 页）。</p>
+<p>为降低对单一无人机重复测量导致的过拟合，把每架无人机的 <strong>500 次测量分成 5 个各 100 次的子集</strong>，并在不同无人机型号间<strong>交替采集</strong>（PDF 第 7 页）。Fig. 5 中黄色段标注各传感器原始数据采集时长：FMCW 约 <strong>243 ms</strong>、CW 约 <strong>252 ms</strong>、RF 约 <strong>58 ms</strong>，紫／灰段为信号处理与数据存储；尽管各传感器处理时长不同，master loop 同步每个完整周期（PDF 第 7 页）。作者总结该框架“无需复杂后处理对齐，只需按序索引排序输出文件”，并称其 “achieves <strong>sub-second temporal alignment</strong> without requiring hardware timestamps”（PDF 第 7 页）。所有 .mat 文件<strong>不含内部时间戳</strong>，跨传感器／目标／距离的对齐完全依赖结构化文件名索引（PDF 第 11 页）。</p>
+<p><strong>需注意口径差异</strong>：同一章节反复强调 “precise temporal alignment”、“microsecond-level synchronization”、“millisecond-scale phenomena”，结论却称 “sub-second temporal alignment”；此外 Fig. 5 的 FMCW 采集 243 ms 与 TABLE 5 的帧时长 38.4 ms 关系原文未解释。本文照录并提示。</p>
+<h3 id="信号预处理与特征提取">4.4 信号预处理与特征提取</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p><strong>CW</strong>：原始 I/Q 先<strong>降采样 16 倍</strong>以降低计算量，再对定长、非重叠帧做 <strong>1024 点 FFT</strong>（无额外加窗或归一化）；为增强 MDS 可见性施加轻量规则化后处理：抑制直流分量、低于预定义阈值的谱值置零、选择性放大大幅度分量；采集端 AGC 防止接收机饱和，分析关注在 AGC 下仍稳定的相对频率模式与边带结构（PDF 第 7—8 页）。</p>
+<p>&lt;!– Page 8 –&gt;</p>
+<p><strong>FMCW</strong>：数据集提供已预处理的 range-Doppler maps（同时含目标距离与速度信息），但其中不仅有无人机 MDS 也有周围散射体背景反射；背景抑制做法是<strong>裁剪 range-Doppler 图，仅保留无人机所在距离单元</strong>，从而在不引入额外杂波滤波假设的前提下增强 MDS。生成采用标准两级 FFT：每个 chirp 的中频样本先加窗、零填充后做 range FFT，再沿慢时间（chirp index）加窗做 Doppler FFT，速度谱居中；<strong>不施加显式 MTI 滤波或 Doppler 保护带</strong>，仅加噪底阈值抑制背景噪声并保留完整 Doppler 谱；在距离与 Doppler 两维按窗系数缩放补偿加窗引起的幅度衰减，故 range-Doppler 幅度表示<strong>相对信号强度而非校准功率或 RCS</strong>（PDF 第 8 页）。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p><strong>RF</strong>：采用基于功率谱密度（PSD）的方法，无需解调即可可视化特定频段的频谱构成与发射活动；用 <strong>Welch 方法</strong>［17］，256 点 Hanning 窗、120 样本重叠、1024 点 FFT（PDF 第 9 页）。</p>
+<h3 id="数据组织标注类型与划分">4.5 数据组织、标注类型与划分</h3>
+<p>&lt;!– Page 9 –&gt;</p>
+<p>仓库顶层目录 <strong>TSMS-Drone</strong>，含 <code>Sample code/</code> 与 <code>Dataset/</code> 两个主要组件。<code>Dataset/</code> 按传感器类型组织，其下按无人机型号与测量距离分层（示例路径 <code>CW/2m/Inspire/</code>）；每个子目录含 <code>Raw File/</code> 与 <code>Image File/</code>：<code>Raw File/</code> 存放每场景 <strong>500 次重复测量</strong>的 .mat 文件，命名遵循 <code>Model_Distance_Index.mat</code>（例 <code>Inspire 2_2m_001.mat</code>），该命名是跨传感器时间对齐的基础；<code>Image File/</code> 为每个 .mat 提供对应的 <strong>227 × 227 像素 .png</strong> 可视化，分别为 Doppler spectrum（CW）、range-Doppler map（FMCW）或 PSD（RF），因同名而易于匹配（PDF 第 9—10 页）。</p>
+<p>&lt;!– Page 10 –&gt;</p>
+<p>数据格式（PDF 第 10—11 页）：CW 与 RF 的 .mat 中变量名为 <code>data</code> 的复值向量，<strong>CW 为 16,384 样本</strong>（微多普勒分析的原始信号）、<strong>RF 为 262,144 样本</strong>（原始通信传输），均无预处理；FMCW 的 .mat 中变量名为 <code>RD</code> 的 <strong>161 × 4096</strong> 二维数组，即预处理后的 range-Doppler map。为防微弱 MDS 因距离相关衰减在视觉上被压制，每张图按三个预定义距离区间分段：<strong>2–10 m、12–20 m、22–30 m</strong>。另附代表性 raw FMCW 样本，含四个接收通道的原始 ADC 测量与相关处理参数，用于复现 range-Doppler 处理链——作者明确其意图是演示完整重建流程与参数用法，<strong>而非提供统计完备的 raw FMCW 数据集</strong>（PDF 第 10—11 页）。所有 .mat 为 MATLAB v7.3 兼容格式（PDF 第 11 页）。</p>
+<p><strong>标注类型</strong>：非视觉框／分割标注，而是<strong>样本级元数据真值标签</strong>——无人机型号、测量距离（2–30 m）、相对朝向、高度（1.5 m）、传感器模态；关键参数在每一测量场景中人工配置并保持恒定，传感器与目标相对位置用结构参照固定，所有采集设置（增益、采样率）全程不变（PDF 第 9、11 页）。质量控制中排除信号丢失或测量失败等异常并重新采集；采集时实时定性监测信号特征可复现性（FMCW／CW 的 Doppler 域主要反射图案位置与能量分布跨重复稳定，RF 的功率谱轮廓持续呈现目标特定中心频率与带宽分布），内部验证确认数据具高可靠性与跨型号／距离清晰可分性（PDF 第 9、11 页）。</p>
+<p><strong>划分</strong>：TABLE 8（PDF 第 13 页）给出基线 CNN 的数据比例 <strong>70% / 15% / 15%</strong>（training / validation / test）；训练集<strong>合并所有距离</strong>的图像以形成 distance-independent classifier，测试时再按距离分层分析性能随距离下降（PDF 第 12 页）。<strong>是否按测量场次分组以避免高度相关的 500 次重复测量跨划分泄漏，原文未报告</strong>；数据集整体的样本／文件总数原文未直接报告（TABLE 8 仅列每类图像数，见第五节）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">对受控距离下的三源观测给出质量验证与示例，包含雷达微多普勒和 RF 表征。</p><h3 id="技术验证设置与指标">5.1 技术验证设置与指标</h3>
+<p>&lt;!– Page 11 –&gt;</p>
+<p>技术可靠性通过分析<strong>传感器信号衰减与分类性能随目标距离的定量关系</strong>来验证（PDF 第 11 页）。基线采用预训练 <strong>GoogLeNet</strong>（MATLAB 实现［37］），对每个传感器模态<strong>独立训练 3 个模型</strong>：仅 CW、仅 FMCW、仅 RF；作者明确说明该基线<strong>不是 SOTA 分类器</strong>，只是证明每个模态单独足以训练有效深度学习模型的参考（PDF 第 12 页）。指标为<strong>按距离分层的分类精度</strong>与<strong>平均精度</strong>（Fig. 12—17）（PDF 第 12—14 页）。TABLE 8（PDF 第 13 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Parameters</th>
+<th>CNN (GoogLeNet)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Image size (Pixel)</td>
+<td>224×224</td>
+</tr>
+<tr class="even">
+<td>Number of images — Inspire 2</td>
+<td>7,500</td>
+</tr>
+<tr class="odd">
+<td>Number of images — Matrice 30</td>
+<td>7,500</td>
+</tr>
+<tr class="even">
+<td>Number of images — Mavic 2 Pro</td>
+<td>7,500</td>
+</tr>
+<tr class="odd">
+<td>Number of images — Phantom 4 Pro</td>
+<td>7,500</td>
+</tr>
+<tr class="even">
+<td>Number of images — Corner Reflector</td>
+<td>7,500</td>
+</tr>
+<tr class="odd">
+<td>Data ratio (training / validation / test)</td>
+<td>70% / 15% / 15%</td>
+</tr>
+<tr class="even">
+<td>Epoch</td>
+<td>100</td>
+</tr>
+<tr class="odd">
+<td>Learning rate</td>
+<td>0.001</td>
+</tr>
+<tr class="even">
+<td>Batch size</td>
+<td>64</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>需注意</strong>：<code>Image File/</code> 的 .png 为 227 × 227 像素（PDF 第 10 页），而 TABLE 8 的 CNN 输入为 224 × 224，原文未说明中间的 resize／裁剪步骤，照录并提示。TABLE 8 每类 7,500 张 × 5 类 = 37,500 张，与“每条件 500 次 × 15 个距离点”的口径可相容，但<strong>原文未直接给出全库文件总数</strong>。</p>
+<h3 id="单模态距离退化结果">5.2 单模态距离退化结果</h3>
+<p>&lt;!– Page 12 –&gt;</p>
+<ul>
+<li><strong>FMCW 雷达</strong>：反射信号能量随距离呈一致的线性下降，<strong>超过 20 m 后较小无人机的清晰回波不再可检测</strong>（PDF 第 12 页）。</li>
+<li><strong>CW 雷达</strong>：短距离下微多普勒图案分辨清晰，<strong>超过约 12 m 后 SNR 下降阻碍主导频率分量分辨</strong>（PDF 第 12 页）。</li>
+<li>两者均转化为<strong>可测的分类精度下降</strong>（Fig. 12、Fig. 13），建立了距离依赖信号质量与模型性能之间可复现的关系（PDF 第 12 页）。</li>
+<li><strong>RF 接收机</strong>：随距离的性能退化相对较小，多数型号保持稳定分类精度；但 <strong>Mavic 2 Pro 与 Phantom 4 Pro 传输频段高度相似，其 PSD 无法可靠区分，两者之间的分类精度约 50%</strong>（PDF 第 12—13 页，Fig. 14），作者称其揭示了 RF 分类在频谱重叠通信协议场景下的<strong>固有结构限制</strong>（PDF 第 13 页）。</li>
+<li>Fig. 9—11 的代表性可视化（PDF 第 11 页）：CW Doppler 谱中 SNR 随距离下降；FMCW range-Doppler 图中部分型号的反射信号超出一定距离减弱消失；RF PSD 中多数型号频谱可区分，但 Mavic 2 Pro 与 Phantom 4 Pro 频谱特征相似。</li>
+</ul>
+<h3 id="多传感器融合结果">5.3 多传感器融合结果</h3>
+<p>&lt;!– Page 13 –&gt;</p>
+<p>为评估时间同步多传感器数据的收益，实现并测试两种融合策略：<strong>crop 与 RGB</strong>（Fig. 15 展示融合输入图像的生成过程）。分类结果（Fig. 16）显示<strong>融合输入在平均精度与稳定性上持续优于单传感器方法</strong>；Fig. 17 进一步表明融合方法不仅对大 RCS 无人机（Inspire 2、Matrice 30）而且对较小、更难检测的无人机（Mavic 2 Pro、Phantom 4 Pro）都取得高且稳定的性能，据此验证时间对齐多传感器融合框架的技术有效性（PDF 第 13 页）。对比对象为 FMCW、CW、RF、Fusion-Crop、Fusion-RGB 五组（Fig. 17，PDF 第 15 页）。</p>
+<p><strong>关键局限（结果可复算性）</strong>：除 “Mavic 2 Pro 与 Phantom 4 Pro 之间约 50%” 这一处数值外，<strong>各距离的分类精度、平均精度与融合增益的具体数值原文未报告</strong>——作者仅以 Fig. 12—17 的曲线／柱状图呈现，正文与表格均无对应数值表。因此 TABLE 8 之外的基线结果无法精确复算，本文照录其定性结论并明确标注“原文未报告具体数值”。</p>
+<h3 id="使用说明">5.4 使用说明</h3>
+<p>&lt;!– Page 13 –&gt;</p>
+<p>数据集兼容 MATLAB、PyTorch、TensorFlow；2D 特征图（range-Doppler maps、Doppler spectra、PSD plots）可直接作 CNN 输入；时间同步特性支持把不同传感器输出组合为 RGB 图像通道或空间合并成多模态输入（PDF 第 13 页）。<strong>重要的数据增强约束</strong>：特征图像的<strong>横轴编码关键 Doppler 频率信息</strong>，故不推荐旋转或缩放等几何增强（会扭曲频谱结构），建议保持原始空间配置（PDF 第 15 页）。示例代码涵盖 crop-based 与 RGB channel-based 两种融合策略及 GoogLeNet 训练流程，作者说明其为<strong>基线参考实现而非优化／专用模型</strong>（PDF 第 15 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">可作为时间同步和特征融合基准。RF 观测与解码后的 Remote ID 报文应分别建模。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>本文<strong>无独立“局限性”章节</strong>；以下为正文各处作者明确承认的限制：</p>
+<ul>
+<li>采集距离<strong>刻意限定 2–30 m</strong> 以优先保证信号质量与测量可靠性，虽理论探测距离可超 150 m、厂商规格约 100 m（PDF 第 5 页）。</li>
+<li><strong>FMCW 只提供预处理 range-Doppler 帧 + 一个代表性 raw 样本</strong>，并非统计完备的 raw FMCW 数据集；原因是同时记录所有传感器 raw ADC 会超出平台持续吞吐能力并损害时序稳定（PDF 第 7、10—11 页）。</li>
+<li>采用<strong>软件同步、无硬件时间戳</strong>、.mat 文件无内部时间戳，依赖结构化文件名索引；作者自述达到 “sub-second temporal alignment”（PDF 第 7、11 页）。</li>
+<li>RCS 值<strong>未直接测量</strong>，引用前人 K 波段室内暗室结果；DJI Matrice 30 的 RCS 仅为估计（PDF 第 6—7 页）。</li>
+<li>环境高度受控：18 × 38 m 开放场地、无大型反射体、夏季白天微风、唯一干扰为低功率 Wi-Fi；场地预留管控、目标固定悬停 1.5 m 并正对传感器（PDF 第 5—7 页）。</li>
+<li>GoogLeNet 基线<strong>仅作参考、非 SOTA</strong>；示例代码为模板而非优化模型（PDF 第 12、15 页）。</li>
+<li>RF 分类在频谱重叠协议下存在<strong>固有结构限制</strong>（Mavic 2 Pro 与 Phantom 4 Pro 约 50%）（PDF 第 13 页）。</li>
+<li>不宜使用旋转／缩放等几何数据增强（PDF 第 15 页）；出版日期为占位符 “xx xx xxxx”（PDF 第 15 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>FMCW 参数内部矛盾</strong>：正文 128 up-chirps／256 μs／256 samples（PDF 第 4 页）与 TABLE 5 的 64 chirps／512 μs／512 samples／38.4 ms 帧时长（PDF 第 5 页）并存，复现时须二选一或向作者核实。</li>
+<li><strong>“全传感器原始信号”口径矛盾</strong>：摘要与 PDF 第 7、10 页称提供 “raw, unprocessed signals from all sensors”，但 FMCW 实际仅存预处理帧加一个代表性 raw 样本（PDF 第 7、11 页），本文照录并提示。</li>
+<li><strong>同步精度表述不一致</strong>：同页并见 “microsecond-level synchronization”、“millisecond-scale”、“precise temporal alignment” 与结论 “sub-second temporal alignment”（PDF 第 7 页）；且无硬件时间戳、无内部时间戳，实际对齐精度<strong>原文未量化报告</strong>。</li>
+<li><strong>Pluto SDR 频率／带宽口径差异</strong>：正文 325 MHz–3.8 GHz、20 MHz（固件扩展至 6 GHz／60 MHz）（PDF 第 2 页）与 TABLE 2 的 70 MHz ~ 6 GHz、200 KHz ~ 60 MHz（PDF 第 3 页）；此外 TABLE 6 把 RF 接收机标为 “S band” 而工作于 2.4–2.5 GHz，术语口径亦需核对。</li>
+<li><strong>图像尺寸口径</strong>：<code>Image File/</code> 的 227 × 227 .png（PDF 第 10 页）与 TABLE 8 的 224 × 224 CNN 输入（PDF 第 13 页）之间缺少 resize 说明。TABLE 1 正文还有 “most of them are <strong>corrected</strong> from a single sensor” 的表述（疑为 collected），一并照录。</li>
+<li><strong>结果缺数值表</strong>：技术验证的关键结论（各距离分类精度、五种模态／融合的平均精度）仅以 Fig. 12—17 图示呈现，除约 50% 外<strong>原文未报告具体数值</strong>，也<strong>未报告置信区间、显著性检验、多次运行与随机种子</strong>；500 次重复测量彼此高度相关，70/15/15 划分是否按场次分组避免泄漏原文未报告。</li>
+<li><strong>许可声明适用对象不同</strong>：数据集 CC BY 4.0（PDF 第 15 页）、文章 CC BY-NC-ND 4.0（PDF 第 17 页）、代码“无限制”但未给许可证名称，使用者需分别核对。</li>
+<li><strong>场景与模态边界</strong>：仅 5 类目标、单站共址三脚架、固定悬停正对传感器、2–30 m、无大型反射体与恶劣天气、唯一低功率 Wi-Fi 干扰、无视觉模态、无多目标／移动平台／飞行姿态变化；<strong>雷达距离标定、天线对准精度与 RCS 校准流程原文未报告</strong>。以上均为读者判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>软件级同步是低成本的异构对齐范式</strong>：单一 master loop、顺序索引、“全部传感器完成落盘才进入下一迭代”（PDF 第 7 页）可为无 GPS PPS 的 UAV／USV 机载多传感器提供可复现的对齐基线；但“按索引排序即对齐”的前提是同一主控循环，<strong>跨平台</strong>仍须公共时钟或显式时间戳，不能直接套用。</li>
+<li><strong>按距离选模态／派平台的量化依据</strong>：FMCW 超 20 m 后小目标回波消失、CW 超约 12 m 后 SNR 阻碍 MDS 分辨、RF 距离退化较小（PDF 第 12 页），可直接转化为协同系统“近距用雷达微动、远距用 RF／视觉广域”的调度阈值；RF 在频谱重叠协议下约 50%（PDF 第 13 页）则提示需引入第二模态补证。</li>
+<li><strong>融合价值的实证</strong>：Fusion-Crop 与 Fusion-RGB 在平均精度与稳定性上持续优于单传感器，且对大 RCS（Inspire 2、Matrice 30）与小难检（Mavic 2 Pro、Phantom 4 Pro）目标均有效（PDF 第 13 页），支持在空海协同中把雷达、RF 与视觉构造成互补通道而非主备关系。</li>
+<li><strong>原始信号 + 处理后表示并存的发布方式</strong>：CW／RF 完整 raw I/Q 便于自定义信号处理与自监督表示学习（PDF 第 7、9—10 页），有助于把水面 4D 雷达、空中 RF 侦测等不同体制的数据纳入统一训练管线。</li>
+<li><strong>物理坐标轴语义必须保持</strong>：特征图横轴编码 Doppler 频率、不宜旋转／缩放（PDF 第 15 页），提示协同特征对齐与增强策略不能照搬自然图像做法，须在跨平台配准时保留距离／速度轴的物理含义。</li>
+<li><strong>边界</strong>：单站共址、18 × 38 m 受控场地、2–30 m、固定悬停、5 类目标、无视觉模态、无空中／水面移动平台（PDF 第 5—7 页），且技术验证结果缺数值表，尚不能支撑空海跨平台的长期航迹关联、联合标定或复杂电磁环境评估。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">复现时保存采样窗口和传感器触发时间。若加入 Remote ID，应另建解码报文和身份字段，分开测量 RF 接收与实际报文可用率。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 figshare 获取 TSMS-Drone（DOI 10.25452/figshare.plus.30027313）；分别核对数据集 CC BY 4.0、文章 CC BY-NC-ND 4.0 与示例代码“无限制”三类条款的适用对象（PDF 第 9、15—17 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对仓库结构：<code>TSMS-Drone/</code>、<code>Sample code/</code>、<code>Dataset/</code>；按传感器 → 型号 → 距离分层；<code>Raw File/</code>（.mat）与 <code>Image File/</code>（227 × 227 .png）；命名 <code>Model_Distance_Index.mat</code>（例 <code>Inspire 2_2m_001.mat</code>）（PDF 第 9—10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对传感器：ADALM-Pluto SDR（CW 与 RF 各一）、CN-0417 功放、Eval-TinyRad；TABLE 2—6 全部参数；并<strong>澄清 FMCW 正文 128/256/256 与 TABLE 5 64/512/512 的矛盾</strong>（PDF 第 3—5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 CW 链路：2.495 GHz 载频、1,024 Hz 基带正弦、65,536 Hz 采样、16,384 样本/帧（0.25 s）、fast-attack AGC、FIR 去直流、8 dBi 垂直极化定向天线（80°/50°）、MATLAB 2024a（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 FMCW 链路：24.00–24.25 GHz、8 dBm、MIMO 2T4R、HPBW 78°/62°、两级 FFT（range FFT + Doppler FFT）、噪底阈值、窗系数缩放、裁剪目标距离单元、三个距离分段 2–10／12–20／22–30 m（PDF 第 4—5、8、10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 RF 链路：2.4 GHz ISM 内中心频率、60 MHz 采样、AGC、Welch PSD（256 Hanning／120 overlap／1024 FFT）（PDF 第 5、9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现采集条件：18 × 38 m 场地（37.5994° N, 126.8634° E）、夏季白天微风、无大型反射体、低功率 2.4 GHz Wi-Fi；三脚架 1.5 m、无人机悬停 1.5 m 正对传感器、角反射器同距同朝向；2–30 m、2 m 步进；场地管控与电池更换流程（PDF 第 5—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 5 类目标与 TABLE 7 规格；核对 RCS 引用来源与 Matrice 30 的估计值（PDF 第 5—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现同步与防过拟合：单一 MATLAB master loop、高分辨率定时器、顺序索引、全部传感器落盘后才进下一迭代；500 次测量分 5 × 100 子集并跨型号交替；Fig. 5 的 243／252／58 ms 采集时长；确认无内部时间戳、按文件名索引对齐（PDF 第 7、11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现数据格式：CW <code>data</code> 16,384 复样本、RF <code>data</code> 262,144 复样本、FMCW <code>RD</code> 161 × 4096；MATLAB v7.3 .mat；代表性 raw FMCW 样本 + 重建代码（PDF 第 10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现质量控制与真值：型号／距离／朝向／高度标签、增益与采样率全程不变、异常剔除并重采、实时定性监测（PDF 第 9、11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现技术验证：预训练 GoogLeNet、三单模态独立训练、训练合并所有距离、测试按距离分层；TABLE 8 的 224 × 224、每类 7,500 张、70/15/15、100 epochs、lr 0.001、batch 64；复现 crop 与 RGB 两种融合；核对 227 × 227 → 224 × 224 的处理（PDF 第 12—13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现诊断图：Fig. 9—11 代表性谱图、Fig. 12—14 距离依赖精度、Fig. 15—17 融合对比；<strong>向作者索取或从图中数字化 Fig. 12—17 的具体数值</strong>（原文未报告数值表）（PDF 第 11—15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+遵守增强约束：不使用旋转／缩放等几何增强，保持 Doppler 频率横轴（PDF 第 15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：FMCW 参数与“全传感器 raw”口径澄清、同步精度量化、雷达距离标定与天线对准／RCS 校准、Fig. 12—17 数值表、置信区间与多随机种子、按场次分组的划分说明、全库文件总数、正式出版日期、代码许可证名称。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

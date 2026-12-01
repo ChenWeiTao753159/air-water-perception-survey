@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Modal Graph Neural Network-Inspired Vessel Identification and Tracking｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Multi-Modal Graph Neural Network-Inspired Vessel Identification and Tracking</h1><p class="meta">Zhao 等 · arXiv 预印本 · 2026</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2610.13220" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2610.13220" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">The unmanned aerial vehicle (UAV)-based maritime surveillance is becoming an important part of maritime Internet of Things (IoT) and intelligent transportation systems. It provides a flexible and cost-effective way to large-scale maritime traffic monitoring. However, achieving robust situational awareness remains challenging in practical maritime environments. The main challenges arise from heterogeneous sensing modalities, adverse imaging conditions, and spatial misalignment caused by UAV motion. To address these problems, this paper proposes an airborne multi-modal graph learning-driven framework, termed AMGT, for vessel identification and tracking in UAV-assisted maritime IoT. Specifically, visible and infrared images are first aligned and fused through a multi-parameter perspective transformation model. This improves visual perception under low visibility and complex illumination conditions. Automatic identification system (AIS) messages are then temporally synchronized using interpolation and linear prediction. To detect small and oriented vessels, we develop a mixed-modality MAirYOLOv8-OBB detector, followed by the MAir-SORT algorithm for stable vessel tracking. We further design a graph learning-driven association network to model temporal dynamics and spatial dependencies among vessels and between vessels and UAVs. A motion-aware coordinate unification (MCU) strategy is also introduced to reduce nonlinear misalignment caused by UAV motion. Experiments on the MAP-M2UAV50 dataset show that AMGT achieves high accuracy and efficiency. The results demonstrate its potential for UAV-assisted maritime IoT applications, including vessel monitoring, traffic situational awareness, and intelligent maritime transportation services. The dataset and code will be available at https://github.com/MAPGroup/AMGT.</p></details><h3>中文译文</h3><p>无人机海事监视是海事物联网和智能交通的重要组成部分，可灵活且经济地开展大范围监视。异构传感模态、不良成像条件和无人机运动导致的空间错位，使实际环境中的稳健感知仍具挑战。本文提出机载多模态图学习框架 AMGT，用于识别和跟踪船舶。首先以多参数透视变换对齐并融合可见光与红外图像，改善低能见度和复杂光照下的感知。再用插值和线性预测同步 AIS 报文。为检测小型且具有方向的船舶，开发混合模态 MAir-YOLOv8-OBB，并用 MAir-SORT 稳定跟踪。图学习关联网络刻画时间演化、船间及船机空间关系，运动感知坐标统一策略减小无人机运动引起的非线性错位。MAP-M2UAV50 上的实验显示该方法精度和效率较高，有望用于船舶监视、交通态势感知和智能航运。数据集与代码计划在作者仓库提供。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">对齐并融合可见光和红外图像，同步 AIS 报文，以图匹配关联 AIS 和无人机图像航迹。</p><p>提出面向 UAV 海事监视的空基多模态图学习框架 AMGT，把“可见光—红外配准融合 → 有向框检测 → 角度自适应跟踪 → 运动感知坐标统一 → 时空图神经网络关联 AIS”串成紧耦合流水线，并自建 MAP-M2UAV50 四模态数据集，在 12K 图像子集上使 MAir-YOLOv8s-OBB 达到 mAP50 97.81%、MAir-SORT 仅 2 次身份切换、视觉—AIS 关联 F1 达 97.75%（PDF 第 9—11 页）。</p>
+<ol type="1">
+<li><strong>四模态空基基准 MAP-M2UAV50</strong>：首个同时含可见光、红外、AIS、UAV 飞行数据，并提供旋转框 + 跟踪 ID + MMSI 人工标注、覆盖检测／跟踪／关联三任务的空基海事数据集，12K 图像、50 段视频、70K 标注、150—300 m 高度（PDF 第 3—4 页 TABLE I）。</li>
+<li><strong>面向斜视空基的坐标统一 MCU</strong>：以几何分解替代旋转矩阵，用俯仰／偏航补偿 + GPS 平移把像素坐标映射到局部 ENU，与 AIS 共度量（式 8—11，PDF 第 7—8 页）。</li>
+<li><strong>相对拓扑驱动的图关联</strong>：动态时间图（相邻 + kNN 边）、GAT、跨轨迹空间注意力、不确定性衰减打分头与双向排序损失，把“船群相对结构一致性”作为关联依据（式 12—15，PDF 第 8—9 页）。</li>
+<li><strong>工程上自洽的轻量链路</strong>：混合模态训练 + 高分辨率头 + ProbIoU 解决小有向目标；角度周期化 + 光流相机补偿 + 五线索代价 + 状态优先级联解决身份切换；AIS 线性回归预测 + 动态刷新解决异步低更新率（PDF 第 5—7 页）。</li>
+<li><strong>诚实的阴性消融</strong>：明确报告 MCU 对自身方法无可测增益，把贡献归因于“对坐标表示鲁棒”而非“MCU 有效”（PDF 第 11—12 页），这在方法论文中较为少见。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实验以 MAP-M2UAV50 比较检测、跟踪和关联模块。无人机平台自身运动会影响图像与地理坐标的映射。</p><ol type="1">
+<li><strong>传感模态异构且各自有缺陷</strong>。可见光提供丰富外观但对光照变化、天气退化、视场受限敏感；红外可在夜间、霾、雾下捕获目标轮廓，却无法给出船舶身份与导航信息；AIS 提供 MMSI、航向、速度，但更新率低、可能丢包，且小型或非合作船舶根本不发 AIS（PDF 第 2 页）。故必须融合可见光、红外、AIS 与 UAV 飞行数据。</li>
+<li><strong>UAV 运动引入非线性空间失配</strong>。UAV 的高度与 pitch／yaw／roll 持续变化，使图像坐标与地理坐标之间产生非线性偏差；相机、AIS 接收机、导航传感器异步采集进一步放大该问题；运动模糊、视点不稳与坐标变换不准会破坏“基于固定几何假设”的传统方法（PDF 第 2 页）。作者指出现有视觉—AIS 关联研究 [8]—[11] 主要面向岸基与船基监视，与斜视空基视角不同。</li>
+<li><strong>空基海事情景本身的困难</strong>。密集船舶交通、部分遮挡、恶劣天气、海杂波与远距离小目标叠加（PDF 第 2 页）；远目标只占极少像素，尺度与视角变化又降低旋转框检测精度（PDF 第 3 页）。</li>
+</ol>
+<p>作者据此立论：传统关联依赖成对几何距离或轨迹相似度，在异步观测、UAV 引起的坐标漂移与模糊运动下不可靠；而图模型把船舶作节点、时空关系作边，可利用“多船之间的相对拓扑”——该结构在单点观测含噪或缺失时仍能保持局部一致（PDF 第 2 页）。这一“相对拓扑优于绝对位置”的判断，是全文方法设计的思想主线，也是后文 MCU 消融结果的关键伏笔。</p>
+<p>自采数据集 MAP-M2UAV50 被明确归纳出四项挑战：恶劣天气下图像退化（霾、夜）、空基图像多尺度且特征稀疏、UAV 动态平台导致的运动模糊、异构数据时空失配（PDF 第 3 页）。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">先联合可见光与红外做目标检测和跟踪，再把图像航迹与异步 AIS 报文放到统一坐标框架。图网络利用邻近船只与轨迹演化辅助关联。</p><p>AMGT 由四个顺序紧耦合模块组成：多模态数据预处理、MAir-YOLOv8-OBB 检测、MAir-SORT 跟踪、图学习关联网络（PDF 第 3—4 页，Fig. 2）。</p>
+<h3 id="多模态数据预处理视觉ais飞行数据">4.1 多模态数据预处理（视觉／AIS／飞行数据）</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p><strong>帧率同步</strong>：可见与红外相机 FOV、采样率、安装位置不同。设相邻两帧红外为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>I</mi><mrow><mi>I</mi><mi>R</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><mo>,</mo><msubsup><mi>I</mi><mrow><mi>I</mi><mi>R</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></msubsup></mrow></semantics></math>，采样时刻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></semantics></math>，对可见帧时刻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>v</mi><mi>i</mi><mi>s</mi></mrow></msub><mo>∈</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>t</mi><mi>k</mi></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 合成配准用红外帧（式 1）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>I</mi><mo accent="true">̂</mo></mover><mrow><mi>I</mi><mi>R</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo form="postfix" stretchy="false">)</mo><msubsup><mi>I</mi><mrow><mi>I</mi><mi>R</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><mo>+</mo><mi>α</mi><msubsup><mi>I</mi><mrow><mi>I</mi><mi>R</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>=</mo><mfrac><mrow><msub><mi>t</mi><mrow><mi>v</mi><mi>i</mi><mi>s</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>k</mi></msub></mrow><mrow><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>k</mi></msub></mrow></mfrac></mrow></semantics></math></p>
+<p><strong>多参数透视变换配准</strong>：定义参数集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msub><mi>t</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub><mo>,</mo><mi>s</mi><mo>,</mo><msub><mi>σ</mi><mrow><mi>f</mi><mi>a</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>c</mi><mrow><mi>o</mi><mi>f</mi><mi>f</mi><mi>s</mi><mi>e</mi><mi>t</mi></mrow></msub><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>t</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为平移、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 为全局缩放、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>o</mi><mi>f</mi><mi>f</mi><mi>s</mi><mi>e</mi><mi>t</mi></mrow></msub></semantics></math> 为主点偏移，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>f</mi><mi>a</mi><mi>r</mi></mrow></msub></semantics></math> 为专门引入的透视缩放因子，用于校正相机倾角造成的梯形畸变（PDF 第 4—5 页）。取红外图四顶点为控制点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>s</mi><mi>r</mi><mi>c</mi></mrow></msub></semantics></math>，经参数化投影函数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>P</mi><mrow><mi>s</mi><mi>r</mi><mi>c</mi></mrow></msub><mo>;</mo><mi>Θ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 解析导出可见坐标系下的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>d</mi><mi>s</mi><mi>t</mi></mrow></msub></semantics></math>（先按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>f</mi><mi>a</mi><mi>r</mi></mrow></msub></semantics></math> 调整上顶点以模拟深度形变，再做全局仿射），用直接线性变换（DLT）解 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>d</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>∼</mo><mi>H</mi><msub><mi>P</mi><mrow><mi>s</mi><mi>r</mi><mi>c</mi></mrow></msub></mrow></semantics></math> 得单应矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msup></mrow></semantics></math>（PDF 第 5 页）。</p>
+<p><strong>区域选择融合</strong>（式 2）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi>f</mi><mi>u</mi><mi>s</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>=</mo><mi>W</mi><mo form="prefix" stretchy="false">(</mo><msub><mover><mi>I</mi><mo accent="true">̂</mo></mover><mrow><mi>I</mi><mi>R</mi></mrow></msub><mo>,</mo><mi>H</mi><mo form="postfix" stretchy="false">)</mo><mo>⊙</mo><mi>M</mi><mo>+</mo><msub><mi>I</mi><mrow><mi>V</mi><mi>I</mi><mi>S</mi></mrow></msub><mo>⊙</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为透视变形，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math> 为变形后红外区域的二值有效性掩膜（边界用高斯核平滑），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊙</mo></semantics></math> 为逐元素乘。空间叠加机制使热显著区域取红外线索、其余区域保留可见外观（PDF 第 5 页，Fig. 3 给出霾／夜／日光眩光／微小目标四类退化示例）。</p>
+<p><strong>采样与一个重要声明</strong>：检测与跟踪按 1 fps 取帧；因水面目标在连续空基帧间像素运动缓慢，检测器训练图像每 1—10 秒采样一次以减少冗余、缓解过拟合。作者明确写道，AMGT “主要利用船舶之间以及船舶与 UAV 之间的相对空间关系，因此不依赖高精度的绝对相机标定”（PDF 第 5 页）。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>AIS 处理</strong>：解码、清洗（详见作者前文 [20]）→ 线性插值到整个采集期 1 秒间隔 → 用 ArcGIS 把 AIS 与 UAV 位置投影后<strong>人工</strong>把 MMSI 轨迹与 track ID 关联，作为异步关联精度的多模态真值（PDF 第 5 页脚注）。实时阶段因机载算力受限，采用<strong>简单线性回归</strong>预测未来时刻 AIS；新 AIS 到达即切回真实值并重插值刷新预测，以“简单模型 + 动态更新”抑制预测误差累积（PDF 第 5 页）。</p>
+<p><strong>UAV 飞行数据</strong>：以 1 Hz 提取时间戳、位置、高度、yaw／pitch／roll（PDF 第 5 页）。</p>
+<h3 id="mair-yolov8-obb-有向框检测">4.2 MAir-YOLOv8-OBB 有向框检测</h3>
+<p><strong>训练策略</strong>：采用可见光与红外<strong>混合模态联合训练</strong>；理由是融合图含双域特征，模型须同时学习细粒度视觉细节与红外热特征，暴露于混合模态分布可提升跨环境泛化（PDF 第 5 页）。</p>
+<p><strong>网络结构</strong>（Fig. 4，PDF 第 6 页）：在 YOLOv8-OBB 上增补一个高分辨率检测头以提升远距小目标召回；Backbone 由 CBS（Conv2d+BatchNorm2d+SiLU）、C2f（多尺度特征）、SPPF（多尺度池化）构成；Neck 用 PAN 结构经上采样拼接四个尺度的特征图；Head 为解耦设计，分别回归类别、框坐标与朝向角。</p>
+<p><strong>损失函数</strong>（式 3，PDF 第 6 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>d</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>λ</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow></msub><msub><mi>L</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow></msub><mo>+</mo><msub><mi>λ</mi><mrow><mi>c</mi><mi>l</mi><mi>s</mi></mrow></msub><msub><mi>L</mi><mrow><mi>c</mi><mi>l</mi><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>λ</mi><mrow><mi>d</mi><mi>f</mi><mi>l</mi></mrow></msub><msub><mi>L</mi><mrow><mi>d</mi><mi>f</mi><mi>l</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><mo form="prefix" stretchy="false">(</mo><msub><mi>λ</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow></msub><mo>,</mo><msub><mi>λ</mi><mrow><mi>c</mi><mi>l</mi><mi>s</mi></mrow></msub><mo>,</mo><msub><mi>λ</mi><mrow><mi>d</mi><mi>f</mi><mi>l</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>7.5</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.5</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>1.5</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi>c</mi><mi>l</mi><mi>s</mi></mrow></msub></semantics></math> 用二元交叉熵；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi>d</mi><mi>f</mi><mi>l</mi></mrow></msub></semantics></math> 以一般分布建模 anchor 点到框边的距离，迫使网络聚焦标签附近取值，利于学习船体边界的空间不确定性。旋转框不用 CIoU 而用 <strong>ProbIoU</strong> [31]：标准 IoU 对旋转不可微，ProbIoU 把有向框建模为 2D 高斯分布并以 Hellinger 距离度量相似度，从而对任意朝向稳健、避免边界不连续（式 4）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow></msub></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>P</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><mrow><mo form="prefix" stretchy="true">[</mo><mn>1</mn><mo>−</mo><mstyle mathvariant="normal"><mi>P</mi><mi>r</mi><mi>o</mi><mi>b</mi><mi>I</mi><mi>o</mi><mi>U</mi></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><msubsup><mi>B</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><mo>,</mo><msubsup><mi>B</mi><mrow><mi>g</mi><mi>t</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>B</mi><mrow><mi>g</mi><mi>t</mi></mrow></msub></mrow></semantics></math> 为预测与真值旋转框，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>i</mi></msub></semantics></math> 为目标得分导出的权重，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow></msub></semantics></math> 为归一化因子（PDF 第 6 页）。</p>
+<h3 id="mair-sort-角度自适应跟踪">4.3 MAir-SORT 角度自适应跟踪</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p><strong>状态模型</strong>（式 5）：九维 Kalman 状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>s</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mover><mi>u</mi><mo accent="true">̇</mo></mover><mo>,</mo><mover><mi>v</mi><mo accent="true">̇</mo></mover><mo>,</mo><mover><mi>s</mi><mo accent="true">̇</mo></mover><mo>,</mo><mover><mi>r</mi><mo accent="true">̇</mo></mover><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为框中心、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 面积、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi></semantics></math> 长宽比、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi></semantics></math> 朝向角，观测量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>s</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>θ</mi><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>。因旋转矩形转 180° 不变，角度新息按周期处理（式 6）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>θ</mi><mo>=</mo><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo></mrow><msub><mi>θ</mi><mi>d</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>p</mi></msub><mo>+</mo><msup><mn>90</mn><mo>∘</mo></msup><mo>,</mo><mspace width="0.278em"></mspace><msup><mn>180</mn><mo>∘</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>d</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>p</mi></msub></mrow></semantics></math> 分别为检测与预测朝向，该操作避免角度边界处更新跳变（PDF 第 6 页）。</p>
+<p><strong>相机运动补偿</strong>：关联前用稀疏光流对应点估计帧间仿射 warp，据此更新预测中心、平移速度、框面积、朝向、协方差与最后观测框，先把 UAV 运动引起的表观位移抵消掉，再预测船体运动（PDF 第 6 页）。</p>
+<p><strong>多线索关联代价</strong>（式 7，PDF 第 7 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0.55</mn><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>I</mi><mi>o</mi><msubsup><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>r</mi><mi>o</mi><mi>t</mi></mrow></msubsup><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>0.30</mn><mo>min</mo><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mfrac><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup><msub><mi>g</mi><mi>j</mi></msub></mfrac><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>0.15</mn><mo>min</mo><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mfrac><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>s</mi></msubsup><mn>2</mn></mfrac><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mn>0.20</mn><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>d</mi><mi>i</mi><mi>r</mi></mrow></msubsup><mo>+</mo><mn>0.10</mn><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>θ</mi></msubsup></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup></semantics></math> 为按较大框对角线归一化的中心距，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>j</mi></msub></semantics></math> 为门限（活跃轨迹更紧、丢失轨迹更宽），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>s</mi></msubsup></semantics></math> 为绝对对数面积比，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>d</mi><mi>i</mi><mi>r</mi></mrow></msubsup></semantics></math> 度量预测运动与观测位移之差，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>θ</mi></msubsup><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>Δ</mi><mi>θ</mi><mo form="prefix" stretchy="false">|</mo><mi>/</mi><msup><mn>90</mn><mo>∘</mo></msup></mrow></semantics></math>。超出中心距门限与尺寸门限的配对在匈牙利分配前即剔除；可行对需满足旋转 IoU &gt; 0.05，或归一化中心距与面积差同时过门（PDF 第 7 页）。此举针对“小有向框轻微中心偏移即导致 IoU 骤降”的失效模式。</p>
+<p><strong>状态优先级联与丢失恢复</strong>：轨迹分 confirmed／lost／tentative 三组，未匹配检测按此顺序关联；新轨迹连续 3 次成功更新才确认；丢失轨迹最多保留 40 帧并使用更宽门限；仅输出当前帧匹配到检测的轨迹，且报告框采用最新观测几何（PDF 第 7 页）。</p>
+<h3 id="运动感知坐标统一mcu">4.4 运动感知坐标统一（MCU）</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>为让视觉与 AIS 节点共享度量空间，在以 UAV 初始位置为原点的局部 ENU 坐标系中做三步变换（式 8—11）。设检测框中心像素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>P</mi><mi>x</mi></msub><mo>,</mo><msub><mi>P</mi><mi>y</mi></msub><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>。</p>
+<p><strong>Step 1 内参反投影</strong>（式 8）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>P</mi><mi>x</mi></msub><mo>−</mo><msub><mi>I</mi><mi>w</mi></msub><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>f</mi></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>P</mi><mi>y</mi></msub><mo>−</mo><msub><mi>I</mi><mi>h</mi></msub><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>f</mi></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msub><mi>I</mi><mi>w</mi></msub><mi>/</mi><mo>tan</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mi>h</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>w</mi></msub><mo>,</mo><msub><mi>I</mi><mi>h</mi></msub></mrow></semantics></math> 为图像宽高，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>h</mi></msub></semantics></math> 为水平视场角（PDF 第 7 页）。</p>
+<p><strong>Step 2 姿态补偿</strong>（式 9—10）：作者放弃标准旋转矩阵而用几何分解保证数值稳定。设俯仰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>p</mi><mi>i</mi><mi>t</mi></mrow></msub></semantics></math>（下视为负）、偏航 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>y</mi><mi>a</mi><mi>w</mi></mrow></msub></semantics></math>（正北为 0、顺时针）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>θ</mi><mrow><mi>p</mi><mi>i</mi><mi>t</mi></mrow><mi>d</mi></msubsup><mo>=</mo><mo>arctan</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>θ</mi><mrow><mi>p</mi><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mo>=</mo><mfrac><mi>H</mi><mrow><mo>tan</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>θ</mi><mrow><mi>p</mi><mi>i</mi><mi>t</mi></mrow><mi>d</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>θ</mi><mrow><mi>y</mi><mi>a</mi><mi>w</mi></mrow><mi>d</mi></msubsup><mo>=</mo><msub><mi>θ</mi><mrow><mi>y</mi><mi>a</mi><mi>w</mi></mrow></msub><mo>+</mo><mo>arctan</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mrow><mi>E</mi><mi>N</mi><mi>U</mi></mrow></msub><mo>,</mo><msub><mi>Y</mi><mrow><mi>E</mi><mi>N</mi><mi>U</mi></mrow></msub><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>L</mi><mo>sin</mo><msubsup><mi>θ</mi><mrow><mi>y</mi><mi>a</mi><mi>w</mi></mrow><mi>d</mi></msubsup><mo>,</mo><mspace width="0.278em"></mspace><mi>L</mi><mo>cos</mo><msubsup><mi>θ</mi><mrow><mi>y</mi><mi>a</mi><mi>w</mi></mrow><mi>d</mi></msubsup><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi></semantics></math> 为 UAV 相对高度、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi></semantics></math> 为 UAV 到目标的水平地面距离（PDF 第 7 页，Fig. 5 给出俯仰／偏航侧视与俯视示意）。</p>
+<p><strong>Step 3 全局平移对齐</strong>（式 11）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>P</mi><mi>w</mi><mrow><mi>v</mi><mi>i</mi><mi>s</mi></mrow></msubsup><mo>=</mo><msub><mi>P</mi><mrow><mi>u</mi><mi>a</mi><mi>v</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mrow><mi>E</mi><mi>N</mi><mi>U</mi></mrow></msub><mo>,</mo><msub><mi>Y</mi><mrow><mi>E</mi><mi>N</mi><mi>U</mi></mrow></msub><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>，即把 UAV 的 GPS 位移补偿进去；AIS 大地坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mo>,</mo><mi>φ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 直接投影到同一局部 ENU 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>P</mi><mi>w</mi><mrow><mi>a</mi><mi>i</mi><mi>s</mi></mrow></msubsup></semantics></math>（PDF 第 7—8 页）。Fig. 6 在快速运动（Flight 1，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>5</mn></mrow></semantics></math> m/s）、悬停（Flight 2，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≤</mo><mn>0.3</mn></mrow></semantics></math> m/s）、慢速（Flight 3，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.3</mn><mo>&lt;</mo><mi>v</mi><mo>&lt;</mo><mn>5</mn></mrow></semantics></math> m/s）三种飞行状态下展示视觉与 AIS 轨迹投影后的粗对齐，用以说明 MCU 对机动不敏感（PDF 第 8 页）。</p>
+<h3 id="图学习关联网络">4.5 图学习关联网络</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>改进自 [9] 的双流图学习网络，输入为时间窗内 AIS 轨迹集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>A</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msubsup><mi>τ</mi><mn>1</mn><mi>A</mi></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>τ</mi><mi>N</mi><mi>A</mi></msubsup><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math> 与视觉轨迹集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>V</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msubsup><mi>τ</mi><mn>1</mn><mi>V</mi></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>τ</mi><mi>M</mi><mi>V</mi></msubsup><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>，每条轨迹是统一坐标序列，先经线性嵌入层升维（PDF 第 8 页）。</p>
+<p><strong>时间图编码</strong>：为每条轨迹构建动态时间图，节点为时间步，边包含相邻时间连接与按归一化坐标相似度选取的 kNN 连接，使运动状态相似的非相邻时间步也能交换信息；用 GAT 聚合（式 12）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>G</mi><mi>A</mi><mi>T</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>G</mi><mrow><mi>t</mi><mi>i</mi><mi>m</mi><mi>e</mi></mrow></msub><mo>,</mo><msub><mi>X</mi><mrow><mi>s</mi><mi>e</mi><mi>q</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（PDF 第 8 页）。</p>
+<p><strong>双流时空注意力</strong>：并行分支中，沿时间维做自注意力捕获长程依赖；在同一模态的轨迹 batch 内做空间注意力，建模编队航行、避碰等船间交互（式 13）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>+</mo><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>,</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>,</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow></semantics></math>。作者称该操作让网络学习船群的相对拓扑结构并降低对 UAV 自运动的敏感度（PDF 第 8 页）。</p>
+<p><strong>多尺度融合与度量学习</strong>（式 14—15，PDF 第 8—9 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>f</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>=</mo><mi>F</mi><mi>F</mi><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mspace width="0.167em"></mspace><mo form="postfix" stretchy="false">‖</mo><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mi>H</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>+</mo><msub><mi>H</mi><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>H</mi><mrow><mi>f</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi><mo>,</mo><mi>i</mi></mrow><mi>A</mi></msubsup><mspace width="0.167em"></mspace><mo form="postfix" stretchy="false">‖</mo><mspace width="0.167em"></mspace><msubsup><mi>H</mi><mrow><mi>f</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi><mo>,</mo><mi>j</mi></mrow><mi>V</mi></msubsup><mo form="postfix" stretchy="false">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>σ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msqrt><mrow><mo>exp</mo><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="normal"><mi>S</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>p</mi><mi>l</mi><mi>u</mi><mi>s</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mi>f</mi><mi>σ</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>ϵ</mi></mrow></msqrt><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mi>μ</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>exp</mo><mo form="prefix" stretchy="false">(</mo><mo>−</mo><mi>γ</mi><msub><mi>σ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>打分头同时预测匹配 logit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi></semantics></math> 与不确定性 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi></semantics></math>，后者通过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>exp</mo><mo form="prefix" stretchy="false">(</mo><mo>−</mo><mi>γ</mi><mi>σ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 衰减模糊配对得分；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo form="postfix" stretchy="false">‖</mo></semantics></math> 为拼接，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi></semantics></math> 为数值稳定项。训练用类平衡二元交叉熵 + AIS→visual 与 visual→AIS 双向分配排序项；推理用匈牙利算法得一对一分配，并以验证集选定阈值拒绝低置信匹配（PDF 第 9 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">在 MAP-M2UAV50 上分别评价船舶检测、跟踪和身份关联。</p><p>&lt;!– Page 9 –&gt;</p>
+<p><strong>实验性质判定</strong>：本文为<strong>真实外场数据采集 + 离线数据集评测</strong>，<strong>原文未报告任何仿真实验</strong>，也<strong>未报告机载在线闭环部署实测</strong>。数据由自研多旋翼 UAV 平台（相机、GNSS、IMU、AIS 接收机、机载计算设备，细节见 [20]）在<strong>长江武汉段</strong>采集（PDF 第 9 页）；所有指标在 PC 上离线测得：Intel Core i9-14900KF @ 3.2 GHz + NVIDIA RTX 4090D。图学习关联用 Adam、学习率 0.0001、训练 100 epochs、时间窗 15 秒（PDF 第 9 页）。</p>
+<p><strong>数据集规格</strong>（TABLE I，PDF 第 4 页）：MAP-M2UAV50 含 12K 图像、50 段视频、4 类模态（Visible／Infrared／AIS／Flight data）、70K 标注、3 个类别、飞行高度 150—300 m、提供旋转框标注（✓），覆盖晴天／霾／夜间／日光眩光；人工标注含旋转框、跟踪 ID 与对应 MMSI（PDF 第 3—4 页）。TABLE I 还横向对比 Seagull、AFO、MOBDrone、Zhao et al. [28] 等数据集，仅 MAP-M2UAV50 同时具备四模态、三任务（检测／跟踪／关联）与有向框。</p>
+<p><strong>评价指标</strong>（PDF 第 9 页）：检测用 Precision、Recall、mAP50、mAP50-95（IoU 0.5 至 0.95、步长 0.05）、Params、GFLOPS、单图推理时间；跟踪用 IDS、MOTA、MOTP、IDF1、HOTA 及每帧更新耗时；关联用 association Precision／Recall／F1（式 16，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mn>1</mn><mo>=</mo><mn>2</mn><mi>P</mi><mi>R</mi><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>R</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>c</mi><mi>o</mi><mi>r</mi><mi>r</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>N</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>,</mo><msub><mi>N</mi><mrow><mi>g</mi><mi>t</mi></mrow></msub></mrow></semantics></math> 分别为正确预测对、全部预测对与真值对数）与 A-IDS（同一视觉轨迹在相邻窗口被赋予不同 AIS 身份的次数）。</p>
+<h3 id="检测对比table-ii12k-图像子集pdf-第-9-页">5.1 检测对比（TABLE II，12K 图像子集，PDF 第 9 页）</h3>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 9%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>检测方法</th>
+<th style="text-align: right;">Precision (%) ↑</th>
+<th style="text-align: right;">Recall (%) ↑</th>
+<th style="text-align: right;">mAP50 (%) ↑</th>
+<th style="text-align: right;">mAP50-95 (%) ↑</th>
+<th style="text-align: right;">Params (M) ↓</th>
+<th style="text-align: right;">GFLOPS ↓</th>
+<th style="text-align: right;">Time (ms) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLOv8n-OBB</td>
+<td style="text-align: right;">94.62</td>
+<td style="text-align: right;">84.21</td>
+<td style="text-align: right;">93.04</td>
+<td style="text-align: right;">77.11</td>
+<td style="text-align: right;">3.08</td>
+<td style="text-align: right;">8.44</td>
+<td style="text-align: right;">2.37</td>
+</tr>
+<tr class="even">
+<td>YOLOv8s-OBB</td>
+<td style="text-align: right;">90.59</td>
+<td style="text-align: right;">88.65</td>
+<td style="text-align: right;">93.16</td>
+<td style="text-align: right;">78.65</td>
+<td style="text-align: right;">11.42</td>
+<td style="text-align: right;">29.63</td>
+<td style="text-align: right;">2.37</td>
+</tr>
+<tr class="odd">
+<td>YOLOv11n-OBB</td>
+<td style="text-align: right;">94.63</td>
+<td style="text-align: right;">84.29</td>
+<td style="text-align: right;">93.09</td>
+<td style="text-align: right;">77.08</td>
+<td style="text-align: right;">2.66</td>
+<td style="text-align: right;">6.69</td>
+<td style="text-align: right;">2.91</td>
+</tr>
+<tr class="even">
+<td>YOLOv11s-OBB</td>
+<td style="text-align: right;">93.65</td>
+<td style="text-align: right;">86.55</td>
+<td style="text-align: right;">93.11</td>
+<td style="text-align: right;">78.54</td>
+<td style="text-align: right;">9.71</td>
+<td style="text-align: right;">22.53</td>
+<td style="text-align: right;">3.12</td>
+</tr>
+<tr class="odd">
+<td>MAir-YOLOv8n-OBB</td>
+<td style="text-align: right;">96.58</td>
+<td style="text-align: right;">94.00</td>
+<td style="text-align: right;">97.77</td>
+<td style="text-align: right;">80.81</td>
+<td style="text-align: right;">2.92</td>
+<td style="text-align: right;">12.10</td>
+<td style="text-align: right;">2.68</td>
+</tr>
+<tr class="even">
+<td><strong>MAir-YOLOv8s-OBB</strong></td>
+<td style="text-align: right;"><strong>97.23</strong></td>
+<td style="text-align: right;">93.55</td>
+<td style="text-align: right;"><strong>97.81</strong></td>
+<td style="text-align: right;"><strong>82.00</strong></td>
+<td style="text-align: right;">10.62</td>
+<td style="text-align: right;">35.93</td>
+<td style="text-align: right;">2.58</td>
+</tr>
+<tr class="odd">
+<td>MAir-YOLOv11n-OBB</td>
+<td style="text-align: right;">96.57</td>
+<td style="text-align: right;">93.56</td>
+<td style="text-align: right;">97.55</td>
+<td style="text-align: right;">80.12</td>
+<td style="text-align: right;">2.74</td>
+<td style="text-align: right;">10.96</td>
+<td style="text-align: right;">3.38</td>
+</tr>
+<tr class="even">
+<td>MAir-YOLOv11s-OBB</td>
+<td style="text-align: right;">96.74</td>
+<td style="text-align: right;">94.17</td>
+<td style="text-align: right;">97.85</td>
+<td style="text-align: right;">81.75</td>
+<td style="text-align: right;">9.88</td>
+<td style="text-align: right;">31.09</td>
+<td style="text-align: right;">3.51</td>
+</tr>
+</tbody>
+</table></div>
+<p>（n／s 为 nano／small 变体，OBB 为有向框；后缀含义见 PDF 第 9 页表注。）相对 YOLOv8s-OBB 基线，MAir-YOLOv8s-OBB 的 mAP50 提升 4.65 个百分点、mAP50-95 提升 3.35 个百分点，参数量减少 0.80 M、计算量增加 6.30 GFLOPS，RTX 4090D 上 FP32 前向 2.58 ms／图；因精度与 mAP50-95 最高，被选作 AMGT 检测器（PDF 第 9 页）。</p>
+<h3 id="跟踪对比table-iii8-条代表性机载海事序列pdf-第-10-页">5.2 跟踪对比（TABLE III，8 条代表性机载海事序列，PDF 第 10 页）</h3>
+<p>序列覆盖日光眩光、桥梁遮挡、霾、夜间成像；四种跟踪器统一使用 MAir-YOLOv8s-OBB 的检测输出，真值框仅用于评测（PDF 第 9—10 页）。Time 为每帧平均跟踪更新时间。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 8%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>跟踪方法</th>
+<th style="text-align: right;">IDS ↓</th>
+<th style="text-align: right;">Precision (%) ↑</th>
+<th style="text-align: right;">Recall (%) ↑</th>
+<th style="text-align: right;">MOTA (%) ↑</th>
+<th style="text-align: right;">MOTP (%) ↑</th>
+<th style="text-align: right;">IDF1 (%) ↑</th>
+<th style="text-align: right;">HOTA (%) ↑</th>
+<th style="text-align: right;">Time (ms) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SORT [15][20]</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">92.31</td>
+<td style="text-align: right;">89.94</td>
+<td style="text-align: right;">81.97</td>
+<td style="text-align: right;">78.28</td>
+<td style="text-align: right;">79.24</td>
+<td style="text-align: right;">65.91</td>
+<td style="text-align: right;">0.182</td>
+</tr>
+<tr class="even">
+<td>ByteTrack [16]</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">89.46</td>
+<td style="text-align: right;">90.05</td>
+<td style="text-align: right;">78.90</td>
+<td style="text-align: right;">77.67</td>
+<td style="text-align: right;">78.87</td>
+<td style="text-align: right;">64.87</td>
+<td style="text-align: right;">0.718</td>
+</tr>
+<tr class="odd">
+<td>BoT-SORT [17]</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">90.05</td>
+<td style="text-align: right;"><strong>92.31</strong></td>
+<td style="text-align: right;">82.00</td>
+<td style="text-align: right;">79.27</td>
+<td style="text-align: right;">89.51</td>
+<td style="text-align: right;">71.36</td>
+<td style="text-align: right;">10.801</td>
+</tr>
+<tr class="even">
+<td><strong>MAir-SORT</strong></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;"><strong>92.80</strong></td>
+<td style="text-align: right;">90.85</td>
+<td style="text-align: right;"><strong>83.78</strong></td>
+<td style="text-align: right;"><strong>79.53</strong></td>
+<td style="text-align: right;"><strong>91.76</strong></td>
+<td style="text-align: right;"><strong>72.77</strong></td>
+<td style="text-align: right;">2.874</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对 SORT，MAir-SORT 的 MOTA／IDF1／HOTA 分别提升 1.81／12.52／6.86 个百分点；IDF1、HOTA 增益远大于 MOTP，说明改进主要来自<strong>身份连续性</strong>而非框定位精度，与相机运动补偿、多线索关联、丢失恢复的设计意图一致。BoT-SORT 召回最高（92.31%），SORT 更新最快（0.182 ms／帧），MAir-SORT 为 2.874 ms／帧（PDF 第 10 页）。Fig. 7 定性显示：桥梁遮挡、夜间、霾场景下 SORT 与 ByteTrack 更换身份，BoT-SORT 与 MAir-SORT 保持身份；日光眩光场景因交通密度低，四者均保持（PDF 第 10 页）。</p>
+<h3 id="视觉ais-关联table-ivpdf-第-11-页">5.3 视觉—AIS 关联（TABLE IV，PDF 第 11 页）</h3>
+<p>对比 3 种几何方法（CD [35]、DTW [36]、ED [37]）与 5 种学习基线（LSTM、BiGRU、GRU、GAT、GCN）；学习类方法报告三个随机种子的均值 ± 样本标准差；所有方法使用同一份 MAir-YOLOv8s-OBB 检测与 MAir-SORT 输出。这是全文最重要的<strong>消融</strong>：输入分为“无 MCU”与“有 MCU”两组。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 15%"/>
+<col style="width: 15%"/>
+<col style="width: 15%"/>
+<col style="width: 15%"/>
+<col style="width: 15%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>输入</th>
+<th>关联方法</th>
+<th style="text-align: right;">Precision (%) ↑</th>
+<th style="text-align: right;">Recall (%) ↑</th>
+<th style="text-align: right;">F1 (%) ↑</th>
+<th style="text-align: right;">A-IDS ↓</th>
+<th style="text-align: right;">Time (ms/window) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>无 MCU</td>
+<td>CD [35]</td>
+<td style="text-align: right;">14.49</td>
+<td style="text-align: right;">11.81</td>
+<td style="text-align: right;">13.02</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0.198</td>
+</tr>
+<tr class="even">
+<td>无 MCU</td>
+<td>DTW [36]</td>
+<td style="text-align: right;">15.94</td>
+<td style="text-align: right;">12.99</td>
+<td style="text-align: right;">14.32</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">5.61</td>
+</tr>
+<tr class="odd">
+<td>无 MCU</td>
+<td>ED [37]</td>
+<td style="text-align: right;">15.94</td>
+<td style="text-align: right;">12.99</td>
+<td style="text-align: right;">14.32</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0.081</td>
+</tr>
+<tr class="even">
+<td>无 MCU</td>
+<td>LSTM [21]</td>
+<td style="text-align: right;">84.36 ± 3.09</td>
+<td style="text-align: right;">82.81 ± 2.85</td>
+<td style="text-align: right;">83.58 ± 2.97</td>
+<td style="text-align: right;">9.00 ± 1.00</td>
+<td style="text-align: right;">0.721 ± 0.003</td>
+</tr>
+<tr class="odd">
+<td>无 MCU</td>
+<td>BiGRU [38]</td>
+<td style="text-align: right;">93.69 ± 1.50</td>
+<td style="text-align: right;">89.24 ± 4.21</td>
+<td style="text-align: right;">91.37 ± 2.14</td>
+<td style="text-align: right;">8.67 ± 0.58</td>
+<td style="text-align: right;">0.514 ± 0.001</td>
+</tr>
+<tr class="even">
+<td>无 MCU</td>
+<td>GRU [22]</td>
+<td style="text-align: right;">91.73 ± 2.27</td>
+<td style="text-align: right;">90.29 ± 2.24</td>
+<td style="text-align: right;">91.01 ± 2.26</td>
+<td style="text-align: right;">13.00 ± 3.46</td>
+<td style="text-align: right;">0.514 ± 0.001</td>
+</tr>
+<tr class="odd">
+<td>无 MCU</td>
+<td>GAT [24]</td>
+<td style="text-align: right;">93.71 ± 0.46</td>
+<td style="text-align: right;">91.86 ± 0.45</td>
+<td style="text-align: right;">92.78 ± 0.46</td>
+<td style="text-align: right;">8.67 ± 1.15</td>
+<td style="text-align: right;">1.333 ± 0.023</td>
+</tr>
+<tr class="even">
+<td>无 MCU</td>
+<td>GCN [23]</td>
+<td style="text-align: right;">85.11 ± 13.04</td>
+<td style="text-align: right;">83.07 ± 13.41</td>
+<td style="text-align: right;">84.08 ± 13.23</td>
+<td style="text-align: right;">12.00 ± 6.08</td>
+<td style="text-align: right;">3.621 ± 0.009</td>
+</tr>
+<tr class="odd">
+<td>无 MCU</td>
+<td><strong>AMGT</strong></td>
+<td style="text-align: right;"><strong>98.53 ± 1.15</strong></td>
+<td style="text-align: right;"><strong>96.98 ± 1.14</strong></td>
+<td style="text-align: right;"><strong>97.75 ± 1.15</strong></td>
+<td style="text-align: right;"><strong>1.33 ± 2.31</strong></td>
+<td style="text-align: right;">3.807 ± 0.002</td>
+</tr>
+<tr class="even">
+<td>有 MCU</td>
+<td>CD [35]</td>
+<td style="text-align: right;">93.2</td>
+<td style="text-align: right;">91.73</td>
+<td style="text-align: right;">92.46</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.189</td>
+</tr>
+<tr class="odd">
+<td>有 MCU</td>
+<td>DTW [36]</td>
+<td style="text-align: right;">92.4</td>
+<td style="text-align: right;">90.94</td>
+<td style="text-align: right;">91.67</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5.339</td>
+</tr>
+<tr class="even">
+<td>有 MCU</td>
+<td>ED [37]</td>
+<td style="text-align: right;">92.4</td>
+<td style="text-align: right;">90.94</td>
+<td style="text-align: right;">91.67</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr class="odd">
+<td>有 MCU</td>
+<td>LSTM [21]</td>
+<td style="text-align: right;">96.26 ± 1.66</td>
+<td style="text-align: right;">94.49 ± 1.36</td>
+<td style="text-align: right;">95.37 ± 1.50</td>
+<td style="text-align: right;">5.00 ± 2.00</td>
+<td style="text-align: right;">0.727 ± 0.043</td>
+</tr>
+<tr class="even">
+<td>有 MCU</td>
+<td>BiGRU [38]</td>
+<td style="text-align: right;">94.40 ± 1.83</td>
+<td style="text-align: right;">92.91 ± 1.80</td>
+<td style="text-align: right;">93.65 ± 1.82</td>
+<td style="text-align: right;">7.00 ± 3.00</td>
+<td style="text-align: right;">0.514 ± 0.001</td>
+</tr>
+<tr class="odd">
+<td>有 MCU</td>
+<td>GRU [22]</td>
+<td style="text-align: right;">95.20 ± 1.06</td>
+<td style="text-align: right;">93.70 ± 1.04</td>
+<td style="text-align: right;">94.44 ± 1.05</td>
+<td style="text-align: right;">5.67 ± 0.58</td>
+<td style="text-align: right;">0.513 ± 0.000</td>
+</tr>
+<tr class="even">
+<td>有 MCU</td>
+<td>GAT [24]</td>
+<td style="text-align: right;">97.87 ± 0.61</td>
+<td style="text-align: right;">96.33 ± 0.60</td>
+<td style="text-align: right;">97.09 ± 0.61</td>
+<td style="text-align: right;">3.00 ± 1.73</td>
+<td style="text-align: right;">1.333 ± 0.023</td>
+</tr>
+<tr class="odd">
+<td>有 MCU</td>
+<td>GCN [23]</td>
+<td style="text-align: right;">96.80 ± 1.60</td>
+<td style="text-align: right;">95.28 ± 1.57</td>
+<td style="text-align: right;">96.03 ± 1.59</td>
+<td style="text-align: right;">4.00 ± 1.00</td>
+<td style="text-align: right;">3.575 ± 0.008</td>
+</tr>
+<tr class="even">
+<td>有 MCU</td>
+<td><strong>AMGT</strong></td>
+<td style="text-align: right;"><strong>98.40 ± 0.40</strong></td>
+<td style="text-align: right;"><strong>96.85 ± 0.39</strong></td>
+<td style="text-align: right;"><strong>97.62 ± 0.40</strong></td>
+<td style="text-align: right;">2.33 ± 2.52</td>
+<td style="text-align: right;">3.803 ± 0.014</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>消融结论（需精读的关键）</strong>：MCU 使几何方法 F1 从 13—14% 跃升至 91—92%，也改善了多个学习基线，证明坐标对齐对依赖绝对轨迹位置的方法收益巨大；但 AMGT 两种输入的差异（97.75% → 97.62%）落在三次种子波动范围内，A-IDS 甚至由 1.33 升至 2.33。作者据此诚实表述：这体现 AMGT 对坐标表示<strong>鲁棒</strong>，而<strong>不是</strong> MCU 带来可测增益（PDF 第 11—12 页）。ED 纯推理最快，DTW 因序贯动态规划延迟最高（PDF 第 11 页）。Fig. 8 给出六种学习模型 100 epochs 训练损失收敛（AMGT 最终损失最低、方差带较窄），但作者明确说明损失尺度依赖架构，该图只用于判断优化收敛而非关联精度（PDF 第 10 页）。</p>
+<p>&lt;!– Page 12 –&gt;</p>
+<p>Fig. 9 按船舶密度分低密度（&lt;5 艘）与高密度（≥5 艘，AClip 1—8）可视化：即使两模态存在明显位置偏移，方法仍能正确匹配，说明其不单靠绝对位置重叠；高密度下 AClip 5、6 的紧密编队造成轨迹重叠，AMGT 依靠相对拓扑图解歧（PDF 第 11—12 页）。Fig. 10 在三种飞行动力学下展示 T1／T2 时刻识别结果、轨迹匹配与得分热图，热图呈清晰对角线；Flight 2 中 ID 7、8 的船舶被判为<strong>无对应 AIS</strong>，系统将其作为未关联视觉目标而不强制错配（PDF 第 12 页）。</p>
+<p><strong>讨论与结论</strong>（PDF 第 12—13 页）：三阶段各解决互补环节；坐标统一明显改善几何方法与部分学习基线，但在当前三种子评测下未提升 AMGT 平均 F1，故显式运动补偿的收益与具体方法相关；评估限于 8 条关联序列，需在更多样的 UAV 运动、船舶密度与 AIS 可用性下验证。未来工作三条：更先进的可见光—红外配准与学习式融合；全局运动平滑与长时时间注意力以应对激进机动；扩展为分布式多 UAV 监视，在边缘共享／压缩局部拓扑图以融合跨视角、减少遮挡、扩大覆盖。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">UAV 是观测平台，可借鉴 AIS 时空配准和无人机运动补偿。结果来自 arXiv:2610.13220v1。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 12 –&gt;</p>
+<ul>
+<li>可见光—红外配准与融合仍不够先进，未来需鲁棒配准策略与学习式融合以缓解空间失配（PDF 第 12 页）。</li>
+<li>激进 UAV 机动下跟踪稳定性不足，需全局运动平滑与长时时间注意力（PDF 第 12—13 页）。</li>
+<li>当前仅<strong>单 UAV</strong>，需扩展到分布式多 UAV 协同（PDF 第 13 页）。</li>
+<li><strong>评估仅覆盖 8 条关联序列</strong>，需在更多样的 UAV 运动、船舶密度与 AIS 可用性下做更广泛验证（PDF 第 12 页）。</li>
+<li>因机载算力受限，AIS 预测只能用简单线性回归（PDF 第 5 页）；AMGT 主动放弃高精度绝对相机标定（PDF 第 5 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>出版与可复现信息缺失</strong>：期刊／会议、卷期、DOI、年份、资助与许可协议原文均未报告；代码与数据集为“will be available”（PDF 第 1 页），撰写时不可获取，外部复现无法进行。</li>
+<li><strong>场景外推受限</strong>：数据采集于<strong>长江武汉段</strong>内河（PDF 第 9 页），非开阔海域；仅 3 类目标、50 段视频、150—300 m 单一高度带、单一 UAV 平台；未报告跨地域／跨季节／跨天气泛化，亦未报告与海况（浪、涌）相关的实验。</li>
+<li><strong>真值含人工先验</strong>：视觉—AIS 关联真值由人工借助 ArcGIS 投影后手动关联 MMSI 与 track ID（PDF 第 5 页脚注），未报告标注者人数、一致性或不确定度；97.75% 的 F1 建立在该人工真值之上。</li>
+<li><strong>消融不完整且存在内部张力</strong>：仅有“有／无 MCU”一组输入级消融；ProbIoU、高分辨率检测头、混合模态训练、光流补偿、五线索代价、GAT／空间注意力／不确定性头等<strong>逐模块消融原文未报告</strong>。更关键的是，TABLE IV 显示 AMGT 加 MCU 后 F1 略降、A-IDS 反升（PDF 第 11 页），与“MCU 减少 UAV 运动引起的非线性失配”这一核心动机构成张力，作者解释为鲁棒性，但缺少统计检验支撑。</li>
+<li><strong>统计与显著性</strong>：学习类方法仅 3 个随机种子；GCN 的 Precision 标准差达 ±13.04（PDF 第 11 页），提示训练不稳定；未报告置信区间或显著性检验；TABLE IV 中 ED／DTW／CD 无标准差，与学习类不可严格比较。</li>
+<li><strong>效率指标与部署脱节</strong>：2.58 ms 检测前向、2.874 ms／帧跟踪均在 RTX 4090D 桌面 GPU 上测得（PDF 第 9—10 页），<strong>机载边缘设备上的实测时延、功耗、端到端吞吐原文未报告</strong>；“potential for edge deployment”属推断而非实测。</li>
+<li><strong>实验性质边界</strong>：无仿真、无机载在线闭环测试，全部结论来自离线数据集评测；AIS 缺失／欺骗／非合作船比例、遮挡率、目标密度分布等统计量原文未报告。</li>
+<li>以上为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>相对拓扑优先于绝对坐标</strong>：TABLE IV 表明 AMGT 在两种坐标输入下 F1 几乎不变，而几何方法从 13% 跃至 92%（PDF 第 11 页）。对空海协同的直接含义是：若采用学习式关联，应优先建模平台间／目标间的相对结构与编队关系，可显著放松对跨平台统一绝对坐标与在线标定的依赖；若采用传统几何关联（岸基／水面雷达常用），则<strong>必须</strong>先做严格的坐标统一与运动补偿。两类策略应按系统算力与标定条件分流。</li>
+<li><strong>异构时间基准的統一配方</strong>：AIS 线性插值到 1 秒、历史 AIS 线性回归外推、新报文到达即重插值刷新（PDF 第 5 页），可直接迁移到“空中视觉帧率／水面 AIS 或雷达更新率不一致”的空海时间对齐问题，且计算开销适合边缘。</li>
+<li><strong>UAV 姿态作为一等公民</strong>：MCU 用俯仰／偏航几何分解把像素映射至 ENU（式 9—10），对应空海协同中“空中斜视—水面平视”的视角鸿沟；启示协同系统应把飞行姿态、高度、FOV 与平台 GPS 一并纳入统一时空基准，而非仅做图像配准。</li>
+<li><strong>非合作目标必须显式允许“未关联”</strong>：Flight 2 中无 AIS 的 ID 7、8 被保留为纯视觉目标而不强制匹配（PDF 第 12 页），这是空海协同身份融合（视觉／雷达／AIS／Remote ID）中避免错配的必要设计，应配合开集拒绝阈值（本文用验证集选阈值，PDF 第 9 页）。</li>
+<li><strong>多模态互补的分工模板</strong>：可见光补外观、红外补夜／霾轮廓、AIS 补身份与航速航向、飞行数据补自运动（PDF 第 2 页），可映射为“空中平台负责广域发现与热成像兜底、水面平台负责精细跟踪与身份核验”的分层感知。</li>
+<li><strong>分布式扩展方向</strong>：作者提出在边缘共享／压缩局部拓扑图以融合跨视角、减遮挡、扩覆盖（PDF 第 13 页），为“多 UAV + USV”协同提供了明确的图级信息交互接口，比共享原始图像更省带宽。</li>
+<li><strong>不可直接外推的边界</strong>：本文为单 UAV、内河、150—300 m、3 类目标的离线评测（PDF 第 4、9 页），其 97%+ 的关联数值不应作为开阔海域、多高度、多平台协同系统的性能预期；跨视角关联、通信时延、平台间标定误差等协同特有变量原文均未涉及。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">复现时记录图像配准误差、AIS 插值间隔和平台位姿。将时间对齐、运动补偿和图关联逐项消融。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+取得 MAP-M2UAV50（https://github.com/MAPGroup/AMGT，<strong>原文为将来时，需确认是否已发布</strong>）；核对 12K 图像／50 段视频／70K 标注／3 类／150—300 m／四模态／旋转框 + track ID + MMSI（PDF 第 3—4 页 TABLE I）；确认采集地为长江武汉段（PDF 第 9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现预处理：式 1 线性插值帧率同步；参数集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msub><mi>t</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub><mo>,</mo><mi>s</mi><mo>,</mo><msub><mi>σ</mi><mrow><mi>f</mi><mi>a</mi><mi>r</mi></mrow></msub><mo>,</mo><msub><mi>c</mi><mrow><mi>o</mi><mi>f</mi><mi>f</mi><mi>s</mi><mi>e</mi><mi>t</mi></mrow></msub><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>、四顶点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>s</mi><mi>r</mi><mi>c</mi></mrow></msub><mo>→</mo><msub><mi>P</mi><mrow><mi>d</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>P</mi><mrow><mi>s</mi><mi>r</mi><mi>c</mi></mrow></msub><mo>;</mo><mi>Θ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、DLT 求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msup></mrow></semantics></math>；式 2 区域选择融合，掩膜边界高斯平滑（PDF 第 4—5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+采样协议：检测／跟踪 1 fps；检测器训练图像每 1—10 秒采样；AIS 插值到 1 秒间隔 + 线性回归外推 + 到报刷新；飞行数据 1 Hz（时间戳、位置、高度、yaw／pitch／roll）（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现真值：用 ArcGIS 投影 AIS 与 UAV 位置，<strong>人工</strong>关联 MMSI 轨迹与 track ID；补齐原文未报告的标注者人数与一致性统计（PDF 第 5 页脚注）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 MAir-YOLOv8-OBB：混合模态联合训练；增加高分辨率检测头；Backbone CBS/C2f/SPPF + PAN 四尺度 Neck + 解耦 Head；式 3 损失权重 (7.5, 0.5, 1.5)；BCE 分类 + ProbIoU 旋转框损失（式 4）+ DFL（PDF 第 5—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 MAir-SORT：九维状态（式 5）、角度新息周期化（式 6）、稀疏光流仿射补偿、五线索代价权重 0.55/0.30/0.15/0.20/0.10（式 7）、IoU &gt; 0.05 接受门限、confirmed→lost→tentative 级联、3 帧确认、40 帧丢失保留（PDF 第 6—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 MCU：局部 ENU 原点取 UAV 初始位置；式 8 内参反投影（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msub><mi>I</mi><mi>w</mi></msub><mi>/</mi><mo>tan</mo><msub><mi>F</mi><mi>h</mi></msub></mrow></semantics></math>）；式 9—10 俯仰／偏航几何分解与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>H</mi><mi>/</mi><mo>tan</mo><msubsup><mi>θ</mi><mrow><mi>p</mi><mi>i</mi><mi>t</mi></mrow><mi>d</mi></msubsup></mrow></semantics></math>；式 11 GPS 平移；AIS 大地坐标投影至同一 ENU；按 Flight 1/2/3 三种速度区间验证（PDF 第 7—8 页，Fig. 6）。</li>
+<li><input disabled="" type="checkbox"/>
+复现图关联：时间窗 15 秒；动态时间图（相邻边 + kNN 边）、GAT（式 12）、时间自注意力 + 轨迹间空间注意力（式 13）、FFN 残差融合（式 14）、不确定性打分头（式 15）、类平衡 BCE + 双向分配排序损失、匈牙利一对一 + 验证集阈值；Adam、lr 0.0001、100 epochs、3 随机种子（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现评测环境：i9-14900KF @ 3.2 GHz + RTX 4090D；复算 TABLE II（检测，12K 子集）、TABLE III（8 条序列，统一检测输入）、TABLE IV（有／无 MCU × 9 种关联方法，报告均值 ± 样本标准差）与式 16 的 F1／A-IDS（PDF 第 9—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原报告缺失项：出版信息与许可协议；训练／验证／测试划分比例与序列清单；各模块逐项消融；AIS 缺失率／遮挡率／目标密度分布；机载边缘设备时延与功耗；端到端在线闭环测试；显著性检验与置信区间；跨地域／跨海况泛化评测。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

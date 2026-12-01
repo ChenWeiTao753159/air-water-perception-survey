@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeePerSea: Multi-modal Perception Dataset of In-water Objects for Autonomous Surface Vehicles｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>SeePerSea: Multi-modal Perception Dataset of In-water Objects for Autonomous Surface Vehicles</h1><p class="meta">Jeong 等 · arXiv · 2024</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2404.18411" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2404.18411" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">This paper introduces the first publicly accessible labeled multi-modal perception dataset for autonomous maritime navigation, focusing on in-water obstacles within the aquatic environment to enhance situational awareness for Autonomous Surface Vehicles (ASVs). This dataset, collected over 4 years and consisting of diverse objects encountered under varying environmental conditions, aims to bridge the research gap in ASVs by providing a multi-modal, annotated, and ego-centric perception dataset, for object detection and classification. We also show the applicability of the proposed dataset by training and testing current deep learning-based open-source perception algorithms that have shown success in the autonomous ground vehicle domain. With the training and testing results, we discuss open challenges for existing datasets and methods, identifying future research directions. We expect that our dataset will contribute to the development of future marine autonomy pipelines and marine (field) robotics. This dataset is open source and found at https://seepersea.github.io/.</p></details><h3>中文译文</h3><p>本文介绍用于自主海事导航的公开多模态标注数据集，重点是无人艇视角下的水中障碍物。数据历时四年采集，包含不同环境条件下的多样目标，支持目标检测与分类。作者通过训练和测试原先在地面自动驾驶领域表现良好的开源深度感知算法验证其可用性，并据此讨论数据与方法的开放问题和后续方向。数据集公开，目标是支持海事自主系统与现场机器人研究。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">提供自主水面艇视角的水上目标多模态数据，围绕目标检测与跨模态配准组织。</p><p>发布首个公开可访问、面向 ASV 自主导航的水中障碍物<strong>带标注多模态（LiDAR + RGB）自我中心 3D 感知数据集</strong>：跨 4 年、4 个地点、11,561 帧 LiDAR 点云与 RGB 图像，按 COLREGs／IALA 定义 ship／buoy／other 三类并在两个模态上均提供标签；再用地面自动驾驶领域成功的开源单模态与融合检测算法验证其可用性，并系统梳理稀疏性、泛化性、失准三大开放挑战（PDF 第 1—2、12 页）。</p>
+<ol type="1">
+<li><strong>首个公开可访问的海事多模态带标签自我中心数据集</strong>：LiDAR 与 RGB 两模态均有目标标签，弥补既有数据集“单模态”或“多模态无跨模态标签”的空白（PDF 第 1—3 页）。</li>
+<li><strong>面向导航规则的类别本体与开放集划分</strong>：ship／buoy／other 依 COLREGs 与 IALA 浮标系统定义；按地理地点留出 4 个 open-set 序列，各体现远距、眩光、日落、由远及近等挑战，可直接评测泛化（PDF 第 4—5 页）。</li>
+<li><strong>面向海事域的数据集复杂度量化</strong>：提出 BEVE-P／BEVE-V／DVE 三个点云熵指标，配合三种图像熵，把“水域场景丰富度”变成可比较的数值（PDF 第 7—8 页）。</li>
+<li><strong>完整的单模态—融合基准与失败分析</strong>：跨 2 个图像模型、6 个 LiDAR-only 与 4 个融合方法，明确报告“融合不总优于 LiDAR-only”及伪点云噪声、距离、失准等成因（PDF 第 9、12 页）。</li>
+<li><strong>提炼水域特有失效模式</strong>：稀疏性、泛化性、失准三大挑战，并以 Fig. 12／Fig. 13 佐证（PDF 第 12—13 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">验证和测试结果按类别列出，聚合 mAP 与各类别成绩分开。艇体姿态和水面起伏影响多模态映射。</p><p>学习式多模态感知在地面自动驾驶的成功依赖 KITTI、Waymo、nuScenes 等标注数据集，而 ASV 领域因“缺乏相关多模态感知数据集”受阻（PDF 第 1 页）。作者以数据说明该缺口的分量：海运占世界贸易 90% 份额，ASV 市场预计 2032 年达 2.7B USD（PDF 第 1 页）；人为失误海事事故中超过 70% 归因于态势感知不当，COLREGs 规则 5（瞭望）亦要求多模态瞭望（PDF 第 2 页）。水域非结构化环境与船舶机动性受限，使水中障碍物的<strong>尽早、准确状态估计</strong>成为避碰关键（PDF 第 1—2 页）。</p>
+<p>现有开源数据集或为单模态图像为主（VAIS、MARVEL、SeaShips、WSODD、MaSTr1325/MODD），或虽多模态却<strong>缺跨模态目标标签</strong>（USVInland、NTNU、Pohang 分别面向 SLAM、跟踪轨迹、水面分割），无法满足需真值的检测与分类（PDF 第 2—3 页）。TABLE 1 中 Ours 在 Image／Range、Object Label、On-board Data、Coastal／Fresh、应用（Detection + Classification）各列均为 Y，传感器为 LiDAR、RGB cam、IMU、GPS（PDF 第 3 页）。任务遂定为：构建首个自我中心、两模态均有目标标签、具地理与环境多样性的公开海事感知数据集，并检验 SOTA 算法在该域的直接可用性。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">从水面艇视角记录多模态观测，面向船、浮标和其他水上目标。原文分别组织数据标注、检测和跨模态使用方式。</p><h3 id="采集平台与传感器">4.1 采集平台与传感器</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>平台为自定义 ASV Catabot（3 种配置）与一艘加装传感器的载人船。Catabot 尺寸 1.08 m 至 2.68 m 长、1.40 m 至 1.67 m 宽；载人船 8.27 m 长、2.34 m 宽（PDF 第 3 页）。本体感觉传感器为 u-blox M8N GPS/Compass 与 IMU，飞控为 Pixhawk 4 搭配 32-Bit Arm Cortex-M7 微控制器（216 MHz、2 MB flash、512 kB RAM）（PDF 第 3 页）。外部感觉传感器为 RGB 相机（Full HD 1080P、CMOS OV2710，夜间可支持红外）与 64 线 LiDAR（Ouster OS1-64 gen2），均置于船体中线：水平视场相机 91.8°、LiDAR 360°（除去车体遮挡盲区），垂直视场相机 75.5°、LiDAR 45°（PDF 第 3 页）。LiDAR 量程 120 m、水平分辨率 0.35°、垂直分辨率 0.7°；正文同时记载相机分辨率为 640 × 480 像素（PDF 第 3 页）。<strong>注意</strong>：原文对相机既写“Full HD 1080P”又写“640 × 480 pixel resolution”，表述不一致，本文照录。作者完成各传感器内参及相机—LiDAR 外参标定（［25］［26］），提供外参检查与叠加工具并按序列报告标定参数（PDF 第 3 页，Fig. 3a）。</p>
+<h3 id="采集同步与覆盖">4.2 采集、同步与覆盖</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>配套计算机为 Intel NUC（Ubuntu 18.04、Intel Core i7-8559U 处理器、8M Cache、最高 4.50 GHz、1 TB 存储），通过 ROS 记录本体感觉（GPS、Compass、IMU）与外部感觉（RGB 相机、LiDAR）数据；异构传感器频率不同：相机 30 Hz、LiDAR 10 Hz（PDF 第 4 页）。采集覆盖 {sea, fresh} 两类水体与 {dusk, day, night} 条件；ASV 采用自主航点跟随或人工驾驶，载人船为人工驾驶（PDF 第 4 页）。时间为 2021—2024 年，地点为 Lake Sunapee（NH, USA）、Lake Mascoma（NH, USA）、Busan Port（韩国）、Holetown（Barbados）（PDF 第 4 页，Fig. 4）。后处理用 ROS MessageFilter 包在时间同步下提取原始图像与点云（PDF 第 4 页）。</p>
+<h3 id="三类本体与真值生成">4.3 三类本体与真值生成</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>标注按领域知识与导航导向划分三类（PDF 第 4 页）：<strong>ship</strong> 依《国际海上避碰规则》（COLREGs）定义为“用于或可用作水上运输工具的一切船舶”，含机动船、渔船、皮划艇、游艇、帆船；<strong>buoy</strong> 依国际航标协会浮标系统指“助航标志”类人工漂浮物，含方位、侧面、安全水域、孤立危险、专用浮标及球形／柱形等形状；<strong>other</strong> 指可能危及航行的水中物体，如浮动码头、渔网。作者提供 ontology 文档保证标注一致性（PDF 第 4 页）。</p>
+<p>图像标注结合第三方 Amazon AWS Mechanical Turk、团队成员用开源 Anylabeling 工具、以及 Meta 的 SAM 模型辅助标注；LiDAR 点云改用开源工具 ［30］（参考文献为 3D-BAT），先人工标注再缩放为紧致包含点云的框并保留 yaw（PDF 第 4 页）。两模态均经专家团队<strong>三轮标注审核</strong>质控；提供 YOLO、KITTI、unified normative 等格式及转换器（PDF 第 4 页）。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>点云标签含 {x, y, z, dx, dy, dz, yaw, class}；<strong>仅提供 yaw，假设 roll 与 pitch 近似为零</strong>——作者指出粗糙水面下该假设可能不成立，但 ASV 的 2D 导航通常不需要（PDF 第 5 页）。用自定义工具跨模态提取同一目标核验一致性（Fig. 3b）；依 KITTI 准则，仅当目标同时位于相机与 LiDAR 视场内才有效，而真值本身来自 LiDAR 的 360° 视场（PDF 第 5、9 页）。</p>
+<h3 id="数据集结构与划分">4.4 数据集结构与划分</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>数据集分 train／validation／test 三子集，并按 closed-set（训练与评估）与 open-set（排除训练、仅评估）组织；一个 <strong>sequence 定义为 60 秒</strong>、特定地理地点的目标遭遇事件（Barbados、Busan、Lake Sunapee、Lake Mascoma）（PDF 第 5 页）。open-set 每地点各选 1 个序列，共 <strong>4 序列、1,376 帧</strong>，各体现挑战：Sunapee 远距多皮划艇、Mascoma 水面眩光下超 10 个船与浮标、Barbados 日落、Busan 浮标与船由远及近（PDF 第 5 页）。其余 <strong>10,185 帧</strong>为 closed-set，序列级随机打乱后按 <strong>0.70／0.15／0.15</strong> 划分（PDF 第 5 页）。总量 <strong>11,561 帧</strong> LiDAR 点云与 RGB 图像（PDF 第 2、6 页）。</p>
+<h3 id="数据集特性与复杂度指标">4.5 数据集特性与复杂度指标</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>TABLE 2 给出两模态按类别的标注目标数（PDF 第 6 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>类别</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Buoy</th>
+<th style="text-align: right;">Other</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Image Obj. Count</td>
+<td style="text-align: right;">22,874</td>
+<td style="text-align: right;">11,337</td>
+<td style="text-align: right;">1,833</td>
+</tr>
+<tr class="even">
+<td>LiDAR Obj. Count</td>
+<td style="text-align: right;">22,251</td>
+<td style="text-align: right;">15,692</td>
+<td style="text-align: right;">1,636</td>
+</tr>
+</tbody>
+</table></div>
+<p>两模态均以 ship 为主、buoy 次之、other 最少，存在明显的类别不平衡；作者称其自然反映近岸导航环境特征，训练高性能模型需专门策略应对（PDF 第 6 页）。</p>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>标注分辨率统计（像素面积与 LiDAR 点数，PDF 第 7 页）：像素面积 ship 均值 4197.1、标准差 10194.2、中位 794.0；other 均值 157.4、标准差 551.7、中位 28.0；buoy 均值 218.3、标准差 301.2、中位 38.0。点云点数 ship 均值 360.1、标准差 1477.2、中位 37.0；other 均值 15.8、标准差 17.8、中位 8.0；buoy 均值 11.0、标准差 35.6、中位 2.0。作者强调分布长尾、同类内部异质性大（PDF 第 7 页，Fig. 7）。环境条件占比为 <strong>day 79.9%、dusk 14.9%、night 5.2%</strong>，dusk 与 night 因采集困难而不平衡（PDF 第 7 页）。</p>
+<p>复杂度评估分图像与点云两组（PDF 第 7—8 页）：图像用 delentropy（Sobel 梯度后算 Shannon 熵）、object-level entropy（10 像素半径圆盘）、texture-level entropy（5 像素半径圆盘），与 Pohang、MaSTr1325、MODD2、USVInland 比较（Fig. 8）；点云新提 <strong>BEVE-P</strong>（pillar 分箱）、<strong>BEVE-V</strong>（voxel 分箱）与 <strong>DVE</strong>（径向距离区间）三指标：</p>
+<p>[ BEV=-<em>{i=1}^{M}, DVE=-</em>{i=1}^{R} ]</p>
+<p>(K)／(N) 为帧内总点数，(k_i) 为第 i 个 pillar/voxel 点数、(n_i) 为第 i 个径向距离环点数（PDF 第 8 页，式 1—2）。低熵表示目标集中、高熵表示分布广泛；与 KITTI 比较，本数据集在 DVE、BEV-Voxel、BEV-Pillar 上呈现更大复杂度范围（PDF 第 8 页，Fig. 9）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">基准分别给出船、浮标和其他目标的验证与测试指标。</p><h3 id="硬件与图像基准">5.1 硬件与图像基准</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>基准硬件为 Intel i7-7820X 8 核 3.6 GHz 处理器、32 GB RAM、NVIDIA RTX 3090 Ti（24 GB VRAM）（PDF 第 8 页）。图像侧选 YOLOv9 与 RT-DETR 两个实时检测器（分别代表 CNN 与 Transformer 骨干），训练 300 epochs、用开源实现的默认超参；后处理用置信度阈值 0.25、NMS 的 IoU 阈值 0.45；统一用 mAP（IoU 0.5:0.95 聚合）（PDF 第 8 页）。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p>TABLE 3（PDF 第 9 页）按原文数值保留（Val／Test，mAP 0.5:0.95）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>模型</th>
+<th style="text-align: right;">Aggregated mAP Val</th>
+<th style="text-align: right;">Test</th>
+<th style="text-align: right;">ship Val</th>
+<th style="text-align: right;">Test</th>
+<th style="text-align: right;">buoy Val</th>
+<th style="text-align: right;">Test</th>
+<th style="text-align: right;">other Val</th>
+<th style="text-align: right;">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLOv9</td>
+<td style="text-align: right;">0.54</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.27</td>
+</tr>
+<tr class="even">
+<td>RT-DETR</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：开箱即用模型仍有明显提升空间，尤其在 buoy 与 other 类；数据集中确有可学习的图像特征，但海事 ASV 环境的异质性、环境条件变化与水中动力学使纯 RGB 视觉成为难题，引入 LiDAR 有望缓解（PDF 第 9 页）。</p>
+<h3 id="lidar-与融合基准">5.2 LiDAR 与融合基准</h3>
+<p>&lt;!– Page 9 –&gt;</p>
+<p>LiDAR 侧评测 6 个 SOTA 3D 检测器：voxel-based 的 PointPillars、SECOND、Voxel-RCNN、TED-S，point-based 的 PointRCNN，point-voxel 的 PV-RCNN；另评测 4 个融合方法。基于 OpenPCDet 等开源库，<strong>增大点云范围与体素尺寸</strong>以适应 ASV 与障碍间更远的距离；各方法按原文建议设超参，训练 <strong>200 epochs 并 early stopping</strong>；为与融合方法一致，仅评估同时位于相机与 LiDAR 视场内的目标（遵循 KITTI）；报告 BEV 与 3D 检测在 IoU 阈值 0.7 和 0.5 下的 AP（PDF 第 9 页）。<strong>仅对 ship 类做性能比较</strong>，因 buoy 与 other 的点云稀疏、LiDAR 常仅返回 1–2 点（PDF 第 9 页）。</p>
+<p>TABLE 4（PDF 第 9 页）按原文数值保留（各列 Val／Test；AP 值）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>模型</th>
+<th>模态</th>
+<th>BEV AP(0.7) Val/Test</th>
+<th>BEV AP(0.5) Val/Test</th>
+<th>3D AP(0.7) Val/Test</th>
+<th>3D AP(0.5) Val/Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PointPillars</td>
+<td>LiDAR-only</td>
+<td>28.01 / 17.32</td>
+<td>57.22 / 50.77</td>
+<td>4.23 / 3.14</td>
+<td>30.30 / 30.07</td>
+</tr>
+<tr class="even">
+<td>SECOND</td>
+<td>LiDAR-only</td>
+<td>34.29 / 27.68</td>
+<td>56.95 / 52.36</td>
+<td>8.93 / 10.17</td>
+<td>40.70 / 40.67</td>
+</tr>
+<tr class="odd">
+<td>PointRCNN</td>
+<td>LiDAR-only</td>
+<td>3.24 / 3.11</td>
+<td>23.93 / 21.48</td>
+<td>0.32 / 0.43</td>
+<td>2.91 / 2.66</td>
+</tr>
+<tr class="even">
+<td>PV-RCNN</td>
+<td>LiDAR-only</td>
+<td>19.11 / 9.99</td>
+<td>42.40 / 38.65</td>
+<td>3.79 / 9.09</td>
+<td>23.64 / 16.54</td>
+</tr>
+<tr class="odd">
+<td>Voxel-RCNN</td>
+<td>LiDAR-only</td>
+<td>33.36 / 27.50</td>
+<td>54.55 / 50.69</td>
+<td>12.90 / 13.46</td>
+<td>41.96 / 43.03</td>
+</tr>
+<tr class="even">
+<td>TED-S</td>
+<td>LiDAR-only</td>
+<td>49.64 / 37.36</td>
+<td>70.56 / 55.09</td>
+<td>36.88 / 26.99</td>
+<td>60.82 / 46.10</td>
+</tr>
+<tr class="odd">
+<td>PointPainting</td>
+<td>Fusion</td>
+<td>30.51 / 25.42</td>
+<td>57.92 / 46.10</td>
+<td>10.05 / 12.95</td>
+<td>42.54 / 37.67</td>
+</tr>
+<tr class="even">
+<td>CLOCs</td>
+<td>Fusion</td>
+<td>32.02 / 21.76</td>
+<td>56.68 / 49.47</td>
+<td>9.69 / 8.28</td>
+<td>45.38 / 41.10</td>
+</tr>
+<tr class="odd">
+<td>Focal Conv-F</td>
+<td>Fusion</td>
+<td>37.48 / 36.36</td>
+<td>61.69 / 54.55</td>
+<td>19.83 / 15.58</td>
+<td>47.79 / 45.45</td>
+</tr>
+<tr class="even">
+<td>TED-M</td>
+<td>Fusion</td>
+<td>50.32 / 32.40</td>
+<td>54.05 / 43.64</td>
+<td>30.24 / 27.69</td>
+<td>53.87 / 42.91</td>
+</tr>
+</tbody>
+</table></div>
+<p>LiDAR-only 中 <strong>TED-S 在 BEV AP 与 3D AP 上全面最优</strong>（Val 3D AP(0.7) 36.88、Test 26.99），作者归因于变换等变稀疏卷积池化、变换不变体素池化及面向远距目标的距离感知数据增强（PDF 第 9 页）。SECOND 的 BEV AP 稳定较强，Voxel-RCNN 在 3D AP 上较好；PointRCNN 因绕过体素化难提全局特征而在稀疏环境最弱；PV-RCNN 兼顾全局与局部而优于 PointRCNN；PointPillars 因柱体伪图像过早压平垂直结构，3D AP 偏低（PDF 第 9、11—12 页）。</p>
+<p>&lt;!– Page 12 –&gt;</p>
+<p>融合侧评测三类（PDF 第 12 页）：顺序融合 PointPainting（DeepLabV3 + PointPillars）、决策级融合 CLOCs（YOLOv9 + SECOND 的检测）、特征级融合 Focal Conv-F 与 TED-M。Focal Conv-F 与 TED-M 在融合方法中 BEV／3D AP 整体最优；但作者明确指出<strong>引入相机数据并不均匀提升检测性能</strong>——TED-M 的边际收益以增加系统复杂度为代价（需从相机图像生成伪 LiDAR 点，而该点依赖深度估计、对远距目标噪声尤大），传感器失准也是原因之一；CLOCs 与 PointPainting 在更严格的 3D AP 阈值下落后（PDF 第 12 页）。在 open-set 的 Mascoma Lake 序列上，TED-S 与 Focal Conv-F 对 ship 检测表现稳健（PDF 第 12 页，Fig. 11）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">适合水面目标的模态与类别对照。使用时区分基准任务和下游多目标跟踪。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<ul>
+<li>类别不平衡：ship 显著多于 buoy、other，训练高性能模型可能需专门策略（PDF 第 6 页）。</li>
+<li>低光样本不足：day 79.9%、dusk 14.9%、night 5.2%，因采集困难而不平衡，建议用 style-transfer 或 domain adaptation 模拟夜间（PDF 第 7、13 页）。</li>
+<li>标签仅提供 yaw、假设 roll/pitch ≈ 0，粗糙水面下可能不成立（PDF 第 5 页）；pitch/roll 会显著影响检测与状态估计，生成其精确真值是重大挑战，也是鲁棒融合的前提（PDF 第 13 页）。</li>
+<li>稀疏性：远距目标与本艇/目标运动致点云极稀疏，Fig. 12（Barbados）中图像可见多个目标而 LiDAR 仅测到 3 个物体、每框仅 1 点；单点浮标被忽略也可能致碰撞，其他领域的“最少点数阈值”在此不适用（PDF 第 12 页）。</li>
+<li>泛化性：anchor 尺寸与预设点云范围难适应海事目标——LiDAR 标注长 0.1–123.5 m、宽 0.1–81.1 m、高 0.1–35.7 m；开阔海域出现超出标称 120 m 量程的点云（PDF 第 12—13 页），需 anchor-free 等自适应方法。</li>
+<li>失准：噪声外参与水面相对运动造成时空失准；同一部署中 in-water 的 roll/pitch 变异显著高于 on-shore（Levene’s test: p-value &lt; 0.01，两者皆然），机械失准因缺固定环境特征与水动力持续运动难在艇上校正，需在线水中标定（PDF 第 13 页，Fig. 13）。</li>
+<li>当前版本为“对社区的初步贡献”；未来扩展更多天气（雨、雪）、加入 marine RADAR 与广角相机、扩展到目标跟踪（PDF 第 13—14 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>规模与深度有限</strong>：11,561 帧、3 类，远小于地面数据集；3D 基准<strong>只评 ship 类</strong>，buoy／other 的点云检测能力未量化验证（PDF 第 9 页）。</li>
+<li><strong>模型差距大但未改进</strong>：RT-DETR 的 other 类 mAP 仅 0.04／0.01，明显弱于 YOLOv9；未做水域适配或误差分解（PDF 第 9 页）。</li>
+<li><strong>融合结论缺消融</strong>：作者把“融合不总提升”归因于伪点云深度噪声与失准，未给控制实验量化各因素贡献（PDF 第 12 页）。</li>
+<li><strong>统计与实时性信息缺失</strong>：未报告置信区间、显著性检验、多次运行、随机种子；Levene 检验仅给 p &lt; 0.01，样本量与效应量原文未报告（PDF 第 13 页）；强调实时机载用例却未报告任何 FPS／参数量／推理时延（PDF 第 8—9 页）。</li>
+<li><strong>标注质量信息不足</strong>：三轮审核但标注者间一致性、MTurk 抽检比例、SAM 辅助误差原文未报告；“other” 类仅 1,833／1,636 个目标（PDF 第 4、6 页）。</li>
+<li><strong>内部表述不一致</strong>：相机“Full HD 1080P”与“640 × 480 像素”、文件名 2024 与 ©2025 IEEE／DOI 2025 需自行核对（PDF 第 1、3 页）。</li>
+<li>以上均为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>共视区需显式建模</strong>：依 KITTI 准则只把“同时位于相机与 LiDAR 视场内”的目标计为有效，而真值来自 LiDAR 360° 视场（PDF 第 5、9 页）；提示空中前视/俯视与水面环视的重叠区必须显式定义，不能把单平台真值当作协同真值。</li>
+<li><strong>稀疏性否定“最少点数”先验</strong>：Fig. 12 中“每框仅 1 点也可能是致命浮标”（PDF 第 12 页）说明水面感知不能沿用地面点云阈值；空中视觉/红外可为这类 LiDAR 弱点提供独立补证。</li>
+<li><strong>在线标定为必备模块</strong>：in-water 与 on-shore 的 roll/pitch 变异差异（Levene p &lt; 0.01，PDF 第 13 页）表明静态外参在真实水面会退化；跨平台时间同步（相机 30 Hz／LiDAR 10 Hz，PDF 第 4 页）与在线水中外参估计应前置到协同管线。</li>
+<li><strong>可复用的评测与调度范式</strong>：按地理留出 4 个 60 秒 open-set 序列（1,376 帧）（PDF 第 5 页）可推广为“按海域/按平台留一”的泛化协议；BEVE-P／BEVE-V／DVE 与图像熵（PDF 第 7—8 页）可作为决定“UAV 广域搜索还是 USV 近距精查”的调度依据；依 COLREGs／IALA 的三类本体（PDF 第 4 页）便于接入统一避碰语义层。</li>
+<li><strong>边界</strong>：仅 3 类、以淡水湖与近岸为主、低光样本仅 5.2%（PDF 第 7 页），且将目标跟踪列为未来工作（PDF 第 14 页），尚不能支撑多平台长期航迹关联或恶劣天气协同。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">复现先建立多模态配对和时间校验，再按船舶、浮标和其他目标分别报告，保留夜间或遮挡条件的明细。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 https://seepersea.github.io/ 获取数据；核对 11,561 帧、2021–2024、4 地点（Sunapee、Mascoma、Busan、Holetown）（PDF 第 2、4、6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对平台：Catabot 3 配置（1.08–2.68 m × 1.40–1.67 m）、载人船 8.27 m × 2.34 m；u-blox M8N、Pixhawk 4 + Cortex-M7；RGB 相机（原文 1080P／640 × 480 两处）、Ouster OS1-64 gen2；相机 91.8°/75.5°，LiDAR 360°/45°、120 m、0.35°／0.7°（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现采集同步：Intel NUC／Ubuntu 18.04／ROS；相机 30 Hz、LiDAR 10 Hz；MessageFilter 同步（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标定：内参 + 相机—LiDAR 外参（［25］［26］），保留每序列标定参数与叠加核验工具（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标注：ship／buoy／other 本体与 ontology；MTurk + Anylabeling + SAM（图像）、3D-BAT（点云）、三轮专家审核；YOLO／KITTI／unified 格式转换（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标签有效性：{x, y, z, dx, dy, dz, yaw, class}，仅 yaw；仅相机 ∧ LiDAR 共视区内目标有效（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现划分：sequence = 60 s；open-set 4 序列 1,376 帧；closed-set 10,185 帧按 0.70／0.15／0.15 划分（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现统计：TABLE 2 类别计数、像素面积/点数的均值/标准差/中位数、day 79.9%／dusk 14.9%／night 5.2%；实现式(1)(2) 的 BEVE-P／BEVE-V／DVE 与三种图像熵（PDF 第 6—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+图像基准：YOLOv9、RT-DETR，300 epochs、默认超参、conf 0.25、NMS IoU 0.45、mAP 0.5:0.95，复算 TABLE 3（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+LiDAR／融合基准：6 个 LiDAR-only + PointPainting／CLOCs／Focal Conv-F／TED-M；OpenPCDet；增大点云范围与体素；200 epochs + early stopping；BEV/3D AP @ IoU 0.7/0.5；仅 ship 类、仅共视区；复算 TABLE 4（PDF 第 9、12 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现诊断：Fig. 12 稀疏案例、Fig. 13 的 in-water/on-shore roll/pitch 对比及 Levene 检验（PDF 第 12—13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+硬件 Intel i7-7820X／32 GB RAM／RTX 3090 Ti 24 GB（PDF 第 8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：FPS 与推理时延、置信区间与显著性检验、多随机种子、buoy／other 的 3D 评估、融合失效消融、标注者间一致性、代码仓库与许可协议。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

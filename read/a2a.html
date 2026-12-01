@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2A-UAV: A Multimodal Air-to-Air Dataset for UAV Detection and Identification｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>A2A-UAV: A Multimodal Air-to-Air Dataset for UAV Detection and Identification</h1><p class="meta">Liang 等 · arXiv 预印本 · 2026</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2611.21311" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2611.21311" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">The rapid growth of unmanned aerial vehicles (UAVs) in low-altitude airspace increases the risk of unauthorized intrusions, making reliable detection and identification of non-cooperative UAVs essential for low-altitude airspace safety. However, the existing public UAV datasets are mostly acquired from fixed ground-based viewpoints and are limited to imaging or radio-frequency (RF) observations, which restricts the sensing coverage and deployment flexibility. To address this gap, we present A2A-UAV, a multimodal air-to-air dataset for UAV detection and identification. Specifically, 15 target UAVs of 13 commercial models were recorded at three outdoor sites under daytime and nighttime conditions by using a UAV-mounted platform equipped with an RGB–thermal gimbal camera, a panoramic camera, an RF spectrum analyzer, and a millimeter-wave radar. The dataset contains 105,294 time-aligned samples of RGB, panoramic, thermal, and RF time–frequency images and radar point clouds. Moreover, all 209,539 bounding boxes of the predominantly small UAV targets were manually annotated and crosschecked. Therefore, A2A-UAV provides a valuable resource for air-to-air UAV detection, identification, and multimodal fusion in low-altitude airspace.</p></details><h3>中文译文</h3><p>低空无人机迅速增长，提高了未经授权侵入的风险，因此可靠地探测和识别非合作无人机对低空安全至关重要。现有公共数据集主要从固定地面视角获得，且多局限于成像或射频观测，覆盖和部署灵活性受限。为此，本文提出用于无人机探测与识别的空对空多模态数据集 A2A-UAV。研究在三个户外地点、日间和夜间，使用装有 RGB–热成像云台相机、全景相机、射频频谱分析仪与毫米波雷达的机载平台，记录 13 种商用型号的 15 架目标无人机。数据集含 105,294 个时间对齐样本，包括 RGB、全景、热成像、射频时频图和雷达点云。研究人员人工标注并交叉核验了 209,539 个边界框，目标以小型无人机为主。数据集可支持低空空对空无人机探测、识别和多模态融合。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">由飞行观测平台采集另一架 UAV 的多模态观测，构建空对空检测与身份识别数据。</p><p>发布首个<strong>空对空（air-to-air）多模态无人机检测与识别数据集</strong>：由机载平台用 RGB–热红外云台相机、全景相机、RF 频谱分析仪与毫米波雷达采集 15 架目标无人机（13 种商业型号）在 3 个室外场景、昼夜条件下的 <strong>105,294 个时间对齐样本</strong>，覆盖 RGB、全景、热红外、RF 时频图与雷达点云五模态，含 <strong>209,539 个纯人工标注并交叉核验的边界框</strong>，并给出检测与 RF 识别两套基线（PDF 第 1、3—4、11 页）。</p>
+<ol type="1">
+<li><strong>首个五模态时间对齐的空对空数据集</strong>：RGB、全景、热红外、RF 时频图、毫米波雷达点云指向同一目标并带类别级标签，填补既有空对空数据集仅成像模态、既有 RF／雷达数据集为地面／受控条件且无视觉对应的空白（PDF 第 3—4 页）。</li>
+<li><strong>全向 360° 全景观测</strong>：Insta360 X5 单帧覆盖全周围空域，无需目标方向先验即可监视非合作 UAV（PDF 第 3、7、21 页）。</li>
+<li><strong>面向小目标的高质量纯人工标注与隐私审计</strong>：209,539 框全部人工标注、无预标注／插值／跟踪传播，跨检查与细化后剔除多框与双空框样本，并对 RGB 人脸模糊化（PDF 第 4、10 页）。</li>
+<li><strong>防泄漏的录制级划分与 RF 关联设计</strong>：共享同一 RF 时频图的样本强制同属一个录制与一个 partition，减少时间相邻样本与 RF 信息跨划分泄漏（PDF 第 9—10 页）。</li>
+<li><strong>型号与传输系统多样性</strong>：13 种商业型号／15 个标签、五种传输系统变体跨 OcuSync 2.0 至 O4+，为 RF 识别提供可区分的协议级与硬件级特征（PDF 第 4、8、15 页）。</li>
+<li><strong>双协议基准与失效量化</strong>：全景／RGB 双检测协议 + RF 15 类识别，明确量化小目标、投影失真、昼夜置信度下降与同协议型号混淆（PDF 第 17—19 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">处理数据前按平台、被观测目标、飞行脚本及设备记录建立数据清单。技术验证主要展示各传感器的数据质量与使用方式。</p><p>低空空域商用无人机激增带来未授权入侵风险，及时感知不广播身份与位置的<strong>非合作目标</strong>是空域监视、预警与反制的前提（PDF 第 2 页）。各类传感模态互补：电光相机捕获外形、热红外捕获目标与背景的热对比、雷达不受光照影响地测距与径向速度、被动 RF 通过频谱占用／跳频／调制特征提供型号相关信息（PDF 第 2 页）。然而现有公开数据集多为<strong>固定地面视角</strong>，且限于成像或 RF 单一类观测：Drone-vs-Bird、DUT Anti-UAV 为地对空 RGB，Anti-UAV3 与 multi-sensor drone detection 增加热红外，DroneRF／CardRF／RFUAV 为地面接收机或受控条件下的 RF 记录——固定站点限制视角并易受建筑植被遮挡（PDF 第 2 页）。空对空观测与地对空<strong>根本不同</strong>：感知平台与目标同时运动，使视线方向、目标尺度与背景（天空、地形、建筑、植被）持续变化，故在静态天空背景上训练的地对空模型不可直接迁移（PDF 第 3 页）。已有空对空数据集 Det-Fly、MOT-FLY、MMFW-UAV 又<strong>仅限成像模态</strong>、相机视场有限，无法研究机载平台观测到的 RF 发射与雷达回波及其与同一目标视觉外观的关联；全景相机可在单帧覆盖全周围空域、无需目标方向先验，却也缺相应数据（PDF 第 3 页）。研究问题遂定为：构建五模态时间对齐、带类别级标签、含全景观测的空对空数据集，并验证其对检测、识别与多模态融合的支撑能力。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">飞行平台搭载 77 GHz Radar、射频接收、RGB、热成像和全景相机。不同传感器提供距离运动、外观和射频证据。</p><h3 id="构建流程与规模">4.1 构建流程与规模</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>数据集经五阶段构建：数据采集 → 多模态样本构建 → 人工标注 → 质量控制 → <strong>录制级（recording-level）划分</strong>（Fig. 2，PDF 第 5—6 页）。机载采集的源流约 <strong>~4.2 TB</strong>（Fig. 2，PDF 第 6 页）。Fig. 2 标注 105,294 Samples、15 UAV Labels，以及标注阶段 104,871 Boxes 与交叉核验后 104,668 Boxes（两者分别为 RGB 与全景框数，相加恰为 209,539，见 PDF 第 14 页）；划分结果为 Train 68（61,767）、Validation 15（16,468）、Test 26（27,059），合计 <strong>109 条 canonical recordings</strong>，最终 210,588 Images、209,539 Boxes（PDF 第 6 页）。</p>
+<h3 id="传感器型号与配置">4.2 传感器型号与配置</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>机载平台集成四种传感设备以获得五模态（Fig. 3，PDF 第 6 页）：RGB–热红外云台相机同时产出 RGB 与热红外图像，全景相机记录 360° 视频，RF 频谱分析仪记录目标机与遥控器之间的 RF 信号，毫米波雷达生成周围空域点云；平台另有机载计算机（数据记录）、飞控、GPS 与电池模块（PDF 第 5、7 页）。TABLE II（PDF 第 7 页）照录规格：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>Parameter</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HAROGIC NXM-60</td>
+<td>Center frequency</td>
+<td>2.42 GHz</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>IQ sampling rate</td>
+<td>125 MSa/s</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>IQ component bit depth</td>
+<td>16 bits</td>
+</tr>
+<tr class="even">
+<td>Texas Instruments IWR1843AOPEVM</td>
+<td>Chirp start frequency</td>
+<td>77 GHz</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>ADC-sampled bandwidth</td>
+<td>3.32 GHz</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Frame period</td>
+<td>50 ms</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Antenna configuration</td>
+<td>Three transmit and four receive antennas</td>
+</tr>
+<tr class="even">
+<td>Skydroid C12</td>
+<td>Mount</td>
+<td>Three-axis stabilized gimbal</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>RGB sensor resolution</td>
+<td>5 megapixels</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>RGB aperture</td>
+<td>F/2.0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>RGB field of view</td>
+<td>100° horizontal and 52° vertical</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>RGB video resolution</td>
+<td>1280 × 720 pixels</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Thermal resolution</td>
+<td>384 × 288 pixels</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Thermal spectral range</td>
+<td>8–14 µm</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Thermal field of view</td>
+<td>24.8° × 18.7°</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Thermal frame rate</td>
+<td>25 Hz</td>
+</tr>
+<tr class="odd">
+<td>Insta360 X5</td>
+<td>Sensor configuration</td>
+<td>Two 1/1.28-inch sensors</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Aperture</td>
+<td>F/2.0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Angular coverage</td>
+<td>360°</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Video resolution</td>
+<td>5760 × 2880 pixels</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Frame rate</td>
+<td>30 fps</td>
+</tr>
+</tbody>
+</table></div>
+<p>正文补充：RF 分析仪为 HAROGIC NXM-60 网络实时分析仪，IQ 同相／正交分量以 16 位整数存储（PDF 第 5 页）；毫米波雷达为 TI IWR1843AOPEVM 集成 FMCW 传感器，采集时 3 发 4 收，每个 chirp 起始 77 GHz、有效扫频带宽约 3.32 GHz、帧周期 50 ms（PDF 第 6 页）；热相机 8–14 µm、384 × 288、25 Hz（PDF 第 6—7 页）。<strong>各传感器之间的外参标定、时间同步硬件机制与时间戳精度原文未报告</strong>（见 4.3 的软件对齐方式）。</p>
+<h3 id="时间对齐与多模态样本构建">4.3 时间对齐与多模态样本构建</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>飞行中机载计算机把 RGB、热红外与雷达流记录为 ROS bag 文件；RGB 帧按 1280 × 720 存为 24 位 PNG（每通道 8 位），热红外帧按 384 × 288 存 PNG 并保留 ROS 图像消息的位深与通道配置；全景帧从 Insta360 X5 视频提取为 5760 × 2880 的 24 位 PNG；雷达消息转为点云记录；RF 原始 IQ 记录保留供后续处理（PDF 第 8 页）。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p>RF IQ → 时频图：每次 RF 采集记录一段 <strong>0.125 s</strong> 的 IQ 捕获，从其首／中／尾截取三个部分重叠的 <strong>0.1 s</strong> 片段，以各片段中心时刻作为采集时间戳；每段减去复均值去除直流分量；做双边 STFT——1024 点 Hamming 窗、512 样本重叠、1024 点 FFT；频谱搬移使零基带频点居中（对应接收机中心频率 2.42 GHz）；STFT 系数幅度平方转为对数功率刻度并用 jet 色图渲染，输出 <strong>6000 × 3600 像素 RGBA PNG</strong>（PDF 第 9 页）。时频图横轴跨 0.1 s 片段、纵轴跨 <strong>2.3575–2.4825 GHz</strong>、颜色为图内相对对数功率（PDF 第 13 页）。</p>
+<p>成像帧在<strong>会话级统一时间轴</strong>上按 <strong>4 Hz</strong> 生成的参考时间戳抽取，故参考间隔为 250 ms。因小目标雷达回波稀疏，把参考时间戳 <strong>±120 ms</strong> 内的所有雷达帧分配给该样本，每帧存为单独 CSV：</p>
+<p>[ t_{}=,  240,&lt;250, ]</p>
+<p>该 240 ms 窗口短于 250 ms 参考间隔，保证每个雷达帧最多归属一个样本；窗口内无雷达帧的样本在元数据中标记为 radar-unavailable（PDF 第 9 页）。RF 侧因 125 MSa/s × 16 bit 对应约 <strong>500 MB/s</strong> 原始速率，为控制体积只做离散 0.125 s IQ 捕获，故不做帧级对齐，而是给每个样本分配<strong>同一录制内采集时间戳最接近参考时间戳</strong>的 RF 时频图；依据是每条录制只含单一目标 UAV，跳频图案、占用带宽与帧结构由目标传输系统决定而非其瞬时相对位置；共享同一时频图的样本属同一录制并划入同一 partition，以防 RF 信息跨划分泄漏（PDF 第 9 页）。</p>
+<h3 id="采集环境目标类别与标注">4.4 采集环境、目标类别与标注</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>采集于<strong>南京航空航天大学校园</strong>三个室外场地，坐标分别为 playground（31.937223° N, 118.794636° E）、park（31.938202° N, 118.798412° E）、garden（31.936469° N, 118.792271° E），昼夜两种光照条件各重复（PDF 第 7—8 页）。目标集为 <strong>15 架无人机、13 种商业型号</strong>，其中 DJI Mini 4 Pro 三架分别单独标注；传输系统跨 OcuSync 2.0 到 DJI O4+ 的<strong>五种变体</strong>、多个代际（PDF 第 3—4 页）。TABLE III（PDF 第 8 页）照录厂商规格（正文说明尺寸、最大水平速度与传输系统名称取自厂商规格［22–24］）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>UAV model</th>
+<th>Transmission system</th>
+<th>Dimensions L × W × H (mm)</th>
+<th>Max. speed (m/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DJI Avata</td>
+<td>DJI O3+</td>
+<td>180 × 180 × 80</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>DJI Air 2S</td>
+<td>DJI O3</td>
+<td>180 × 97 × 77</td>
+<td>19</td>
+</tr>
+<tr class="odd">
+<td>DJI Air 3</td>
+<td>DJI O4</td>
+<td>207 × 100.5 × 91.1</td>
+<td>21</td>
+</tr>
+<tr class="even">
+<td>DJI Air 3S</td>
+<td>DJI O4</td>
+<td>214.19 × 100.63 × 89.17</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>DJI Avata 2</td>
+<td>DJI O4</td>
+<td>185 × 212 × 64</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>DJI Flip</td>
+<td>DJI O4</td>
+<td>136 × 62 × 165</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<td>DJI Mavic 2 Pro</td>
+<td>OcuSync 2.0</td>
+<td>214 × 91 × 84</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>DJI Mavic 4 Pro</td>
+<td>DJI O4+</td>
+<td>257.6 × 124.8 × 103.4</td>
+<td>25</td>
+</tr>
+<tr class="odd">
+<td>DJI Mini 3 Pro</td>
+<td>DJI O3</td>
+<td>145 × 90 × 62</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>DJI Mini 4 Pro</td>
+<td>DJI O4</td>
+<td>148 × 94 × 64</td>
+<td>16</td>
+</tr>
+<tr class="odd">
+<td>DJI Mini 5 Pro</td>
+<td>DJI O4+</td>
+<td>157 × 95 × 68</td>
+<td>18</td>
+</tr>
+<tr class="even">
+<td>DJI Neo</td>
+<td>DJI O4</td>
+<td>130 × 157 × 48.5</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>DJI Neo 2</td>
+<td>DJI O4</td>
+<td>147 × 171 × 41</td>
+<td>12</td>
+</tr>
+</tbody>
+</table></div>
+<p>采集流程：感知平台先起飞并建立稳定观测位置，目标 UAV 随后进入监视空域，两机均人工驾驶并保持安全间隔；操作者调整平台位置／航向与云台朝向，使目标在重复的飞行 passes 中保持在有效感知区；跨 passes 改变相对高度与方位以引入视线方向、目标尺度与背景变化。感知平台与目标机的操作者均持中国民航局（CAAC）颁发的有效民用无人驾驶航空器操控员执照（PDF 第 8 页）。</p>
+<p>&lt;!– Page 10 –&gt;</p>
+<p>标注：RGB 与全景图像<strong>分别</strong>用边界框标注，全部通过 Label Studio 人工完成，<strong>无自动预标注、无帧插值、无基于跟踪的传播</strong>；每张图像按统一指南单独标注，框须紧包围 UAV 可见范围（含机身、机臂、螺旋桨），部分遮挡／截断按可见部分绘制；每个框依据飞行日志标识该次录制中的目标机而赋 UAV 标签（PDF 第 10 页）。质量控制：全部框人工交叉检查与细化，修正缺失／重复／不准确／错误标签；导出记录再校验 missing modalities、duplicate records、out-of-range boxes、unknown labels；删除缺失或不可读图像模态的样本与重复记录，纠正越界框，重分配 15 个预定义标签之外的标签；<strong>排除“任一图像中多于一个框”或“两幅图像均无框”的样本</strong>；保留 <strong>1,049 条无框图像记录</strong>，因目标可能离开一台相机视场而仍在另一台中可见；最后对 RGB 图像用自动人脸与车牌检测器做隐私审计，确认的人脸在发布图像中模糊化（PDF 第 10 页）。标注类型为 2D bounding box；<strong>标注者人数、标注者间一致性、抽检比例与标注耗时原文未报告</strong>。</p>
+<h3 id="划分文件组织与数据属性">4.5 划分、文件组织与数据属性</h3>
+<p>&lt;!– Page 10 –&gt;</p>
+<p>按<strong>录制级</strong>划分：每个 canonical recording identifier 表示单一目标 UAV 在单一场景、单一光照条件下的一次连续录制，同组样本及其模态文件与标注一并划入同一 partition，以减少信息泄漏；train／validation／test 含 <strong>68／15／26</strong> 个录制组，<strong>全部 15 个 UAV 标签在每个 partition 中均有代表</strong>（PDF 第 10 页）。TABLE IV（PDF 第 11 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Record type</th>
+<th style="text-align: right;">Train</th>
+<th style="text-align: right;">Validation</th>
+<th style="text-align: right;">Test</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Samples</td>
+<td style="text-align: right;">61,767</td>
+<td style="text-align: right;">16,468</td>
+<td style="text-align: right;">27,059</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+<tr class="even">
+<td>COCO RGB/panorama image records</td>
+<td style="text-align: right;">123,534</td>
+<td style="text-align: right;">32,936</td>
+<td style="text-align: right;">54,118</td>
+<td style="text-align: right;">210,588</td>
+</tr>
+<tr class="odd">
+<td>COCO RGB/panorama boxes</td>
+<td style="text-align: right;">122,762</td>
+<td style="text-align: right;">32,934</td>
+<td style="text-align: right;">53,843</td>
+<td style="text-align: right;">209,539</td>
+</tr>
+<tr class="even">
+<td>Samples with radar data</td>
+<td style="text-align: right;">61,737</td>
+<td style="text-align: right;">16,468</td>
+<td style="text-align: right;">27,058</td>
+<td style="text-align: right;">105,263</td>
+</tr>
+<tr class="odd">
+<td>Radar frames</td>
+<td style="text-align: right;">296,794</td>
+<td style="text-align: right;">79,327</td>
+<td style="text-align: right;">129,552</td>
+<td style="text-align: right;">505,673</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!– Page 11 –&gt;</p>
+<p>仓库根目录 <code>UAV_full_dataset_release/</code> 含 README.md、README_zh.md、DATA_CARD.md、LICENSE.md、CITATION.cff、SHA256SUMS 与六个子目录 <code>images/</code>、<code>annotations/</code>、<code>manifests/</code>、<code>reports/</code>、<code>metadata/</code>、<code>scripts/</code>（Fig. 4，PDF 第 11—12 页）。样本目录形如 <code>images/&lt;split&gt;/&lt;sample id&gt;/</code>，sample id 由前缀 tr／va／te 加六位匿名编号组成，内含 <code>rgb.png</code>、<code>panorama_lr.png</code>、<code>thermal.png</code>、<code>spectrum_tf.png</code>、<code>metadata.json</code>，以及可用时按 <code>radar/frame_NNN.csv</code> 命名的逐帧点云（PDF 第 12—13 页）。同一 sample identifier 贯穿元数据、JSONL 划分清单与 RGB／全景 COCO 图像记录（PDF 第 13 页）。</p>
+<p>&lt;!– Page 13 –&gt;</p>
+<p>数据属性：雷达点云对 <strong>105,263</strong> 个样本可用，另有 <strong>31</strong> 个样本因时间窗内无雷达帧标记为 radar-unavailable；105,263 个样本共 <strong>505,673</strong> 个雷达帧，每个含雷达观测的样本关联 <strong>1–6 帧</strong>；所有图像产品为无损 PNG；每个雷达帧 CSV 逐点存储 <code>x, y, z, intensity, velocity</code>，坐标单位为米、位于雷达传感器坐标系，velocity 为径向速度（m/s）（PDF 第 13 页）。框格式：<code>metadata.json</code> 与 JSONL manifests 用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msub><mi>x</mi><mo>min</mo></msub><mo>,</mo><msub><mi>y</mi><mo>min</mo></msub><mo>,</mo><msub><mi>x</mi><mo>max</mo></msub><mo>,</mo><msub><mi>y</mi><mo>max</mo></msub><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math> 像素坐标（原点左上），COCO 注解用标准 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msub><mi>x</mi><mo>min</mo></msub><mo>,</mo><msub><mi>y</mi><mo>min</mo></msub><mo>,</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>；每框赋 TABLE VI 中 15 个 UAV 标签之一，COCO 图像记录含 modality 字段区分 RGB 与全景（PDF 第 13 页）。TABLE V（PDF 第 14 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 23%"/>
+<col style="width: 23%"/>
+<col style="width: 23%"/>
+<col style="width: 30%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Product</th>
+<th>File and properties</th>
+<th>Role</th>
+<th style="text-align: right;">Available samples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RGB image</td>
+<td>rgb.png 1280 × 720 pixels</td>
+<td>Visual target appearance</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+<tr class="even">
+<td>Panoramic image</td>
+<td>panorama_lr.png 5760 × 2880 pixels</td>
+<td>Wide-field visual context</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+<tr class="odd">
+<td>Thermal image</td>
+<td>thermal.png 384 × 288 pixels</td>
+<td>Thermal target observations</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+<tr class="even">
+<td>RF time–frequency image</td>
+<td>spectrum_tf.png 6000 × 3600 pixels</td>
+<td>RF activity representation</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+<tr class="odd">
+<td>Radar point cloud</td>
+<td>radar/frame_NNN.csv One CSV file per radar frame x, y, z, intensity, velocity</td>
+<td>Spatial and motion information</td>
+<td style="text-align: right;">105,263</td>
+</tr>
+<tr class="even">
+<td>Metadata</td>
+<td>metadata.json Sample fields and RGB/panorama boxes</td>
+<td>Sample association and labels</td>
+<td style="text-align: right;">105,294</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据集分析（PDF 第 13—15 页）：playground／park／garden 分别贡献 30,113／43,502／31,679 样本，daytime／nighttime 分别 52,162／53,132 样本；每样本各提供 1 张 RGB 与 1 张全景用于标注，共 210,588 图像记录与 209,539 框；每标签框数介于 <strong>9,098 与 20,135</strong> 之间。TABLE VI（PDF 第 15 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>UAV model</th>
+<th>Label</th>
+<th style="text-align: right;">Boxes</th>
+<th>UAV model</th>
+<th>Label</th>
+<th style="text-align: right;">Boxes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DJI Avata</td>
+<td>a1</td>
+<td style="text-align: right;">18,626</td>
+<td>DJI Mavic 4 Pro</td>
+<td>mavic4pro</td>
+<td style="text-align: right;">15,619</td>
+</tr>
+<tr class="even">
+<td>DJI Air 2S</td>
+<td>air2s</td>
+<td style="text-align: right;">13,538</td>
+<td>DJI Mini 3 Pro</td>
+<td>mini3pro</td>
+<td style="text-align: right;">11,157</td>
+</tr>
+<tr class="odd">
+<td>DJI Air 3</td>
+<td>air3</td>
+<td style="text-align: right;">17,024</td>
+<td>DJI Mini 4 Pro</td>
+<td>mini4pro_csq</td>
+<td style="text-align: right;">14,188</td>
+</tr>
+<tr class="even">
+<td>DJI Air 3S</td>
+<td>air3s</td>
+<td style="text-align: right;">13,246</td>
+<td>DJI Mini 4 Pro</td>
+<td>mini4pro_xm</td>
+<td style="text-align: right;">14,311</td>
+</tr>
+<tr class="odd">
+<td>DJI Avata 2</td>
+<td>avata2</td>
+<td style="text-align: right;">20,135</td>
+<td>DJI Mini 4 Pro</td>
+<td>mini4pro_z</td>
+<td style="text-align: right;">11,843</td>
+</tr>
+<tr class="even">
+<td>DJI Flip</td>
+<td>flip</td>
+<td style="text-align: right;">16,374</td>
+<td>DJI Mini 5 Pro</td>
+<td>mini5pro</td>
+<td style="text-align: right;">10,667</td>
+</tr>
+<tr class="odd">
+<td>DJI Mavic 2 Pro</td>
+<td>mavic2pro</td>
+<td style="text-align: right;">10,845</td>
+<td>DJI Neo</td>
+<td>neo1</td>
+<td style="text-align: right;">12,868</td>
+</tr>
+<tr class="even">
+<td>DJI Neo 2</td>
+<td>neo2</td>
+<td style="text-align: right;">9,098</td>
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Fig. 5（PDF 第 14 页）：RGB 框中心集中于图像中心（云台对准目标），全景框中心集中于水平中线附近（两机近水平视线）；框面积／图像面积的中位数，RGB 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.58</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow></semantics></math>（104,871 个 RGB 框）、全景为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.84</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></semantics></math>（104,668 个全景框）；<strong>86.0% 的 RGB 框与 77.0% 的全景框落入 COCO 小目标范围</strong>（原文写作 “below 322 pixels”，提取中上标丢失，应为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>32</mn><mn>2</mn></msup></semantics></math> 像素）；全景目标中位面积约 470 像素、RGB 约 330 像素（因全景分辨率更高）；三场景 RGB-to-panoramic 中位归一化面积比介于 12.1 与 13.4（Fig. 5d 标注 13.4×、12.4×、12.1×）。Fig. 6（PDF 第 17 页）：昼夜尺度分布大幅重叠；多数框宽高比大于 2:1；每个 UAV 标签的中位面积比均在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></semantics></math> 量级，故小目标特性跨光照、模态与型号成立。Fig. 7／RF 分析（PDF 第 15、18 页）：上行遥控信号表现为跨 2.4 GHz 频段跳频的几 MHz 短突发，下行图传／遥测为 <strong>10–40 MHz</strong> 宽带 OFDM 块；突发时长、跳频间隔、占用带宽与帧周期随型号变化，三台 DJI Mini 4 Pro 图谱高度相似。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">数据记录与技术验证按传感器和飞行条件给出采集及评估信息。</p><h3 id="基线设置">5.1 基线设置</h3>
+<p>&lt;!– Page 15 –&gt;</p>
+<p>检测基准用 MMDetection 实现，<strong>15 个 UAV 标签映射为单一前景类别</strong>；评测 7 个检测器 Faster R-CNN、Dynamic R-CNN、Cascade R-CNN、Sparse R-CNN、DINO、DDQ、FCOS-KL，全部使用 ResNet-50 骨干，在 RGB 与全景图像上分别评测；RGB 图像在保持长宽比下缩放至 1706 × 960 以内；全景图像切为 <strong>18 个 1280 × 1280 tiles、stride 1024</strong>，tile 预测映射回原图坐标后以 IoU 阈值 <strong>0.55</strong> 的 NMS 合并；环境为 PyTorch 2.1.0 + MMDetection 3.3.0 + NVIDIA GeForce RTX 4090 GPUs（PDF 第 15—16 页）。指标为 COCO AP（IoU 0.50–0.95 上平均精度），以及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>S</mi></msub></mrow></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>M</mi></msub></mrow></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>L</mi></msub></mrow></semantics></math>（面积低于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>32</mn><mn>2</mn></msup></semantics></math>、介于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>32</mn><mn>2</mn></msup></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>96</mn><mn>2</mn></msup></semantics></math>、高于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>96</mn><mn>2</mn></msup></semantics></math> 像素的框）（PDF 第 16 页）。</p>
+<p>识别基准以 RF 时频图为输入、覆盖全部 15 个 UAV 标签；6000 × 3600 的 RGBA 频谱图转为 <strong>1333 × 800</strong> 三通道图像；评测 6 个网络 ResNet-18、ResNet-50、EfficientNet-V2-S、ConvNeXt-Tiny、Swin-T、MobileNet-V3-Large；选取<strong>验证集 macro-F1 最高</strong>的 checkpoint 用于测试（PDF 第 16 页）。指标为 accuracy、balanced accuracy（15 标签召回的平均）与 macro-F1（15 标签等权 F1 平均）（PDF 第 19 页）。</p>
+<h3 id="检测结果table-vii">5.2 检测结果（TABLE VII）</h3>
+<p>&lt;!– Page 18 –&gt;</p>
+<p>TABLE VII（PDF 第 18 页）照录（左半为全景测试图像，右半为 RGB 测试图像；原表注称 “Bold values indicate the best result for each metric within each modality”，本文按精读要求不额外加粗）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 5%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Panorama AP</th>
+<th style="text-align: right;">AP50</th>
+<th style="text-align: right;">AP75</th>
+<th style="text-align: right;">APS</th>
+<th style="text-align: right;">APM</th>
+<th style="text-align: right;">APL</th>
+<th style="text-align: right;">RGB AP</th>
+<th style="text-align: right;">AP50</th>
+<th style="text-align: right;">AP75</th>
+<th style="text-align: right;">APS</th>
+<th style="text-align: right;">APM</th>
+<th style="text-align: right;">APL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster R-CNN</td>
+<td style="text-align: right;">0.1983</td>
+<td style="text-align: right;">0.5010</td>
+<td style="text-align: right;">0.1183</td>
+<td style="text-align: right;">0.1660</td>
+<td style="text-align: right;">0.3264</td>
+<td style="text-align: right;">0.0489</td>
+<td style="text-align: right;">0.2810</td>
+<td style="text-align: right;">0.6850</td>
+<td style="text-align: right;">0.1750</td>
+<td style="text-align: right;">0.2650</td>
+<td style="text-align: right;">0.3890</td>
+<td style="text-align: right;">0.1500</td>
+</tr>
+<tr class="even">
+<td>Dynamic R-CNN</td>
+<td style="text-align: right;">0.1868</td>
+<td style="text-align: right;">0.4822</td>
+<td style="text-align: right;">0.1051</td>
+<td style="text-align: right;">0.1564</td>
+<td style="text-align: right;">0.3128</td>
+<td style="text-align: right;">0.0514</td>
+<td style="text-align: right;">0.2810</td>
+<td style="text-align: right;">0.6850</td>
+<td style="text-align: right;">0.1730</td>
+<td style="text-align: right;">0.2640</td>
+<td style="text-align: right;">0.3920</td>
+<td style="text-align: right;">0.4840</td>
+</tr>
+<tr class="odd">
+<td>Cascade R-CNN</td>
+<td style="text-align: right;">0.1947</td>
+<td style="text-align: right;">0.4793</td>
+<td style="text-align: right;">0.1203</td>
+<td style="text-align: right;">0.1653</td>
+<td style="text-align: right;">0.3134</td>
+<td style="text-align: right;">0.0510</td>
+<td style="text-align: right;">0.2860</td>
+<td style="text-align: right;">0.6790</td>
+<td style="text-align: right;">0.1860</td>
+<td style="text-align: right;">0.2700</td>
+<td style="text-align: right;">0.3990</td>
+<td style="text-align: right;">0.1510</td>
+</tr>
+<tr class="even">
+<td>Sparse R-CNN</td>
+<td style="text-align: right;">0.1711</td>
+<td style="text-align: right;">0.4851</td>
+<td style="text-align: right;">0.0717</td>
+<td style="text-align: right;">0.1549</td>
+<td style="text-align: right;">0.2514</td>
+<td style="text-align: right;">0.0158</td>
+<td style="text-align: right;">0.2420</td>
+<td style="text-align: right;">0.6370</td>
+<td style="text-align: right;">0.1320</td>
+<td style="text-align: right;">0.2340</td>
+<td style="text-align: right;">0.3070</td>
+<td style="text-align: right;">0.0500</td>
+</tr>
+<tr class="odd">
+<td>DINO</td>
+<td style="text-align: right;">0.1504</td>
+<td style="text-align: right;">0.4412</td>
+<td style="text-align: right;">0.0568</td>
+<td style="text-align: right;">0.1382</td>
+<td style="text-align: right;">0.2152</td>
+<td style="text-align: right;">0.0005</td>
+<td style="text-align: right;">0.2460</td>
+<td style="text-align: right;">0.6440</td>
+<td style="text-align: right;">0.1300</td>
+<td style="text-align: right;">0.2330</td>
+<td style="text-align: right;">0.3420</td>
+<td style="text-align: right;">0.1510</td>
+</tr>
+<tr class="even">
+<td>DDQ</td>
+<td style="text-align: right;">0.1604</td>
+<td style="text-align: right;">0.4492</td>
+<td style="text-align: right;">0.0733</td>
+<td style="text-align: right;">0.1441</td>
+<td style="text-align: right;">0.2211</td>
+<td style="text-align: right;">0.0087</td>
+<td style="text-align: right;">0.2440</td>
+<td style="text-align: right;">0.6530</td>
+<td style="text-align: right;">0.1190</td>
+<td style="text-align: right;">0.2300</td>
+<td style="text-align: right;">0.3600</td>
+<td style="text-align: right;">0.2020</td>
+</tr>
+<tr class="odd">
+<td>FCOS-KL</td>
+<td style="text-align: right;">0.0499</td>
+<td style="text-align: right;">0.1340</td>
+<td style="text-align: right;">0.0243</td>
+<td style="text-align: right;">0.0507</td>
+<td style="text-align: right;">0.0487</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.2510</td>
+<td style="text-align: right;">0.6550</td>
+<td style="text-align: right;">0.1360</td>
+<td style="text-align: right;">0.2370</td>
+<td style="text-align: right;">0.3460</td>
+<td style="text-align: right;">0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：全景上 Faster R-CNN 取得最高 AP 0.1983、AP50 0.5010、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>S</mi></msub></mrow></semantics></math> 0.1660、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>M</mi></msub></mrow></semantics></math> 0.3264，Cascade R-CNN 取得最高 AP75 0.1203，Dynamic R-CNN 取得最高 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>L</mi></msub></mrow></semantics></math> 0.0514；全景基线的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>S</mi></msub></mrow></semantics></math> 介于 0.0507 与 0.1660。全景目标中位仅占图像面积 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.84</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></semantics></math>，等距柱状（equirectangular）投影又进一步扭曲目标外观，故全景检测是两种协议中更难者；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>L</mi></msub></mrow></semantics></math> 偏低源于大目标稀缺（占全景框不足 1%）（PDF 第 17 页）。RGB 上 Cascade R-CNN 取得最高 AP 0.2860、AP75 0.1860、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>S</mi></msub></mrow></semantics></math> 0.2700、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>M</mi></msub></mrow></semantics></math> 0.3990，Faster R-CNN 与 Dynamic R-CNN 并列最高 AP50 0.6850，Dynamic R-CNN 取得最高 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>L</mi></msub></mrow></semantics></math> 0.4840；相对全景，RGB 最佳 AP 与最佳 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>S</mi></msub></mrow></semantics></math> 分别高 <strong>0.0877</strong> 与 <strong>0.1040</strong>（PDF 第 18 页）。两种协议下各指标最高值均由两阶段检测器（Faster R-CNN、Cascade R-CNN、Dynamic R-CNN）取得，因其在高分辨率特征图上细化区域提议、得以保留小目标特征（PDF 第 18—19 页）。</p>
+<p>&lt;!– Page 19 –&gt;</p>
+<p>定位精度分析：AP75 远低于 AP50（全景／RGB 最佳 AP75 为 0.1203／0.1860，对应最佳 AP50 0.5010／0.6850）；对小目标，几像素偏移即大幅拉低 IoU——原文给出 18 × 18 像素框（对应 RGB 目标中位尺寸）在两个方向各偏移 3 像素时，按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>I</mi><mi>o</mi><mi>U</mi></mstyle><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo form="prefix" stretchy="false">|</mo><mi>/</mi><mo form="prefix" stretchy="false">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo form="prefix" stretchy="false">|</mo></mrow></semantics></math> 计算约为 0.53（PDF 第 19 页）。Fig. 8（PDF 第 19—20 页）展示 Faster R-CNN 在三场景昼夜配对 RGB／全景验证图像上置信度 ≥ 0.5 的全部预测：白天置信度 0.91–1.00，夜间降至 0.76–0.98（夜间 UAV 主要呈光点、无可见轮廓），图中 Playground／Park／Garden 标注值依次为 1.00／1.00／1.00、0.98／0.91／1.00、0.92／0.80／0.98、0.76／0.82／0.85；与远处 UAV 相似的背景区域出现误检，故小目标与相似背景物的区分仍是关键挑战（PDF 第 19 页）。作者据此提出未来方向：保留细粒度小目标特征、提升定位精度、考虑全景投影失真（PDF 第 19 页）。</p>
+<h3 id="rf-识别结果table-viii">5.3 RF 识别结果（TABLE VIII）</h3>
+<p>&lt;!– Page 21 –&gt;</p>
+<p>TABLE VIII（PDF 第 21 页）照录（所有指标单位为 percent）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Balanced accuracy</th>
+<th style="text-align: right;">Macro-F1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ResNet-18</td>
+<td style="text-align: right;">54.86</td>
+<td style="text-align: right;">64.37</td>
+<td style="text-align: right;">58.35</td>
+</tr>
+<tr class="even">
+<td>ResNet-50</td>
+<td style="text-align: right;">52.25</td>
+<td style="text-align: right;">59.07</td>
+<td style="text-align: right;">56.38</td>
+</tr>
+<tr class="odd">
+<td>EfficientNet-V2-S</td>
+<td style="text-align: right;">69.32</td>
+<td style="text-align: right;">78.46</td>
+<td style="text-align: right;">74.17</td>
+</tr>
+<tr class="even">
+<td>ConvNeXt-Tiny</td>
+<td style="text-align: right;">63.73</td>
+<td style="text-align: right;">74.57</td>
+<td style="text-align: right;">69.71</td>
+</tr>
+<tr class="odd">
+<td>Swin-T</td>
+<td style="text-align: right;">60.95</td>
+<td style="text-align: right;">70.75</td>
+<td style="text-align: right;">68.72</td>
+</tr>
+<tr class="even">
+<td>MobileNet-V3-Large</td>
+<td style="text-align: right;">65.74</td>
+<td style="text-align: right;">75.49</td>
+<td style="text-align: right;">71.57</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：EfficientNet-V2-S 取得最高 accuracy 69.32%、balanced accuracy 78.46%、macro-F1 74.17%；MobileNet-V3-Large 三项均居第二；两个轻量网络都优于更深的 ResNet-50（PDF 第 19 页）。Fig. 9 行归一化混淆矩阵（PDF 第 19、22 页）：a1、air2s、avata2 的召回达 100%，而 mini4pro_xm、mini3pro、mini4pro_z 分别降至 15.70%、48.20%、52.24%；<strong>62.02% 的 mini4pro_xm 样本被判为 mini4pro_csq</strong>，三台 DJI Mini 4 Pro 之间的混淆占全部测试错误的 <strong>32.79%</strong>——三者共享完全相同的传输协议，差异仅限细微硬件诱发特征；另有 <strong>38.92% 的 air3 样本被判为 air3s</strong>，两者共享同一 O4 传输系统。作者据此指出未来 RF 识别需利用协议级时频图案之外的细粒度硬件特征，以区分共享同一传输系统的型号与个体（PDF 第 19—20 页）。</p>
+<h3 id="使用说明中的扩展方向">5.4 使用说明中的扩展方向</h3>
+<p>&lt;!– Page 20 –&gt;</p>
+<p>USAGE NOTES（PDF 第 20—21 页）列出三类用途：空对空检测与识别（全景覆盖载波 UAV 全周围空域，场景与光照标签支持跨背景与昼夜鲁棒性评估）；多模态融合（热图像与雷达点云对光照较可见图像不敏感，RF 时频图提供与外观无关的类别信息，元数据中的 radar availability flag 可筛出 105,263 个含雷达样本）；二次开发（把框迁移到热图像以支持热红外检测、把雷达点与视觉目标关联以支持雷达定位、以及“训练与评估之间 UAV 标签的分离”以支持开集与少样本识别）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">复用时先核对各模态的时间戳、标注和可用序列。随行观测平台与被观测 UAV 的角色不同。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>本文<strong>无独立“局限性”章节</strong>；以下为正文各处作者明确承认的限制与未来方向：</p>
+<ul>
+<li>全景检测更难：目标更小（中位面积比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.84</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></semantics></math>）、等距柱状投影扭曲外观、大目标不足 1% 致 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mi>L</mi></msub></mrow></semantics></math> 偏低（PDF 第 17 页）。</li>
+<li>AP75 远低于 AP50，小目标几像素偏移即大幅降低 IoU，未来需保留细粒度特征、提高定位精度、考虑投影失真（PDF 第 19 页）。</li>
+<li>夜间目标主要呈无轮廓光点，置信度由 0.91–1.00 降至 0.76–0.98，且出现与远处 UAV 相似背景的误检（PDF 第 19 页）。</li>
+<li>同传输协议的型号／个体难以由 RF 区分（三台 Mini 4 Pro 混淆占 32.79% 错误、air3 与 air3s 混淆 38.92%），需协议级之外的细粒度硬件特征（PDF 第 19—20 页）。</li>
+<li>雷达并非全样本可用：105,263／105,294 个样本含雷达，31 个标记 radar-unavailable（PDF 第 13 页）。</li>
+<li>目前仅提供 RGB 与全景的框，热图像框迁移与雷达点—视觉目标关联被列为需二次标注的扩展（PDF 第 21 页）。</li>
+<li>完整数据集尚未公开，TABLE I 的 Release date 为 “Pending”，仅 200 样本预览可用（PDF 第 4、11、22 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>出处与发表状态信息缺失</strong>：期刊名、卷期、DOI、出版年、收稿／录用日期原文未报告；“Pending” 与参考文献中 2026 年文献、文件名 2026 并存，且完整数据“接收后公开”，意味着文中 105,294 样本的统计与基准结果当前无法由读者独立核验（PDF 第 1、4、11、22、24 页）。</li>
+<li><strong>明确的内部矛盾</strong>：划分章节写明 “All 15 UAV labels are represented in each partition”（PDF 第 10 页），而 USAGE NOTES 却称 “the separation of UAV labels between training and evaluation supports open-set and few-shot UAV identification”（PDF 第 21 页），二者互斥；本文照录并提示。</li>
+<li><strong>型号／标签口径混用</strong>：TABLE III 只列 13 个型号且 Mini 4 Pro 仅一行，TABLE VI 却有 15 个标签（含三台分别标注的 Mini 4 Pro）；USAGE NOTES 又用 “13 commercial UAV models” 描述整个数据集（PDF 第 8、15、20 页）。虽可解释为“13 型号／15 标签”，但原文未统一说明。</li>
+<li><strong>同步与标定信息不完整</strong>：4 Hz 参考时间戳、±120 ms 雷达窗口与 RF 最近时间戳匹配均为软件关联，<strong>未报告硬件时钟同步机制、各传感器时间戳来源、同步精度、以及相机—雷达—全景之间的外参标定</strong>；雷达 CSV 处于雷达传感器坐标系，与图像平面的投影关系原文未报告（PDF 第 9、13 页）。</li>
+<li><strong>单目标假设</strong>：质量控制排除“任一图像中多于一个框”的样本（PDF 第 10 页），意味着每样本至多一个目标，与“低空空域监视”的多目标现实存在差距；同时 1,049 条无框图像记录被保留，评测时如何处理原文未报告。</li>
+<li><strong>统计严谨性不足</strong>：未报告置信区间、显著性检验、多次运行与随机种子；除 resize／tile 外，检测与识别的训练超参（epochs、学习率、batch、数据增强、优化器）原文未报告（指向 GitHub 配置，正文未列出）（PDF 第 15—16 页）。</li>
+<li><strong>标注质量与类别平衡</strong>：人工 + 交叉检查，但标注者人数、标注者间一致性、抽检比例原文未报告；每标签框数 9,098–20,135，约 2.2 倍差距（PDF 第 10、15 页）。</li>
+<li><strong>场景与隐私边界</strong>：三处校园场地、人工驾驶、昼夜但无恶劣天气／城市峡谷／复杂电磁环境；隐私审计仅明确针对 RGB 图像，<strong>全景图像是否同样做人脸／车牌模糊原文未报告</strong>（PDF 第 7—8、10 页）。</li>
+<li>提取正文中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>32</mn><mn>2</mn></msup></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>96</mn><mn>2</mn></msup></semantics></math> 显示为 “322”／“962”、TABLE VII 表注提及粗体，本文按原文数值照录且未加粗。以上均为读者判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>统一 sample identifier 是跨平台关联的现成范式</strong>：五模态文件、元数据、JSONL 清单与 COCO 记录共享同一 ID（PDF 第 13 页），使视觉、热、RF、雷达可直接配对做特征级／决策级融合；可迁移为空中节点与水面节点各自多源观测在统一航次 ID 下对齐。</li>
+<li><strong>全向观测与定向观测互补</strong>：360° 全景无需目标方向先验即可全向监视（PDF 第 3 页），而 RGB 云台需对准目标；这正对应“空中节点广域搜索、水面／定向节点近距精查”的协同分工，且全景检测更难（AP 0.1983 对 0.2860，PDF 第 18 页）说明全向节点应搭配更高分辨率的确认节点。</li>
+<li><strong>按光照动态切换主导模态</strong>：热图像与雷达点云对光照不敏感、RF 提供与外观无关的类别信息（PDF 第 21 页），加上夜间 RGB 置信度由 0.91–1.00 降至 0.76–0.98（PDF 第 19 页），为协同系统在昼夜／恶劣天气下把权重从可见光切到热／雷达／RF 提供量化依据。</li>
+<li><strong>防泄漏划分可直接推广</strong>：recording-level 划分 + 共享 RF 时频图样本强制同 partition（PDF 第 9—10 页），可推广为协同基准的“按航次／按平台／按海域留一”协议，避免时间相邻帧与同源信号跨训练测试泄漏。</li>
+<li><strong>小目标与投影失真的量化约束</strong>：86.0% RGB／77.0% 全景为 COCO 小目标、中位面积比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.58</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.84</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></semantics></math>（PDF 第 14 页），以及 18 × 18 框偏移 3 像素 IoU 降至 0.53（PDF 第 19 页），提示跨平台关联对定位误差与几何投影模型极敏感，须先统一尺度归一化与坐标变换。</li>
+<li><strong>身份一致性需超越协议级指纹</strong>：同协议型号／个体的 RF 混淆（32.79%、38.92%，PDF 第 19 页）说明单纯 RF 不足以支撑个体级识别，需融合视觉外形、雷达微动等硬件级特征——对空海多平台长期航迹的身份保持有直接启示。</li>
+<li><strong>边界</strong>：单观测平台、单目标、三校园场景、无恶劣天气、无水面平台或空海跨平台同步观测、雷达与图像间缺外参标定、完整数据未公开（PDF 第 7—11、22 页），尚不能支撑多平台联合标定或长期航迹关联验证。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">建立空对空基线时按航次划分训练与测试；核对不同传感器的视场、采样率和时间对齐精度。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+获取 200 样本预览（Google Drive／百度网盘，提取码 A2AD）；确认完整数据集（271 个 .tar.gz、约 2.50 TB）在论文接收后于同一地址发布；核对 CC BY 4.0 许可与 <code>LICENSE.md</code>、<code>SHA256SUMS</code>（PDF 第 11、22 页）。</li>
+<li><input disabled="" type="checkbox"/>
+克隆 https://github.com/lht-research/A2A-UAV，核对数据加载、标注处理、全景切块与预测合并、检测与识别训练／评测配置（PDF 第 23 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对平台：HAROGIC NXM-60（2.42 GHz、125 MSa/s、16 bit）、TI IWR1843AOPEVM（77 GHz、3.32 GHz、50 ms、3T4R）、Skydroid C12（5 MP RGB 1280 × 720 / F2.0 / 100° × 52°；热 384 × 288 / 8–14 µm / 24.8° × 18.7° / 25 Hz）、Insta360 X5（双 1/1.28″、F2.0、360°、5760 × 2880、30 fps）；含机载计算机、飞控、GPS、电池（PDF 第 5—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现采集：NUAA 校园 playground／park／garden 三坐标、昼夜条件；13 型号／15 标签（含 3 台单独标注的 Mini 4 Pro）、五种传输系统；平台先起飞、目标机进入、人工驾驶保持安全间隔、跨 passes 改变相对高度与方位；CAAC 执照（PDF 第 3、7—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现抽取与对齐：ROS bag；RGB／热／全景 PNG 分辨率与位深；RF 0.125 s IQ → 三个 0.1 s 片段 → 去均值 → 1024 Hamming／512 overlap／1024 FFT 双边 STFT → 对数功率 jet 色图 6000 × 3600 RGBA；4 Hz 参考时间戳；±120 ms 雷达窗口（240 ms &lt; 250 ms）逐帧 CSV；RF 最近时间戳匹配且共享时频图样本同 partition（PDF 第 8—9、13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标注与质控：Label Studio 纯人工、无预标注／插值／跟踪传播；可见范围 tight box；飞行日志赋标签；交叉检查与细化；剔除缺失模态／重复／越界／未知标签／多框／双空框样本；保留 1,049 条无框图像记录；RGB 人脸模糊（PDF 第 10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现划分与计数：68／15／26 录制组（109 条），TABLE IV 五行计数；TABLE V 六类产品；TABLE VI 15 标签框数（PDF 第 10—15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现文件组织：<code>UAV_full_dataset_release/</code> 六个子目录 + 根目录文档；<code>images/&lt;split&gt;/&lt;sample id&gt;/</code> 五类文件 + <code>radar/frame_NNN.csv</code>；metadata.json／JSONL／COCO 两种框格式与 modality 字段（PDF 第 11—13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+检测基准：MMDetection 3.3.0 + PyTorch 2.1.0 + RTX 4090；15 标签合并为单一前景；7 个 ResNet-50 检测器；RGB 1706 × 960、全景 18 tiles × 1280 × 1280 / stride 1024 / NMS IoU 0.55；COCO AP／AP50／AP75／APS／APM／APL；复算 TABLE VII（PDF 第 15—18 页）。</li>
+<li><input disabled="" type="checkbox"/>
+识别基准：RF 时频图 → 1333 × 800 三通道；6 个网络；验证集最高 macro-F1 选 checkpoint；accuracy／balanced accuracy／macro-F1；复算 TABLE VIII 与 Fig. 9 混淆矩阵（含 62.02%、32.79%、38.92%）（PDF 第 16、19—22 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现诊断：Fig. 5 位置／尺度分布（86.0%、77.0%、12.1–13.4×）、Fig. 6 昼夜与宽高比、Fig. 7 时频图、Fig. 8 昼夜置信度 0.91–1.00／0.76–0.98（PDF 第 14—20 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：正式出处／卷期／DOI／出版年、完整数据发布、传感器外参标定与硬件同步精度、训练超参、置信区间与多随机种子、标注者一致性、多目标与恶劣天气场景、全景图像隐私处理、以及“标签分离”与“每划分含全部 15 标签”矛盾的澄清。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

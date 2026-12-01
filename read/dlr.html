@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maritime Operation of an Unmanned Rotorcraft with Tethered Ship Deck Landing System｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Maritime Operation of an Unmanned Rotorcraft with Tethered Ship Deck Landing System</h1><p class="meta">Schuchardt 等 · CEAS Aeronautical Journal · 2020</p>
+    <div class="paper-links"><a href="https://elib.dlr.de/140951/1/Schuchardt2020_Article_MaritimeOperationOfAnUnmannedR.pdf" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://elib.dlr.de/140951/1/Schuchardt2020_Article_MaritimeOperationOfAnUnmannedR.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">In security-critical situations in the maritime area, ship-based deployment of remotely piloted aircraft systems could enable automated acquisition of aerial images and other sensor data. If intervention is required, response times of federal institutions could be shortened significantly without endangering personnel. This paper gives an overview of research undertaken at DLR in cooperation with the German Federal Police for Maritime Tasks. For a safe ship deck landing of an unmanned rotorcraft a combination of precise navigation and tethered landing system has been developed and patented. Relative double-difference algorithms are used for precise navigation of the rotorcraft to a hover point over the ship deck. From there, an electromagnetic winch is lowered from the rotorcraft that connects to the ship deck. The resulting cable connection is used for aligning the rotorcraft during landing and securing it on the ship deck afterwards. First demonstrations on a real ship deck show the feasibility of the system.</p></details><h3>中文译文</h3><p>在海上安全关键任务中，舰载遥控飞行系统可自动获取航拍图像及其他传感数据，使相关机构更快响应而减少人员风险。本文概述德国航空航天中心与联邦警察海事部门的联合研究。为安全回收无人旋翼机，研究开发了精确导航与系绳着舰组合系统。双差相对导航将旋翼机引导至舰面上方悬停点，随后旋翼机放下电磁绞车与甲板连接。该缆绳用于着陆时拉正旋翼机，并在着舰后固定它。真实舰面上的首次演示说明了方案可行性。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">用码伪距双差定位引导无人旋翼机到甲板上方，再用机载下放的电磁绞车拉正、触舰和系留。</p><ol type="1">
+<li>以移动船端为“信标”，直接求机—舰基线，避免要求船端天线精确绝对坐标，并抑制相关 GNSS 误差。</li>
+<li>用码双差在精度、接收机成本和安装复杂度之间折中，并推导长基线非平行修正。</li>
+<li>把“触舰前引导”和“触舰后防滑动/倾覆”统一到一个便携绞车机构，而非仅研究进近算法。</li>
+<li>给出从海况测量、六天静态导航到实船系留演示的完整早期工程证据链。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实船演示应按靠近甲板、进入悬停、捕获和完成系留顺序阅读，误差与可用范围取决于各阶段。</p><p>小型无人旋翼机在舰上回收有三个相互衔接的问题：甲板升沉、横摇和纵摇要求触舰前对齐；阵风及上层建筑尾流扰动飞行器；机体轻、甲板摩擦小，触舰后仍可能滑移或倾覆，而且旋翼未停时人员不能立即接近（PDF 第 4 页）。因此，仅提高航迹精度并不足以完成回收，还需要触舰后的机械约束。</p>
+<p>本文把系统拆成相对导航和便携式系留装置两部分。导航假定两接收机相距较近，电离层、对流层延迟近似相同；卫星距离约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>000</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>k</mi><mi>m</mi></mstyle></mrow></semantics></math>，故两天线至同一卫星的传播方向可先视为平行，长基线时再加非平行修正（PDF 第 5、6 页）。文章没有给出飞行器动力学模型、甲板运动预测器或制导控制稳定性证明，其贡献主要是导航解算与回收机构系统工程。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">相对定位用于接近和悬停，机械回收模块在末端接管拉正和系留。两阶段有不同的传感、控制和机构约束。</p><h3 id="从原始伪距到相对基线">3.1 从原始伪距到相对基线</h3>
+<p>接收机 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 对卫星 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi></semantics></math> 的码伪距建模为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ρ</mi><mi>k</mi><mi>p</mi></msubsup><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mi>r</mi><mi>k</mi><mi>p</mi></msubsup><mo>+</mo><mi>c</mi><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><msup><mi>δ</mi><mi>p</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>δ</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo><mo>+</mo><msub><mi>Q</mi><mi>k</mi></msub><mo>+</mo><msub><mi>γ</mi><mstyle mathvariant="normal"><mi>i</mi><mi>o</mi><mi>n</mi><mi>o</mi></mstyle></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mi>γ</mi><mstyle mathvariant="normal"><mi>t</mi><mi>r</mi><mi>o</mi><mi>p</mi><mi>o</mi></mstyle></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>r</mi><mi>k</mi><mi>p</mi></msubsup></semantics></math> 是几何距离，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi></semantics></math> 为光速，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>δ</mi><mi>p</mi></msup><mo>,</mo><msub><mi>δ</mi><mi>k</mi></msub></mrow></semantics></math> 分别为卫星和接收机钟差，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>k</mi></msub></semantics></math> 含接收机噪声，两个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi></semantics></math> 为传播误差（PDF 第 5 页）。</p>
+<p>先在机载与舰载接收机 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>,</mo><mi>m</mi></mrow></semantics></math> 间作单差：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msubsup><mi>D</mi><mrow><mi>k</mi><mi>m</mi></mrow><mi>p</mi></msubsup><mo>=</mo><msubsup><mi>ρ</mi><mi>m</mi><mi>p</mi></msubsup><mo>−</mo><msubsup><mi>ρ</mi><mi>k</mi><mi>p</mi></msubsup><mo>=</mo><msup><mstyle mathvariant="bold"><mi>𝐞</mi></mstyle><mrow><mi>p</mi><mi>T</mi></mrow></msup><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mo>+</mo><msub><mi>Q</mi><mrow><mi>k</mi><mi>m</mi></mrow></msub><mo>+</mo><mi>c</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>δ</mi><mi>k</mi></msub><mo>−</mo><msub><mi>δ</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>,</mo></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle></semantics></math> 是两接收机天线相位中心之间的三维基线，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mstyle mathvariant="bold"><mi>𝐞</mi></mstyle><mi>p</mi></msup></semantics></math> 是指向卫星 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi></semantics></math> 的单位视线向量。单差消去卫星钟差，并在短基线假设下消去共同大气误差；再对卫星 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>,</mo><mi>q</mi></mrow></semantics></math> 的单差作差：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><msubsup><mi>D</mi><mrow><mi>k</mi><mi>m</mi></mrow><mrow><mi>p</mi><mi>q</mi></mrow></msubsup><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>ρ</mi><mi>m</mi><mi>p</mi></msubsup><mo>−</mo><msubsup><mi>ρ</mi><mi>k</mi><mi>p</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>ρ</mi><mi>m</mi><mi>q</mi></msubsup><mo>−</mo><msubsup><mi>ρ</mi><mi>k</mi><mi>q</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msup><mstyle mathvariant="bold"><mi>𝐞</mi></mstyle><mi>p</mi></msup><mo>−</mo><msup><mstyle mathvariant="bold"><mi>𝐞</mi></mstyle><mi>q</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>T</mi></msup><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mo>+</mo><msubsup><mi>Q</mi><mrow><mi>k</mi><mi>m</mi></mrow><mrow><mi>p</mi><mi>q</mi></mrow></msubsup><mi>.</mi></mrow></semantics></math></p>
+<p>这一步进一步消去接收机钟差，留下基线、几何及噪声/多路径项（PDF 第 5、6 页）。这里用的是<strong>码测量双差</strong>，不是依赖载波相位整周模糊度固定的 RTK。</p>
+<p>多颗卫星组成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>D</mi><mo>=</mo><mi>H</mi><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi></semantics></math> 的每行是不同卫星视线单位向量之差，忽略噪声后最小二乘解为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mo accent="true">̂</mo></mover><mo>=</mo><mi>S</mi><mspace width="0.167em"></mspace><mi>D</mi><mi>D</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi>H</mi><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi>.</mi></mrow></semantics></math></p>
+<p>作者指出，差分几何可缓解普通单点 GNSS 因天空卫星分布造成的垂直精度稀释，但这并不等价于对所有遮挡、多路径环境的精度保证（PDF 第 6 页）。</p>
+<h3 id="非平行传播修正">3.2 非平行传播修正</h3>
+<p>基线较长时，平行视线假设产生系统误差。若两传播路径夹角为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>β</mi><mi>p</mi></msup></semantics></math>，单差修正为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msubsup><mi>D</mi><mrow><mi>k</mi><mi>m</mi></mrow><mi>p</mi></msubsup><mo>+</mo><msubsup><mi>r</mi><mi>m</mi><mi>p</mi></msubsup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo>cos</mo><msup><mi>β</mi><mi>p</mi></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mstyle mathvariant="bold"><mi>𝐞</mi></mstyle><mrow><mi>p</mi><mi>T</mi></mrow></msup><mstyle mathvariant="bold"><mi>𝐛</mi></mstyle><mo>,</mo></mrow></semantics></math></p>
+<p>双差相应加入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>m</mi><mi>p</mi></msubsup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo>cos</mo><msup><mi>β</mi><mi>p</mi></msup><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msubsup><mi>r</mi><mi>m</mi><mi>q</mi></msubsup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo>cos</mo><msup><mi>β</mi><mi>q</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（PDF 第 7 页）。该修正说明作者意识到模型误差，但文中未给出修正前后定量精度对照。</p>
+<h3 id="系留着舰机构与操作链路">3.3 系留着舰机构与操作链路</h3>
+<p>飞行器先从甲板上方约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math> 下放便携绞车，绞车以电磁铁吸附甲板钢板；随后直流电机控制卷筒维持缆绳张力，使机体沿缆索向连接点拉正，触舰后继续作为固定装置。机腹连接单元包含三轴力传感器和应急电磁脱离装置，力的大小和方向可在未来作为辅助导航信息（PDF 第 4、8 页）。</p>
+<p>便携方案无需改造特定舰船，只需提供相应连接面；对铝甲板可更换成形配合连接件。代价是原型绞车质量达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.5</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>k</mi><mi>g</mi></mstyle></mrow></semantics></math>，全程作为任务载荷携带（PDF 第 5 页）。若下放位置偏离中心，甲板人员可按手柄按钮暂时消磁并重新布置，说明当时流程仍保留人工干预。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">论文包含随船运动的海上回收演示，覆盖定位、悬停与机械回收环节。</p><div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>证据层级</th>
+<th>设计与平台</th>
+<th>原文结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>真实海况数据采集，非着舰控制试验</td>
+<td>2017 年 6 月，65.4 m 长 BP21“Bredstedt”；气象站 + 四天线 GNSS 姿态系统，20 Hz，共 7.16 GB（PDF 第 2 页）</td>
+<td>回收航段船速 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5.7</mn></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.6</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>/</mi><mi>s</mi></mstyle></mrow></semantics></math>；最大 100 s 滑动平均风速超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>/</mi><mi>s</mi></mstyle></mrow></semantics></math>；横摇至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2.6</mn><mo>∘</mo></msup></semantics></math>、纵摇至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2.3</mn><mo>∘</mo></msup></semantics></math>，主动减摇装置使角度较低（PDF 第 3 页）</td>
+</tr>
+<tr class="even">
+<td>静态屋顶导航试验</td>
+<td>Braunschweig 两副天线，东、北、天向真值基线 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>8.6016</mn><mo>,</mo><mo>−</mo><mn>1.1054</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math>；不同品牌天线/接收机，连续约 6 天（PDF 第 7 页）</td>
+<td>东北天标准差分别 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.2155</mn></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.2729</mn></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4692</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math>，非对角协方差小一个数量级；优于文中所述普通定位服务 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math> 精度</td>
+</tr>
+<tr class="odd">
+<td>真实舰船甲板演示</td>
+<td>2018 年 10 月，Rostock-Warnemünde 港内，BP21 <strong>系泊</strong>；superARTIS（swissDrones Dragon 50）</td>
+<td>完成 2 次成功系留着舰和 2 次起飞；绞车从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math> 高度下放，着舰过程持续保持张力，机体近乎对中触舰（PDF 第 7、8 页）</td>
+</tr>
+<tr class="even">
+<td>演示的自动化边界</td>
+<td>飞行器由船上地面站人工操纵，绞车由另一操作员 RC 控制，基础控制器辅助增稳</td>
+<td>不是自主进近、自主绞车部署或动甲板自主着舰；且软件故障导致演示未记录双差相对位置（PDF 第 8 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p>superARTIS 的关键参数为：机长 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.32</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math>、最大起飞质量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>85</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>k</mi><mi>g</mi></mstyle></mrow></semantics></math>、旋翼直径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.82</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi></mstyle></mrow></semantics></math>、单台涡轮功率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.6</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>k</mi><mi>W</mi></mstyle></mrow></semantics></math>、续航小于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>h</mi></mstyle></mrow></semantics></math>（PDF 第 7 页）。海警期望支持至 5 级风（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>11.3</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>/</mi><mi>s</mi></mstyle></mrow></semantics></math>），而当时 superARTIS 实验模式安全风限为 3 级风（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>5.7</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>m</mi><mi>/</mi><mi>s</mi></mstyle></mrow></semantics></math>），故演示只能在中等风条件进行（PDF 第 3 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">方案依赖舰面设施和机械捕获。可作为相对导航与末段作业协同的系统案例。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：实舰演示因软件故障没有双差位置记录；便携绞车重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.5</mn><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>k</mi><mi>g</mi></mstyle></mrow></semantics></math>，仍需减重；导航恶化或风扰可能使绞车偏离甲板中心；当时飞行器和绞车均为人工控制，后续工作才是自动进近、自动布放及二者协同（PDF 第 5、8、9 页）。</p>
+<p><strong>读者判断</strong>：屋顶固定基线精度不能代表舰尾流、遮挡和船体多路径下的动态精度；系泊船两次成功演示不足以验证航行、横摇/升沉或高海况可靠性。文中没有漏检率、完整性风险、失锁恢复、缆绳张力曲线和触舰载荷，也没有自主闭环或收敛性证明。电磁连接对甲板材质和表面状态的依赖亦是工程约束。</p>
+<h3>对课题的启示</h3><p>该文最直接的价值是把机—舰相对状态与回收机构视为一个系统：空中平台应持续输出相对位置、协方差和有效性标志，只有导航质量满足门槛才进入布放、连接和收绳阶段；连接后，三轴缆力可补充视觉/GNSS，用于判断对中、张紧、滑移及异常载荷。空海协同时，舰载 USV 或有人舰可共享同一相对定位与时间同步框架。但真正的自主着舰仍需甲板运动预测、视觉/雷达在 GNSS 拒止下接管、自动连接决策，以及触舰—制动—系留状态机；不能把本文结果表述为已完成这些能力。</p>
+<h3>复现要点</h3><p class="lead">复用时定义交接条件、捕获窗口与回收失败后的复飞逻辑。定位误差和机构成功率分别评估。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+配置机载、平台端双 GNSS 接收机与共同可见卫星时间戳，记录原始码伪距和卫星星历。</li>
+<li><input disabled="" type="checkbox"/>
+实现 SD/DD 构造、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi></semantics></math> 矩阵、最小二乘基线和每历元协方差，明确东北天坐标及天线相位中心标定。</li>
+<li><input disabled="" type="checkbox"/>
+加入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi></semantics></math> 非平行修正，并分别报告修正前后结果、失锁和多路径情形。</li>
+<li><input disabled="" type="checkbox"/>
+先在已知基线上做不少于六天的静态对照，再做相对运动和实船动态试验；不要把静态标准差直接当作动态着舰误差。</li>
+<li><input disabled="" type="checkbox"/>
+复刻绞车需三轴力传感器、应急脱离、电磁/成形配合甲板接口、直流卷扬电机、双电池、排缆机构和状态指示。</li>
+<li><input disabled="" type="checkbox"/>
+分阶段验证人工飞行+人工绞车、自动进近+人工连接、全自主连接与系留；记录成功率、对中误差、缆力、触舰冲击和异常中止。</li>
+<li><input disabled="" type="checkbox"/>
+明确风速、船速、横摇/纵摇/升沉、甲板材质及是否系泊，补充原文缺失的动甲板与导航—控制闭环测试。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

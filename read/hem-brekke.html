@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variations of Joint Integrated Data Association With Radar and Target-Provided Measurements｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Variations of Joint Integrated Data Association With Radar and Target-Provided Measurements</h1><p class="meta">Hem 与 Brekke · JAIF · 2022</p>
+    <div class="paper-links"><a href="https://isif.org/media/variations-joint-integrated-data-association-radar-and-target-provided-measurements" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://isif.org/files/isif/2024-01/Pages%20from%20JAIF-v17-i2-3_3.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Target tracking algorithms are usually based on exteroceptive measurements obtained from sensors placed in the center of some surveillance area. However, information transmitted from surrounding targets will often also be available. This information, here dubbed target-provided measurements, will often include valuable information for a tracking system. We present a multitarget tracking algorithm utilizing such measurements using a framework of joint integrated data association. The use case we consider is maritime target tracking using radar measurements combined with messages from the automatic identification system. The full details of the tracking algorithm are presented, including implementation-specific considerations to account for the different natures of the incoming measurements. We detail three different methods of handling the target-provided measurements: one processing them as they arrive, i.e., sequentially, and the others collecting and processing them at fixed intervals. The results show that all three improve over the pure radar tracking algorithm and similar state-of-the-art methods.</p></details><h3>中文译文</h3><p>目标跟踪常依赖布置在监视区的传感器，但周围目标主动提供的量测也可带来有用信息。本文在 JIPDA 框架内开发利用主动报告的多目标跟踪算法，以海事雷达和 AIS 报文融合为例。作者给出算法与实现细节，考虑两种量测的不同性质，并说明三种处理方式。一种按报文到达顺序处理，另两种在固定间隔收集后处理。实验显示三种方式均改善文中纯雷达跟踪基线，对照还包括相近的先进方法。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">用带身份、运动模型和可见性状态的 JIPDA 融合 Radar 与 AIS，比较逐条更新、精确批处理和加噪批处理。</p><p>在 <strong>VIMMJIPDA</strong>（可见性 + IMM + JIPDA，由 PMBM 推导）框架内引入“目标自带量测”（AIS）：把 ID 作为带标记 PPP 的标记纳入出生模型，给出含运动状态、可见性、ID、运动模型的混合状态递推，并提出<strong>顺序、精确批处理、加噪批处理</strong>三种处理方案；100 组仿真与 NTNU Autosea 实测显示三者均优于纯雷达与 Gaglione 等的 BP-PF 方法（PDF 第 1—2、14—17 页）。</p>
+<ol type="1">
+<li><strong>ID 进入 RFS 推导</strong>：以 ID 为标记的 PPP 出生模型使 VIMMJIPDA 由 PMBM [34] 严格派生，而非关联后贴标签（PDF 第 2—3 页）。</li>
+<li><strong>四要素混合状态</strong>（运动状态/可见性/多模型/ID）的完整预测—初始化—漏检—检测—约简递推（式 19–82，PDF 第 5—9 页）。</li>
+<li><strong>“不从广播缺席推断目标”</strong>：AIS 检测概率与可见性解耦（M5、Remark 2），避免把协议随机性误判为目标消失（PDF 第 3、7—8 页）。</li>
+<li><strong>三种异步策略的系统比较</strong>及精度—复杂度权衡（PDF 第 9—11、14 页）。</li>
+<li><strong>面向无杂波广测量测的工程适配</strong>：全量测初始化 + 三级航迹、TS-MPWG + 预门控、时变 IMM 转移阵、混合噪声建模（PDF 第 11—13 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实验比较顺序处理、保留原时间的批处理，以及用放大量测噪声近似异步的批处理。海试移除了预先插入的 AIS 报文。</p><p>两类量测“本质不同”：雷达无标签、含虚警、单目标可多检测，噪声随距离增大；AIS 广播含 ID 与 GPS 位置、<strong>无虚警</strong>、精度与距离无关，但仅装发射机者才有且发送不频繁，故“仅靠目标自带量测的鲁棒跟踪不可行”（空管对应 ADS-B）（PDF 第 1 页）。既有量测级融合 [17]（类 JPDA）与 [13]（概率图 + 环 BP + 粒子滤波）都“在与雷达量测相同的批次上做数据关联”，且<strong>都未解决用目标自带量测初始化航迹</strong>（PDF 第 2 页）。本文需给出能处理异步、无虚警、带 ID 量测的 JIPDA 派生算法并比较到达时序策略。与 [13] 的界线：混合状态 + ID 标记 PPP，算法为 PMBM [34] 特例、JIPDA [24] 的广义版本（PDF 第 2 页）。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">量测级方案显式建模航迹存在、可见性和离散 ID。AIS 可逐条更新，也可按 Radar 周期批处理并补偿不同的时间误差。</p><p>&lt;!– Page 3 –&gt;</p>
+<p><strong>4.1 混合状态与带标记 PPP</strong>　<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle></semantics></math> 含连续运动状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle></semantics></math> 与离散的 ID <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi></semantics></math>、运动模型 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math>、可见性 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi></semantics></math>。出生强度（式 1）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>τ</mi><mo form="prefix" stretchy="false">|</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="prefix" stretchy="false">|</mo><mi>v</mi><mo>,</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>p</mi><mi>γ</mi></msub><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="prefix" stretchy="false">|</mo><mi>s</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；收敛后未知目标强度（式 2）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>U</mi><msubsup><mi>o</mi><mi>u</mi><mi>v</mi></msubsup><msubsup><mi>ξ</mi><mi>u</mi><mi>τ</mi></msubsup><msubsup><mi>μ</mi><mi>u</mi><mi>τ</mi></msubsup><msub><mi>f</mi><mi>u</mi></msub><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。<strong>Remark 1</strong>：此建模允许两目标共享同一 ID（概率极小但存在）；此处 ID 是<strong>可观测</strong>的，与 labeled RFS [32] 保证元素唯一性的不可观测标签不同，非唯一不破坏 RFS 假设（PDF 第 3 页）。</p>
+<p><strong>建模假设 M2–M8（PDF 第 3—4 页）</strong>：M2 生存概率随时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>S</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mi>P</mi><msub><mi>S</mi><mi>c</mi></msub><mi>t</mi></msubsup></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><msub><mi>S</mi><mi>c</mi></msub></msub></semantics></math> 为 1 秒生存概率（式 3）；M3 ID 静态（AIS 安装时人工设定），先验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ξ</mi><mi>u</mi><mi>τ</mi></msubsup><mo>=</mo><msubsup><mi>ξ</mi><mi>u</mi><mn>0</mn></msubsup></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>）或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ξ</mi><mi>u</mi><mn>0</mn></msubsup><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">|</mo><mstyle mathvariant="script"><mi>𝒱</mi></mstyle><mo form="postfix" stretchy="false">|</mo><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> 即无 ID、不发送（式 4）；M4 转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>y</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mi>k</mi></msub><mo form="prefix" stretchy="false">|</mo><msub><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mi>f</mi><mi>x</mi><mrow><mi>s</mi><mi>τ</mi></mrow></msubsup><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mi>k</mi></msub><mo form="prefix" stretchy="false">|</mo><msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><msub><mi>π</mi><mrow><msub><mi>s</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>s</mi><mi>k</mi></msub></mrow></msub><msub><mi>w</mi><mrow><msub><mi>v</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>v</mi><mi>k</mi></msub></mrow></msub></mrow></semantics></math>（式 5），ID 静态；M5 雷达检测概率依赖可见性 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>P</mi><mi>D</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>P</mi><mi>D</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></semantics></math>（式 6），AIS <strong>收到则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>1</mn></mrow></semantics></math>、否则 0，与可见性无关</strong>（式 7），故“不从 AIS 缺失推断目标”——协议含故意随机性 [6]；M6 雷达杂波泊松强度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math>，AIS 无杂波；M7 雷达量测<strong>同步、固定频率同时到达</strong>；M8 AIS <strong>任意时刻异步到达</strong>、不假设同时发送但到达时刻已知。AIS 似然（式 8）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mi>z</mi><mi>A</mi></msubsup><mo>=</mo><msub><mi>f</mi><mi>p</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐩</mi></mstyle><mi>k</mi></msub><mo form="prefix" stretchy="false">|</mo><msub><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo><msub><mi>f</mi><mi>τ</mi></msub><mo form="prefix" stretchy="false">(</mo><msubsup><mi>τ</mi><mi>k</mi><mi>z</mi></msubsup><mo form="prefix" stretchy="false">|</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，其中 ID 置信似然（式 9）在正确且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> 时为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>C</mi></msub></semantics></math>、错配为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>C</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">|</mo><mstyle mathvariant="script"><mi>𝒱</mi></mstyle><mo form="postfix" stretchy="false">|</mo><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> 为 0，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>C</mi></msub></semantics></math> 是“ID 未被破坏”的置信概率（PDF 第 4 页）。</p>
+<p>&lt;!– Page 4 –&gt;</p>
+<p><strong>4.2 PMB / JIPDA 递推</strong>　PMBM = PPP（未发现目标）∪ MBM（已发现目标）；PMB 每循环末把多伯努利混合近似为单个，“本质上就是 JIPDA”（PDF 第 2、4 页）。由 [34] 得（式 10–13）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">[</mo><mi>h</mi><mo form="postfix" stretchy="false">]</mo><mo>+</mo><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="prefix" stretchy="false">[</mo><mi>h</mi><mo form="postfix" stretchy="false">]</mo><mo>+</mo><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">[</mo><mi>h</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mo>∫</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mi>d</mi><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle></mrow></semantics></math>；借 [7, Remark 6] 的可见性独立近似得各分量边际（式 14–17）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mi>s</mi><mrow><mi>t</mi><mi>τ</mi></mrow></msubsup><mo>=</mo><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ξ</mi><mrow><mi>t</mi><mi>τ</mi></mrow></msup><mo>=</mo><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>o</mi><mrow><mi>t</mi><mi>v</mi></mrow></msup><mo>=</mo><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>h</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>。预测（Prop. 1，式 19–24，PDF 第 5 页）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>P</mi><mi>S</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>η</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><msub><mi>w</mi><mn>01</mn></msub><mo>+</mo><msub><mi>η</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>w</mi><mn>11</mn></msub></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>t</mi><mi>τ</mi><mi>s</mi></mrow></msubsup><mo>=</mo><msub><mo>∑</mo><mover><mi>s</mi><mo accent="true">̃</mo></mover></msub><msubsup><mi>μ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>t</mi><mi>τ</mi><mover><mi>s</mi><mo accent="true">̃</mo></mover></mrow></msubsup><msub><mi>π</mi><mrow><mi>s</mi><mover><mi>s</mi><mo accent="true">̃</mo></mover></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi></semantics></math> 不变、运动密度经 IMM 混合式 (24) 积分；ID 转移为 Kronecker <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mrow><mi>τ</mi><mover><mi>τ</mi><mo accent="true">̃</mo></mover></mrow></msub></semantics></math>（式 25）。</p>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>后验三命题：<strong>Prop. 2 新航迹初始化</strong>（式 31–36）：雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>λ</mi><mo>+</mo><mi>c</mi><mi>U</mi><msub><mi>P</mi><mi>D</mi></msub><msup><mi>η</mi><mn>0</mn></msup></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>c</mi><mi>U</mi><msub><mi>P</mi><mi>D</mi></msub><msup><mi>η</mi><mn>0</mn></msup><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mo>+</mo><mi>c</mi><mi>U</mi><msub><mi>P</mi><mi>D</mi></msub><msup><mi>η</mi><mn>0</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；AIS 因无杂波 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></semantics></math>、初始可见性 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>u</mi></msub></semantics></math>、ID 分布 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ξ</mi><mi>k</mi><mrow><mi>t</mi><mi>τ</mi><mi>j</mi></mrow></msubsup><mo>=</mo><msub><mi>f</mi><mi>τ</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>τ</mi><mi>z</mi></msup><mo form="prefix" stretchy="false">|</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 47）——这是本文补上的“用 AIS 初始化航迹”环节。<strong>Prop. 3 漏检</strong>（式 48–53）：雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>k</mi><mrow><mi>t</mi><mn>0</mn></mrow></msubsup><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>r</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>η</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>P</mi><mi>D</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>η</mi><mrow><mi>k</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>P</mi><mi>D</mi></msub></mrow></mfrac></mstyle></mrow></semantics></math>；AIS 表达式同预测，<strong>Remark 2 称把 AIS 纳入漏检“somewhat artificial”</strong>（PDF 第 7—8 页）。<strong>Prop. 4 检测</strong>（式 57–64）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></semantics></math>，ID 后验（式 60）按似然 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>l</mi><mrow><mi>t</mi><mi>τ</mi><mi>s</mi><mi>j</mi></mrow></msup></semantics></math> 归一化；关键差别是 <strong>AIS 版 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi></semantics></math> 含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>τ</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>τ</mi><mi>j</mi></msup><mo form="prefix" stretchy="false">|</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 63）、雷达版不含（式 64）</strong>，即 ID 信息只经 AIS 通道进入（PDF 第 8 页）。混合约简（式 69–82，PDF 第 8—9 页）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>a</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>∝</mo><msub><mo>∏</mo><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></mrow></msub><mi>w</mi><msub><mo>∏</mo><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></msub><mi>w</mi><mi>/</mi><mi>λ</mi></mrow></semantics></math>、边际 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>p</mi><mi>k</mi><mrow><mi>t</mi><mi>j</mi></mrow></msubsup><mo>=</mo><msub><mo>∑</mo><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mi>j</mi></mrow></msub><mo>Pr</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>a</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，再按 (71)–(78) 加权合并各状态并用矩匹配近似密度。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p><strong>4.3 三种目标自带量测处理方案（Section VI，标题 “Variations” 的落点）</strong></p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>做法</th>
+<th>代价 / 适用条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A 顺序</strong>（Alg. 1，PDF 第 9—10 页）</td>
+<td>每条 AIS 到达即 predict 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>t</mi><mi>A</mi><mi>j</mi></msubsup></semantics></math> 并 update；雷达批次时再 predict 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>R</mi></msub></semantics></math> 统一更新</td>
+<td>无需扩展第 V 节公式；但“门控次数显著增加，主要代价是预测次数”（PDF 第 11 页）</td>
+</tr>
+<tr class="even">
+<td><strong>B 精确批处理</strong>（Alg. 2，PDF 第 10 页）</td>
+<td>在雷达时刻把区间内<strong>同 ID 报告聚类</strong>、按时间戳排序，用递归似然（式 83–85）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>z</mi></msub><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mo form="prefix" stretchy="false">|</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>I</mi><mi>m</mi></msub></msubsup><msub><mi>f</mi><mi>z</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mi>i</mi></msup><mo form="prefix" stretchy="false">|</mo><msup><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mi>…</mi><mo>,</mo><msup><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mn>1</mn></msup><mo>,</mo><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 替代式 (63) 积分，可由 Kalman 实现，递归细节见 [13] 补充材料</td>
+<td>“概念上类似 [13][17]”；<strong>计算最重</strong>——每条航迹每个量测都要预测与更新（PDF 第 14 页）</td>
+</tr>
+<tr class="odd">
+<td><strong>C 加噪批处理</strong>（Alg. 3，PDF 第 10 页）</td>
+<td>假设 AIS 与雷达同步，两雷达更新间<strong>只取每目标最新一条 AIS 量测</strong>并<strong>提高量测噪声</strong>补偿同步误差</td>
+<td>适合雷达频率较高时；<strong>计算最省</strong>，不比纯雷达多预测（PDF 第 10、14 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Remark 3（PDF 第 10—11 页）</strong>：聚类与“每目标每批至多一个量测”假设冲突——同目标两报告且其一 ID 被破坏即违反；补救为“报告数多于航迹数时丢弃”，但会<strong>干扰用 AIS 初始化新航迹</strong>；雷达频率高于 AIS 频率时 cluster 恒含单条量测。<strong>Remark 4（PDF 第 11 页）</strong>：式 (83) 使离散状态取聚类“均值”最可能值，同簇两量测指示不同运动模型时无法捕捉。</p>
+<p>&lt;!– Page 11 –&gt;</p>
+<p><strong>4.4 实现要点（Section VII）</strong>　高斯线性 + EKF：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mi>z</mi><mi>R</mi></msubsup><mo>=</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mo form="prefix" stretchy="false">|</mo><msub><mi>H</mi><mi>R</mi></msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo>,</mo><msub><mi>R</mi><mi>R</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>p</mi></msub><mo>=</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>𝐩</mi></mstyle><mo form="prefix" stretchy="false">|</mo><msub><mi>H</mi><mi>A</mi></msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mo>,</mo><msub><mi>R</mi><mi>A</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mi>k</mi></msub><mo form="prefix" stretchy="false">|</mo><msup><mi>f</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐱</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>,</mo><msup><mi>Q</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 86–88），大监视区下归一化常数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≈</mo><mn>1</mn></mrow></semantics></math>（式 91）。门控用 TS-MPWG [33]：先集中式门控（式 92–93），无入门量测则按最大模型误差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mo>max</mo></msub></semantics></math> 扩门（式 94–96）；另以固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mo>max</mo></msub></semantics></math> 的预门控 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mn>2</mn><msubsup><mi>r</mi><mi>k</mi><mn>0</mn></msubsup><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>t</mi><mi>k</mi></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><msub><mi>v</mi><mo>max</mo></msub></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>k</mi><mn>0</mn></msubsup><mo>=</mo><mi>γ</mi><mspace width="0.167em"></mspace><mstyle mathvariant="normal"><mi>e</mi><mi>i</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>R</mi><msub><mo form="postfix" stretchy="false">)</mo><mo>max</mo></msub></mrow></semantics></math>（式 97–98）免去为门控预测所有航迹（PDF 第 11—12 页）。因 AIS 永非虚警，常规“仅对自由量测初始化”会错分新目标报告，故<strong>对每个量测都初始化</strong>，以 newborn/adolescent/ordinary 分级（式 99，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub></semantics></math>）控复杂度；终止条件：存在概率 &lt;<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>d</mi></msub></semantics></math>、假设检验判重、连续 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>T</mi></msub></semantics></math> 个雷达间隔未关联（PDF 第 12 页）。运动模型为 CV 与 CT（含转率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi></semantics></math>），因预测间隔可变用离散化连续形式（式 100–102）；<strong>Remark 5</strong> 以生成矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi></semantics></math> 近似时变 IMM 转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>≈</mo><msub><mi>g</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>t</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>π</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>≈</mo><mn>1</mn><mo>+</mo><msub><mi>g</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mi>t</mi></mrow></semantics></math>（式 103–105），“只在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow></semantics></math> 相对小时合理”（PDF 第 12—13 页）。噪声：雷达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>R</mi></msub><mo>=</mo><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>p</mi></msub></mrow></semantics></math>、AIS <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>A</mi></msub><mo>=</mo><msub><mi>H</mi><mstyle mathvariant="normal"><mi>p</mi><mi>o</mi><mi>s</mi></mstyle></msub><msub><mi>R</mi><mrow><mi>c</mi><mo>,</mo><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>H</mi><mstyle mathvariant="normal"><mi>v</mi><mi>e</mi><mi>l</mi></mstyle></msub><msub><mi>R</mi><mrow><mi>p</mi><mo>,</mo><mi>A</mi></mrow></msub></mrow></semantics></math>（位置按笛卡尔、速度按极坐标，式 107、109，PDF 第 13 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">论文用仿真和海事数据比较三种时间处理策略。海试处理前移除了历史数据中人为插值的 AIS 量测。</p><h3 id="跟踪系统参数table-iiipdf-第-13-页全部照录">5.1 跟踪系统参数（Table III，PDF 第 13 页，全部照录）</h3>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>量</th>
+<th>符号</th>
+<th>单位</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>雷达采样间隔</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi></semantics></math></td>
+<td>s</td>
+<td>2.5</td>
+</tr>
+<tr class="even">
+<td>模型 1 过程噪声强度</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>a</mi><mo>,</mo><mn>1</mn></mrow></msub></semantics></math></td>
+<td>m²s⁻³</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<td>模型 2 过程噪声强度</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>a</mi><mo>,</mo><mn>2</mn></mrow></msub></semantics></math></td>
+<td>m²s⁻³</td>
+<td>1.52</td>
+</tr>
+<tr class="even">
+<td>转率过程噪声强度</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>ω</mi></msub></semantics></math></td>
+<td>rad²s⁻³</td>
+<td>0.022</td>
+</tr>
+<tr class="odd">
+<td>雷达笛卡尔噪声标准差</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>c</mi><mi>R</mi></mrow></msub></semantics></math></td>
+<td>m</td>
+<td>6.6</td>
+</tr>
+<tr class="even">
+<td>AIS 笛卡尔噪声标准差</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>c</mi><mi>A</mi></mrow></msub></semantics></math></td>
+<td>m</td>
+<td>3.0</td>
+</tr>
+<tr class="odd">
+<td>极坐标距离标准差</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>r</mi></msub></semantics></math></td>
+<td>m</td>
+<td>8.0</td>
+</tr>
+<tr class="even">
+<td>极坐标方位标准差</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>θ</mi></msub></semantics></math></td>
+<td>原文单位栏记为 <code>[-]</code></td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>检测概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>D</mi></msub></semantics></math></td>
+<td>%</td>
+<td>92</td>
+</tr>
+<tr class="even">
+<td>生存概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>S</mi></msub></semantics></math></td>
+<td>%</td>
+<td>99.9</td>
+</tr>
+<tr class="odd">
+<td>未破坏 ID 概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>C</mi></msub></semantics></math></td>
+<td>%</td>
+<td>99</td>
+</tr>
+<tr class="even">
+<td>初始可见概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>u</mi></msub></semantics></math></td>
+<td>%</td>
+<td>90</td>
+</tr>
+<tr class="odd">
+<td>可见性 Markov 概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mn>11</mn></msub><mi>/</mi><msub><mi>ω</mi><mn>10</mn></msub><mi>/</mi><msub><mi>ω</mi><mn>01</mn></msub><mi>/</mi><msub><mi>ω</mi><mn>00</mn></msub></mrow></semantics></math></td>
+<td>–</td>
+<td>0.90 / 0.10 / 0.52 / 0.48</td>
+</tr>
+<tr class="even">
+<td>门限大小</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi></semantics></math></td>
+<td>–</td>
+<td>3.5</td>
+</tr>
+<tr class="odd">
+<td>杂波强度</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math></td>
+<td>m⁻²</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></semantics></math></td>
+</tr>
+<tr class="even">
+<td>未知目标率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi></semantics></math></td>
+<td>m⁻²</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>初始速度标准差</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>v</mi></msub></semantics></math></td>
+<td>m s⁻¹</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>初始模型概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>μ</mi><mi>u</mi><mi>s</mi></msubsup></semantics></math></td>
+<td>%</td>
+<td>80 / 10 / 10</td>
+</tr>
+<tr class="odd">
+<td>未知目标无 ID 概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>ξ</mi><mi>u</mi><mn>0</mn></msubsup></semantics></math></td>
+<td>–</td>
+<td>0.5</td>
+</tr>
+<tr class="even">
+<td>存在确认阈值</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>c</mi></msub></semantics></math></td>
+<td>%</td>
+<td>99.9</td>
+</tr>
+<tr class="odd">
+<td>存在终止阈值</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>d</mi></msub></semantics></math></td>
+<td>%</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>IMM 转移概率</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi>s</mi><mover><mi>s</mi><mo accent="true">̃</mo></mover></mrow></msub></semantics></math></td>
+<td>%</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><mn>99</mn></mtd><mtd columnalign="center"><mn>0.5</mn></mtd><mtd columnalign="center"><mn>0.5</mn></mtd></mtr><mtr><mtd columnalign="center"><mn>0.5</mn></mtd><mtd columnalign="center"><mn>99</mn></mtd><mtd columnalign="center"><mn>0.5</mn></mtd></mtr><mtr><mtd columnalign="center"><mn>0.5</mn></mtd><mtd columnalign="center"><mn>0.5</mn></mtd><mtd columnalign="center"><mn>99</mn></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>正文第 12 页称“使用两种运动模型（CV、CT）”，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mi>u</mi><mi>s</mi></msubsup><mo>,</mo><mi>π</mi></mrow></semantics></math> 为 3×3；<strong>差异原文未解释</strong>，照录不改。</p>
+</blockquote>
+<p>&lt;!– Page 13 –&gt;</p>
+<h3 id="仿真viii-ab纯仿真pdf-第-1315-页">5.2 仿真（VIII-A/B，纯仿真，PDF 第 13—15 页）</h3>
+<p>本船静止于原点，监视区<strong>半径 500 m 圆</strong>；5 目标均从边缘出现（3 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> s、2 个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow></semantics></math> s），CV 过程噪声 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.12</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math> + 偶发 CT 机动，被引导至中心 50 m 内；数据含真值、雷达、AIS 量测。<strong>公平性</strong>：跟踪参数“按实验数据调优、与 [7] 类似”且“<strong>也用于生成仿真数据</strong>”，AIS 噪声按实验数据选取、对应高定位精度。<strong>100 组数据集</strong>上跨检测概率 0.5–1.0 扫描（Fig. 2/3 横轴）。指标：OSPA（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>200</mn></mrow></semantics></math>）、TLE、TFR、TFAR、TPD（后四者见 [26]）（PDF 第 14 页）。</p>
+<p><strong>比较对象（5 种）与基线配置（PDF 第 14 页）</strong>：本文 A/B/C、纯雷达、Gaglione 等 [13] 的 <strong>BP-PF</strong>。BP-PF 用<strong>单一 CV 模型</strong>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.72</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math>、Table III 中适用参数相同、每个潜在目标 <strong>3000 粒子</strong>（按 [23]）、潜在目标数 <strong>30</strong>（同 [13]）；作者说明其粒子滤波 + 环 BP “与本文非常不同”。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>仿真结论（PDF 第 14—15 页，图 / 文字定性）</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AIS 融合 vs 纯雷达</td>
+<td>低 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>D</mi></msub></semantics></math> 时纯雷达明显更差；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>→</mo><mn>1</mn></mrow></semantics></math> 差距缩小但“仍显著”</td>
+</tr>
+<tr class="even">
+<td>三法 vs BP-PF</td>
+<td>[13] “普遍差于第 VI 节全部方法，某些方面甚至差于纯雷达”；最大差距在<strong>场景初始阶段</strong>，BP-PF “初始化困难”致 TPD 显著更差；其 TLE 优于纯雷达但差于其余</td>
+</tr>
+<tr class="odd">
+<td>三法之间</td>
+<td>表现相近；<strong>C（加噪批）精度略低</strong>；TFR/TFAR 差异“量级整体很小”，纯雷达更易断轨</td>
+</tr>
+<tr class="even">
+<td>复杂度（定性排序，无数值）</td>
+<td>纯雷达最省 &lt; C &lt; A &lt; B；三法均可 Kalman 实现、“未引入不可接受的复杂度”，均显著低于粒子滤波的 BP-PF</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Fig. 2–3 为曲线图，<strong>OSPA/TLE/TFR/TFAR/TPD 具体数值原文未报告</strong>。</p>
+</blockquote>
+<p>&lt;!– Page 14 –&gt;</p>
+<h3 id="实测viii-cpdf-第-1417-页">5.3 实测（VIII-C，PDF 第 14—17 页）</h3>
+<p>数据来自 NTNU <strong>Autosea 项目</strong> [8]，与 [7] 同一数据集；<strong>仅测 Method A、纯雷达、BP-PF</strong>（B/C 无实测）。两场景、3 艘带 AIS 船（两艘上报频繁），其传输频率<strong>高于 IMO 规定</strong> [19]，“但数据集仍有助于演示功能与用途”（PDF 第 15 页）。<strong>关键数据处理</strong>：AIS 此前曾被用作真值并被插值加密，作者明确“该插值在使用前被撤销，即移除所有人为添加的量测”（PDF 第 15 页）。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>实测结果（PDF 第 15—17 页）</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>场景 1（Fig. 4）</td>
+<td>3 个快速机动目标 + 1 慢速目标；慢速为带 AIS 大船（高质量 AIS 量测），3 个快速目标为小型 RIB，<strong>仅 1 艘带 AIS 且全程只发 1 条量测</strong>。Method A 与纯雷达均能较好跟踪，BP-PF 吃力——作者归因于其“须用单模型覆盖 RIB 与大船”，另两法借 IMM 可分别选模型；Method A 用 AIS 改善大船航迹，并<strong>正确关联 RIB 唯一那条 AIS 量测</strong></td>
+</tr>
+<tr class="even">
+<td>场景 2（Fig. 5/6/7）</td>
+<td>两艘频繁 AIS 大船；转弯处大船机动产生大量雷达杂波，纯雷达航迹“偏离航迹”（veer off track），Method A 借 AIS 避免；BP-PF 在直线段因雷达量测偏移叠加 AIS 暂缺席而失跟，但转弯优于纯雷达，代价是<strong>错误初始化一条假航迹</strong>；Method A 正确调参下避免该假航迹。Fig. 7 显示转弯期航向估计标准差：用 AIS 时仍显著但明显小于纯雷达，且避免航向突变</td>
+</tr>
+<tr class="odd">
+<td>总体</td>
+<td>该场景下“引入 AIS 未造成不良后果”；结论称三法均优于同类先进方法（PDF 第 16—17 页）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>实测仅给航迹图与航向估计图，<strong>误差数值、覆盖率、断轨时长、真值来源与评估口径均未报告</strong>。</p>
+</blockquote>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">模型允许异步报告，适合设计延迟与报文间断对照。海试主要提供航迹和航向图。</p><h3>证据边界</h3><p><strong>7.1 作者自述</strong>　Remark 1：marked PPP 允许两目标共享 ID（PDF 第 3 页）；Remark 2：漏检分支纳入 AIS “somewhat artificial”（PDF 第 7—8 页）；Remark 3：聚类与单量测假设冲突，丢弃多余报告“会干扰用 AIS 初始化新航迹”（PDF 第 10—11 页）；Remark 4：批处理取聚类均值，同簇量测指示不同运动模型时无法捕捉（PDF 第 11 页）；Remark 5：变间隔 IMM 近似“只在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow></semantics></math> 相对小时合理”（PDF 第 12—13 页）；实测 AIS 频率高于 IMO 规定、代表性有限（PDF 第 15 页）。<strong>未来工作（IX-A，PDF 第 17 页）</strong>：“避免了对如何利用不同协议信息的更深入分析”；可把第 V 节表达式用于完整 PMBM；可用 AIS 辅助雷达聚类；<strong>安全顾虑——易被操纵的输入进入安全关键系统应予研究</strong>（引 [10] 的 AIS 身份欺骗案例）。</p>
+<p><strong>7.2 读者判断（非作者表述）</strong></p>
+<ul>
+<li><strong>比较公平性混淆</strong>：BP-PF 被限定为<strong>单一 CV 模型</strong>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.72</mn></mrow></semantics></math>），本文用 IMM；作者在场景 1 也把 BP-PF 劣势归于“须用单模型覆盖 RIB 与大船”，说明模型容量不对等是主因。其 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 与检测/杂波参数是否按 [13] 原文配置，<strong>原文未报告</strong>。</li>
+<li><strong>结论覆盖超出实测</strong>：结论称三法均优，但实测只跑 Method A、纯雷达、BP-PF，<strong>B/C 缺实测验证</strong>。</li>
+<li><strong>仿真自证风险</strong>：生成器与跟踪器共用同一套参数、模型完全匹配，<strong>参数失配/敏感性分析原文未报告</strong>，优势可能被高估。</li>
+<li><strong>结果缺数值 / 身份指标缺失</strong>：仿真与实测均只给图与定性描述，OSPA/TLE/TFR/TFAR/TPD <strong>数值、置信区间、运行时间原文均未报告</strong>，复杂度仅定性排序；以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>C</mi></msub><mo>=</mo><mn>99</mn><mi>%</mi></mrow></semantics></math> 建模 ID 却<strong>未报告 ID 正确率、ID switch、错绑率、重关联耗时</strong>。</li>
+<li><strong>实测口径不明</strong>：虽撤销插值，真值来源与误差算法未说明；仅 2 场景、3 艘 AIS 船、本船静止、半径 500 m，与开阔海域/多站场景差距大。</li>
+<li><strong>Table III 与正文模型数不一致</strong>（3×3 vs “两种模型”），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>θ</mi></msub></semantics></math> 单位栏为 <code>[-]</code>，原文未解释；AIS 欺骗风险<strong>未做实验</strong>。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>身份、可见性、运动模型并列为离散状态</strong>，比“先关联再贴 ID”更适合广播断续、雷达可见性起伏的小区边缘（PDF 第 3—5 页）。</li>
+<li><strong>“不从广播缺席推断目标消失”是硬原则</strong>：Remote ID/AIS 丢包多由协议随机化或覆盖边缘造成，缺测期间应保持运动航迹并标记身份待确认（M5、Remark 2，PDF 第 3、7—8 页）。</li>
+<li><strong>异步策略按雷达频率选型</strong>：A 精度好但预测/门控随广播频率增长，C 最省但需加大噪声、仅在高雷达频率成立，B 可聚类却与单量测假设冲突（PDF 第 10—11、14 页）。</li>
+<li><strong>无虚警广测量测须“对每个量测初始化”</strong>，否则新目标广播被已有航迹吸走造成错绑；三级航迹分级可控制分支爆炸（PDF 第 12 页）。</li>
+<li><strong>异构平台需多模型</strong>：RIB 与大船的运动差异直接决定 BP-PF 失跟，UAV 与水面船混合更需 IMM（PDF 第 15—16 页）。</li>
+<li><strong>评估纪律与安全</strong>：撤销人为插值、另配独立真值并分开报告航迹与身份连续性（PDF 第 15 页，读者判断）；广播数据易被操纵，需抗欺骗与跨源一致性校验（PDF 第 17 页）。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">把 AIS 有无报文记录为观测状态，使用独立的位置真值，并对连续丢包、报文时延和轨迹交叉分别扫参。</p><ul>
+<li><strong>数据 / 代码</strong>：按半径 500 m 圆域、5 目标、CV <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.12</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math> + 偶发 CT、引导至中心 50 m 内生成 100 组数据（PDF 第 13—14 页）；实测用 Autosea 数据集（同 [7]），<strong>下载方式原文未报告</strong>，须<strong>撤销 AIS 插值</strong>（PDF 第 14—15 页）；Method A 代码 DOI 10.24433/CO.4125751.v1（PDF 第 18 页）。</li>
+<li><strong>参数</strong>：按 5.1 全表；注意 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>C</mi></msub><mo>=</mo><mn>99</mn><mi>%</mi></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>92</mn><mi>%</mi></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mstyle></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>3.5</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>c</mi></msub><mo>=</mo><mn>99.9</mn><mi>%</mi></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><mn>1</mn><mi>%</mi></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2.5</mn></mrow></semantics></math> s。<strong>原文未报告</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>T</mi></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mo>max</mo></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><mstyle mathvariant="script"><mi>𝒱</mi></mstyle><mo form="postfix" stretchy="false">|</mo></mrow></semantics></math>、随机种子。</li>
+<li><strong>算法</strong>：实现式 (19)–(24)、(31)–(36)、(48)–(53)、(57)–(64)、(69)–(78)；AIS 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>l</mi><mrow><mi>t</mi><mi>τ</mi><mi>s</mi><mi>j</mi></mrow></msup></semantics></math> 必须含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>τ</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>τ</mi><mi>j</mi></msup><mo form="prefix" stretchy="false">|</mo><mi>τ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 63）而雷达版不含（式 64）；B 法实现 (83)–(85) 递归 cluster 似然；实现 CV/CT 式 (100)–(102)、变间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 式 (103–105)、TS-MPWG + 预门控式 (92–98)、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>R</mi></msub><mi>/</mi><msub><mi>R</mi><mi>A</mi></msub></mrow></semantics></math> 式 (107/109)、三级初始化与三条终止规则（PDF 第 6—13 页）。</li>
+<li><strong>基线与公平性</strong>：同跑 A/B/C、纯雷达、BP-PF（单 CV、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.72</mn></mrow></semantics></math>、3000 粒子/PT、30 PT、Table III 适用参数，PDF 第 14 页）；若做严格对照，建议给 BP-PF 配 IMM 或给本文方法配单模型以隔离“模型容量”混淆（读者判断）。</li>
+<li><strong>评估</strong>：OSPA <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>200</mn></mrow></semantics></math>，输出 TLE/TFR/TFAR/TPD，跨 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>D</mi></msub><mo>=</mo><mn>0.5</mn><mo>∼</mo><mn>1.0</mn></mrow></semantics></math>、100 组平均（PDF 第 14 页）；实测复现两场景航迹与转弯航向标准差（Fig. 4–7）。<strong>先核实 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mi>u</mi><mi>s</mi></msubsup><mi>/</mi><mi>π</mi></mrow></semantics></math> 的 3×3 结构与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>θ</mi></msub></semantics></math> 单位</strong>；原文图无逐点数值，仅能做趋势校验。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

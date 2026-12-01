@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USVTrack: USV-Based 4D Radar-Camera Tracking Dataset｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>USVTrack: USV-Based 4D Radar-Camera Tracking Dataset</h1><p class="meta">Yao 等 · USVTrack · 2025</p>
+    <div class="paper-links"><a href="https://arxiv.org/html/2506.18737v1" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2506.18737v1" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Object tracking in inland waterways plays a crucial role in safe and cost-effective applications, including waterborne transportation, sightseeing tours, environmental monitoring and surface rescue. Our Unmanned Surface Vehicle (USV), equipped with a 4D radar, a monocular camera, a GPS, and an IMU, delivers robust tracking capabilities in complex waterborne environments. By leveraging these sensors, our USV collected comprehensive object tracking data, which we present as USVTrack, the first 4D radar-camera tracking dataset tailored for autonomous driving in new generation waterborne transportation systems. Our USVTrack dataset presents rich scenarios, featuring diverse various waterways, varying times of day, and multiple weather and lighting conditions. Moreover, we present a simple but effective radar-camera matching method, termed RCM, which can be plugged into popular twostage association trackers. Experimental results utilizing RCM demonstrate the effectiveness of the radar-camera matching in improving object tracking accuracy and reliability for autonomous driving in waterborne environments. The USVTrack dataset is public on https://usvtrack.github.io.</p></details><h3>中文译文</h3><p>内河目标跟踪有助于水运、观光、环境监测与救援。作者用搭载 4D Radar、单目相机、GPS 和 IMU 的无人艇采集数据，构建面向内河自主行驶的 USVTrack。数据覆盖多种水道、时段、天气与照明条件。文章还提出可接入常用两阶段关联跟踪器的雷达–相机匹配方法 RCM。实验表明该匹配可改善水上目标跟踪精度与可靠性，数据集已公开提供。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">在 USV 上同步采集 4D Radar 与相机数据，建立内河船舶检测和多目标跟踪基准。</p><p>面向内河新一代水路交通自主驾驶，发布首个由无人艇（USV）搭载 4D 雷达、单目相机、GPS 与 IMU 采集的多模态目标跟踪数据集（60 clips、68,822 帧、85,229 个标注、3 类目标），并提出可即插即用于两阶段关联跟踪器的雷达—相机匹配模块 RCM，以降低身份切换（IDSW）、提升复杂水面环境下的跟踪鲁棒性（PDF 第 1—2、5—7 页）。</p>
+<ol type="1">
+<li><strong>首个 USV 视角 4D 雷达—相机跟踪数据集</strong>：四传感器同步、覆盖 6 类水道／昼夜／晴阴雨雪雾／四季，填补水路 4D 雷达—相机关联基准空白（PDF 第 1—2 页）。</li>
+<li><strong>即插即用的次级关联替换</strong>：RCM 不改动检测器与一级关联，仅以雷达聚类检测 + 低分框融合替换第二阶段 IoU 匹配，工程侵入性低，可直接迁移到 4 个主流两阶段跟踪器（PDF 第 5—7 页）。</li>
+<li><strong>几何 + 动态双一致性代价</strong>：用归一化马氏距离封装雷达速度/方向一致性，与 IoU 距离按 () 加权，并以两个阈值硬门控，针对遮挡、摇摆与稀疏雷达点设计（PDF 第 5 页，式 1—2）。</li>
+<li><strong>带场景属性与雷达属性的标注体系</strong>：除 2D 框与跟踪 ID 外，附水道/光照/天气标签，并统计点数、反射功率、速度，为按条件切片评估与类别判别提供依据（PDF 第 4 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">论文把检测和 MOT 分开评测。检测表的最强单相机基线与融合检测器结构不同，因此比较结果同时受模态与检测器选型影响。</p><p>内河目标跟踪对水运、观光、环境监测与水面救援的安全与成本至关重要，但纯相机感知在此环境面临三类特有困难：镜头附着水滴与水汽造成目标模糊或被遮挡、风浪引起本艇与目标同时摇摆使轨迹不稳定、桥洞与光照剧变进一步恶化检测（PDF 第 1 页，Fig. 1）。毫米波雷达可测距离、多普勒速度与反射功率，波长较长可穿透大气现象，且不依赖环境光照；4D 雷达在 3D（距离、多普勒速度、方位角）之外增加俯仰角，分辨率更高、点云更密（PDF 第 1—2 页）。然而道路领域已有 K-Radar、TJ4DRadSet、Dual Radar、NTU4DRadLM 等 4D 雷达—相机跟踪数据集，<strong>水路运输系统中的 4D 雷达—相机跟踪仍属空白</strong>，主因是缺乏开创性数据集与方法（PDF 第 2 页）。作者据此把问题定为：构建一个覆盖多样水道、时段、天气与光照的真实 USV 多模态跟踪基准，并给出一个能缓解遮挡/扰动/航向变化所致 ID 切换的跨模态关联方法。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">在内河使用同一平台采集图像和 4D Radar 点云。融合跟踪利用图像目标和关联雷达点，为运动状态提供互补观测。</p><h3 id="采集平台与传感器规格">4.1 采集平台与传感器规格</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>平台为电动 USV，舱内部署 NVIDIA AGX Xavier 与定制脚本支持自主导航采集，另配 360° 全景网络相机；坐标系中各传感器原点与朝向以不同颜色标示（Fig. 1）。TABLE II 逐项规格如下（PDF 第 3 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>传感器</th>
+<th>规格（原文数值与单位）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4D 雷达</td>
+<td>Oculii EAGLE 77GHz 点云雷达；中距模式 200 m；距离分辨率 0.43 m；速度分辨率 0.27 m/s；方位／俯仰角分辨率 &lt;1°；HFOV 110°；VFOV 45°；频率 15 Hz</td>
+</tr>
+<tr class="even">
+<td>相机</td>
+<td>SONY IMX317 CMOS；1920 × 1080；HFOV 100°；VFOV 60°；频率 30 Hz</td>
+</tr>
+<tr class="odd">
+<td>GPS</td>
+<td>纬度／经度／高度；定位精度 &lt;2.5 m；速度精度 &lt;0.1 m/s；频率 10 Hz</td>
+</tr>
+<tr class="even">
+<td>IMU</td>
+<td>10 轴（3 轴陀螺、3 轴加速度计、3 轴磁力计、气压计）；航向精度 0.5°；横滚／俯仰精度 0.1°；频率 50 Hz</td>
+</tr>
+</tbody>
+</table></div>
+<p>相机与雷达的采集频率（30 Hz / 15 Hz）和视场角不同，作者明确指出这导致两个模态的统计数量不一致（PDF 第 4 页）。</p>
+<h3 id="采集条件与标注协议">4.2 采集条件与标注协议</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>采集维度分四类（PDF 第 4 页）：<strong>水道多样性</strong>（宽河、窄河、湖泊、运河、护城河、码头）；<strong>光照</strong>（明亮白天至低光与夜间，对应正常／昏暗／强光）；<strong>天气</strong>（晴、阴、雨、雾、雪）；<strong>季节</strong>（夏、秋、冬、春，温度变化带来的水汽会影响传感器）。标注针对 ship、boat、vessel 三类常见水路目标，逐帧给出精确 2D 包围框并赋予唯一跟踪 ID；雷达点云先投影到相机平面，仅对落在图像框内的点标注类别与跟踪 ID；每段视频另附水道、光照、天气等场景属性标签（PDF 第 4 页）。</p>
+<h3 id="数据规模与分布统计">4.3 数据规模与分布统计</h3>
+<p>数据集含 60 clips 相机视频及对应雷达点云、GPS、IMU；图像 1920 × 1080、30 Hz；参照 MOT20 的做法将视频对半划为训练集与测试集，并使两子集在时长、目标数、场景多样性与运动多样性上相近（PDF 第 4 页）。TABLE III 完整统计如下（PDF 第 4 页，表头注明平均功率单位为 dB、平均速度单位为 m/s）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>模态</th>
+<th>属性</th>
+<th style="text-align: right;">Overall</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Camera</td>
+<td>Frames</td>
+<td style="text-align: right;">68,822</td>
+<td style="text-align: right;">25,203</td>
+<td style="text-align: right;">26,749</td>
+<td style="text-align: right;">17,371</td>
+</tr>
+<tr class="even">
+<td>Camera</td>
+<td>Objects</td>
+<td style="text-align: right;">85,229</td>
+<td style="text-align: right;">35,684</td>
+<td style="text-align: right;">30,821</td>
+<td style="text-align: right;">18,724</td>
+</tr>
+<tr class="odd">
+<td>Camera</td>
+<td>IDs</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr class="even">
+<td>Radar</td>
+<td>Frames</td>
+<td style="text-align: right;">45,091</td>
+<td style="text-align: right;">15,614</td>
+<td style="text-align: right;">15,189</td>
+<td style="text-align: right;">10,101</td>
+</tr>
+<tr class="odd">
+<td>Radar</td>
+<td>Objects</td>
+<td style="text-align: right;">44,271</td>
+<td style="text-align: right;">17,873</td>
+<td style="text-align: right;">15,957</td>
+<td style="text-align: right;">10,441</td>
+</tr>
+<tr class="even">
+<td>Radar</td>
+<td>IDs</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr class="odd">
+<td>Radar</td>
+<td>Average Points</td>
+<td style="text-align: right;">57.22</td>
+<td style="text-align: right;">70.80</td>
+<td style="text-align: right;">30.02</td>
+<td style="text-align: right;">75.56</td>
+</tr>
+<tr class="even">
+<td>Radar</td>
+<td>Average Power (dB)</td>
+<td style="text-align: right;">13.36</td>
+<td style="text-align: right;">14.57</td>
+<td style="text-align: right;">11.62</td>
+<td style="text-align: right;">13.96</td>
+</tr>
+<tr class="odd">
+<td>Radar</td>
+<td>Average Velocity (m/s)</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">2.57</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者解释：平均点数与目标尺寸高度相关（ship、vessel 大而点密，boat 小而点稀）；平均功率反映材质（金属与水泥比例不同导致反射强度相似但有别）；平均速度可区分类别（ship、boat 较慢，vessel 相对更快）（PDF 第 4 页）。尺寸分档按面积 &lt;64×64 为 Tiny、64²–128² 为 Small、128²–256² 为 Medium、&gt;256×256 为 Large，对应 17,805（20.89%）、18,677（21.91%）、23,609（27.7%）、25,138（29.5%）（PDF 第 4 页，Fig. 3a）。距离按每 20 m 分档，0–20 / 20–40 / 40–60 / 60–80 / 80–100 / 100–120 / 120–140 / 140–160 / 160–180 / 180–200 m 依次为 4,463 / 6,687 / 6,192 / 5,740 / 7,658 / 5,982 / 2,347 / 1,151 / 1,942 / 1,979 个目标；80–100 m 档显著高于相邻档、峰值约 7,658，160–180 m 与 180–200 m 两档各超 1,900 个，说明雷达具备远距探测能力（PDF 第 4—5 页，Fig. 3b）。</p>
+<h3 id="rcm雷达相机匹配">4.4 RCM：雷达—相机匹配</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>命名需说明：摘要称 RCM、贡献列表称 RCMatch、IV.A 标题为 Radar-Camera Matching (RCM)，三处指同一模块（PDF 第 1—2、5 页）。动机是水面跟踪中遮挡、运动扰动、航向变化频繁引发 ID 切换；受 ByteTrack 利用高/低分检测框的两阶段匹配启发，RCM <strong>替换两阶段跟踪器中的第二阶段 IoU 匹配</strong>，把低置信度相机框与雷达检测融合以匹配剩余轨迹（PDF 第 5 页）。因雷达点噪声大且稀疏，先用 DBSCAN 聚类把同一目标的多次回波合成可靠检测簇，并从簇中提取平均速度与方向作为运动特征；再与低分框按“空间 + 动态”一致性计算匹配代价：</p>
+[ C^{rcm}_{i,j}=
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">{</mo><mtable><mtr><mtd columnalign="left"><mn>1</mn><mo>,</mo></mtd><mtd columnalign="left"><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mi>r</mi><mi>a</mi><mi>d</mi><mi>a</mi><mi>r</mi></mrow></msub><mo>&gt;</mo><msub><mi>θ</mi><mrow><mi>r</mi><mi>c</mi><mi>m</mi></mrow></msub><mspace width="0.222em"></mspace><mtext mathvariant="normal">or</mtext><mspace width="0.222em"></mspace><msub><mi>D</mi><mrow><mi>i</mi><mi>o</mi><mi>u</mi></mrow></msub><mo>&gt;</mo><msub><mi>θ</mi><mrow><mi>i</mi><mi>o</mi><mi>u</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="left"><mi>α</mi><mo>⋅</mo><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mi>r</mi><mi>a</mi><mi>d</mi><mi>a</mi><mi>r</mi></mrow></msub><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo form="postfix" stretchy="false">)</mo><mo>⋅</mo><msub><mi>D</mi><mrow><mi>i</mi><mi>o</mi><mi>u</mi></mrow></msub><mo>,</mo></mtd><mtd columnalign="left"><mtext mathvariant="normal">otherwise</mtext></mtd></mtr></mtable></mrow><mspace width="2.0em"></mspace></mrow></semantics></math>
+<p>D_{radar}=1-e^{-D_{radar}} ]</p>
+<p>其中 (D_{iou}) 为预测轨迹框与检测框的 IoU 距离；(D_{radar}) 为归一化 Mahalanobis 距离，衡量轨迹与检测之间雷达派生动态属性（速度、方向）的一致性；() 控制对雷达距离的敏感度；(<em>{iou}) 过滤几何不一致匹配，(</em>{rcm}) 判别正/负关联；() 平衡几何对齐与动态一致性（PDF 第 5 页，式 1—2）。<strong>DBSCAN 的 eps／minPts 等参数原文未报告。</strong></p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">检测表中相机 YOLOv9-T 的 mAP 为 92.0，三个 Radar–Camera 基线为 84.8–87.1。另以 HOTA、IDF1 和身份切换次数评价跟踪。</p><h3 id="设置">5.1 设置</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>硬件为 NVIDIA RTX 4090 GPU + Intel Xeon(R) Gold 6146 CPU @ 3.20 GHz，在测试集评估。检测侧选两阶段 Faster R-CNN 与一阶段 YOLOv8–v12 的轻量版本，图像统一 resize 到 640 × 640，默认超参训练 100 epochs 并 early stop。跟踪侧依据前期实验选 YOLOv9-N 作默认检测器；高置信检测阈值 0.5，低置信框保留阈值 0.1，与已有轨迹未匹配且置信度 &gt;0.2 的检测初始化新轨迹，未匹配轨迹用 100 帧缓冲暂存（PDF 第 5 页）。RCM 验证时保持各主流跟踪器原配置，<strong>仅替换其第二阶段关联</strong>：(<em>{rcm}=0.5)、(</em>{iou}=0.5)、()（优先空间精度同时利用雷达运动特征）、()（PDF 第 5 页）。<strong>注</strong>：正文叙述“YOLOv9-N 为最佳检测器”，而 TABLE IV 行列名为 YOLOv9-T，两处表述不一致，此处按原文照录。</p>
+<h3 id="目标检测">5.2 目标检测</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>TABLE IV（PDF 第 6 页；C 表示相机、R 表示 4D 雷达；原表图例注明“粗体为最优、下划线为次优”，但粗体/下划线等格式标记在 PDF 文本提取中已丢失，下表数值按原文照录；<strong>该表原文未标注 mAP 单位</strong>）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>检测器</th>
+<th>模态</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">mAP↑</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster R-CNN</td>
+<td>C</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">66.2</td>
+<td style="text-align: right;">71.3</td>
+<td style="text-align: right;">73.9</td>
+</tr>
+<tr class="even">
+<td>CenterNet</td>
+<td>C</td>
+<td style="text-align: right;">91.8</td>
+<td style="text-align: right;">83.2</td>
+<td style="text-align: right;">84.4</td>
+<td style="text-align: right;">85.7</td>
+</tr>
+<tr class="odd">
+<td>Deformable DETR</td>
+<td>C</td>
+<td style="text-align: right;">86.3</td>
+<td style="text-align: right;">79.6</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">84.6</td>
+</tr>
+<tr class="even">
+<td>YOLOX-T</td>
+<td>C</td>
+<td style="text-align: right;">89.9</td>
+<td style="text-align: right;">78.2</td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: right;">79.9</td>
+</tr>
+<tr class="odd">
+<td>YOLOv8-N</td>
+<td>C</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">83.2</td>
+<td style="text-align: right;">83.9</td>
+<td style="text-align: right;">85.0</td>
+</tr>
+<tr class="even">
+<td>YOLOv9-T</td>
+<td>C</td>
+<td style="text-align: right;">95.2</td>
+<td style="text-align: right;">87.6</td>
+<td style="text-align: right;">93.3</td>
+<td style="text-align: right;">92.0</td>
+</tr>
+<tr class="odd">
+<td>YOLOv10-N</td>
+<td>C</td>
+<td style="text-align: right;">92.3</td>
+<td style="text-align: right;">82.7</td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">86.5</td>
+</tr>
+<tr class="even">
+<td>YOLOv11-N</td>
+<td>C</td>
+<td style="text-align: right;">92.1</td>
+<td style="text-align: right;">85.2</td>
+<td style="text-align: right;">89.6</td>
+<td style="text-align: right;">89.0</td>
+</tr>
+<tr class="odd">
+<td>YOLOv12-N</td>
+<td>C</td>
+<td style="text-align: right;">92.8</td>
+<td style="text-align: right;">84.9</td>
+<td style="text-align: right;">87.5</td>
+<td style="text-align: right;">88.4</td>
+</tr>
+<tr class="even">
+<td>SAF-FCOS</td>
+<td>C + R</td>
+<td style="text-align: right;">90.2</td>
+<td style="text-align: right;">82.6</td>
+<td style="text-align: right;">83.7</td>
+<td style="text-align: right;">84.8</td>
+</tr>
+<tr class="odd">
+<td>CRF-Net</td>
+<td>C + R</td>
+<td style="text-align: right;">89.7</td>
+<td style="text-align: right;">78.6</td>
+<td style="text-align: right;">72.8</td>
+<td style="text-align: right;">86.4</td>
+</tr>
+<tr class="even">
+<td>RCDetect</td>
+<td>C + R</td>
+<td style="text-align: right;">90.3</td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">86.5</td>
+<td style="text-align: right;">87.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>YOLOv9-T 以 92.0 mAP 全面最优；雷达—相机融合方法（SAF-FCOS、CRF-Net、RCDetect）优于 YOLOX-T、YOLOv8-N 等基线，但与当前一阶段 SOTA 相比在总体与分类精度上仍有明显差距（PDF 第 6 页）。</p>
+<h3 id="目标跟踪">5.3 目标跟踪</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>无第二阶段 IoU 匹配的跟踪器中，Deep OC-SORT 取得最高 HOTA 48.196 与 IDF1 53.887；StrongSORT 与 Tracktor++ 的 MOTA 为负，说明 FP、FN 与 IDSW 之和远超真值数（PDF 第 6 页）。对含第二阶段 IoU 匹配的跟踪器统一以 RCM 替换后，HOTA、MOTA、IDF1、IDSW 四项均改善；以 Hybrid-SORT 为例，HOTA 提升 1.094（47.208 → 48.302）、IDSW 减少 21（207 → 186）（PDF 第 6 页）。TABLE V 完整数值如下（PDF 第 7 页；Ship/Boat/Vessel 三列源自 HOTA；<strong>该表原文未标注单位</strong>；下表数值按原文照录，粗体与下划线信息在 PDF 文本提取中已丢失）：</p>
+<p>&lt;!– Page 7 –&gt;</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+<col style="width: 11%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>跟踪器</th>
+<th>模态</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">HOTA↑</th>
+<th style="text-align: right;">MOTA↑</th>
+<th style="text-align: right;">IDF1↑</th>
+<th style="text-align: right;">IDSW↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>StrongSORT</td>
+<td>C</td>
+<td style="text-align: right;">19.196</td>
+<td style="text-align: right;">10.535</td>
+<td style="text-align: right;">19.889</td>
+<td style="text-align: right;">16.478</td>
+<td style="text-align: right;">−635.8</td>
+<td style="text-align: right;">10.374</td>
+<td style="text-align: right;">1249</td>
+</tr>
+<tr class="even">
+<td>Tracktor++</td>
+<td>C</td>
+<td style="text-align: right;">24.917</td>
+<td style="text-align: right;">10.726</td>
+<td style="text-align: right;">23.385</td>
+<td style="text-align: right;">22.394</td>
+<td style="text-align: right;">−250.7</td>
+<td style="text-align: right;">24.835</td>
+<td style="text-align: right;">1082</td>
+</tr>
+<tr class="odd">
+<td>FairMOT</td>
+<td>C</td>
+<td style="text-align: right;">41.628</td>
+<td style="text-align: right;">30.517</td>
+<td style="text-align: right;">39.253</td>
+<td style="text-align: right;">38.517</td>
+<td style="text-align: right;">48.362</td>
+<td style="text-align: right;">39.624</td>
+<td style="text-align: right;">734</td>
+</tr>
+<tr class="even">
+<td>MOTRv2</td>
+<td>C</td>
+<td style="text-align: right;">45.209</td>
+<td style="text-align: right;">32.715</td>
+<td style="text-align: right;">48.615</td>
+<td style="text-align: right;">44.305</td>
+<td style="text-align: right;">58.317</td>
+<td style="text-align: right;">46.815</td>
+<td style="text-align: right;">413</td>
+</tr>
+<tr class="odd">
+<td>MOTIP</td>
+<td>C</td>
+<td style="text-align: right;">47.342</td>
+<td style="text-align: right;">34.874</td>
+<td style="text-align: right;">45.619</td>
+<td style="text-align: right;">44.219</td>
+<td style="text-align: right;">52.874</td>
+<td style="text-align: right;">47.385</td>
+<td style="text-align: right;">327</td>
+</tr>
+<tr class="even">
+<td>Deep OC-SORT</td>
+<td>C</td>
+<td style="text-align: right;">54.652</td>
+<td style="text-align: right;">36.359</td>
+<td style="text-align: right;">54.370</td>
+<td style="text-align: right;">48.196</td>
+<td style="text-align: right;">61.696</td>
+<td style="text-align: right;">53.887</td>
+<td style="text-align: right;">287</td>
+</tr>
+<tr class="odd">
+<td>BoT-SORT</td>
+<td>C</td>
+<td style="text-align: right;">39.256</td>
+<td style="text-align: right;">29.917</td>
+<td style="text-align: right;">41.696</td>
+<td style="text-align: right;">36.953</td>
+<td style="text-align: right;">60.275</td>
+<td style="text-align: right;">37.786</td>
+<td style="text-align: right;">1106</td>
+</tr>
+<tr class="even">
+<td>BoT-SORT + RCM</td>
+<td>C + R</td>
+<td style="text-align: right;">41.967</td>
+<td style="text-align: right;">31.313</td>
+<td style="text-align: right;">43.679</td>
+<td style="text-align: right;">38.829 (+1.876)</td>
+<td style="text-align: right;">61.419 (+1.144)</td>
+<td style="text-align: right;">40.839 (+3.053)</td>
+<td style="text-align: right;">993 (−113)</td>
+</tr>
+<tr class="odd">
+<td>ByteTrack</td>
+<td>C</td>
+<td style="text-align: right;">46.874</td>
+<td style="text-align: right;">33.835</td>
+<td style="text-align: right;">48.570</td>
+<td style="text-align: right;">43.344</td>
+<td style="text-align: right;">54.948</td>
+<td style="text-align: right;">50.385</td>
+<td style="text-align: right;">327</td>
+</tr>
+<tr class="even">
+<td>ByteTrack + RCM</td>
+<td>C + R</td>
+<td style="text-align: right;">50.498</td>
+<td style="text-align: right;">34.542</td>
+<td style="text-align: right;">52.399</td>
+<td style="text-align: right;">44.298 (+0.954)</td>
+<td style="text-align: right;">55.284 (+0.336)</td>
+<td style="text-align: right;">52.123 (+1.738)</td>
+<td style="text-align: right;">295 (−32)</td>
+</tr>
+<tr class="odd">
+<td>OC-SORT</td>
+<td>C</td>
+<td style="text-align: right;">52.122</td>
+<td style="text-align: right;">35.669</td>
+<td style="text-align: right;">52.625</td>
+<td style="text-align: right;">47.348</td>
+<td style="text-align: right;">62.557</td>
+<td style="text-align: right;">51.790</td>
+<td style="text-align: right;">415</td>
+</tr>
+<tr class="even">
+<td>OC-SORT + RCM</td>
+<td>C + R</td>
+<td style="text-align: right;">53.377</td>
+<td style="text-align: right;">37.523</td>
+<td style="text-align: right;">54.940</td>
+<td style="text-align: right;">48.098 (+0.750)</td>
+<td style="text-align: right;">62.986 (+0.429)</td>
+<td style="text-align: right;">53.498 (+1.708)</td>
+<td style="text-align: right;">373 (−42)</td>
+</tr>
+<tr class="odd">
+<td>Hybrid-SORT</td>
+<td>C</td>
+<td style="text-align: right;">52.571</td>
+<td style="text-align: right;">35.382</td>
+<td style="text-align: right;">51.318</td>
+<td style="text-align: right;">47.208</td>
+<td style="text-align: right;">63.525</td>
+<td style="text-align: right;">52.951</td>
+<td style="text-align: right;">207</td>
+</tr>
+<tr class="even">
+<td>Hybrid-SORT + RCM</td>
+<td>C + R</td>
+<td style="text-align: right;">54.879</td>
+<td style="text-align: right;">36.213</td>
+<td style="text-align: right;">53.476</td>
+<td style="text-align: right;">48.302 (+1.094)</td>
+<td style="text-align: right;">63.739 (+0.214)</td>
+<td style="text-align: right;">54.199 (+1.248)</td>
+<td style="text-align: right;">186 (−21)</td>
+</tr>
+</tbody>
+</table></div>
+<p>按表中数值，HOTA 最高 48.302、MOTA 最高 63.739、IDF1 最高 54.199、IDSW 最低 186 均出现在 Hybrid-SORT + RCM 行（PDF 第 7 页）；而在未使用第二阶段匹配的跟踪器子集中，Deep OC-SORT 的 HOTA 48.196 与 IDF1 53.887 最高（PDF 第 6 页）。以上极值为依据原表数值的客观归纳，非原文标注。</p>
+<p>可视化在 HybridSORT 框架的两个典型场景进行：基线在相机抖动与远距小目标下出现匹配失败与 ID 切换，加入 RCM 后即便在挑战条件下仍维持 ID 连续性（PDF 第 6—7 页，Fig. 4）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">评测对象为船舶，场景为内河。比较时保持相同数据划分和检测输入。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<ul>
+<li>雷达—相机融合在水路应用仍处早期，RCM 仅是方向之一；视角变化引起的 ID 切换与小目标跟踪仍是关键未解问题，建议探索联合雷达—相机跟踪、增强雷达—相机检测、引入高级特征表示或时序一致性模型（PDF 第 6 页，V.A）。</li>
+<li>数据集主要聚焦内河水道，标注仅限 boat／ship／vessel 三类；kayak、ferry 虽出现但因样本量过低未标注，限制了对更广泛船型的适用性（PDF 第 6 页，V.B）。</li>
+<li>内河场景目标分布不均，部分场景（如宽阔湖面）仅含单条船，无法充分代表密集目标场景（PDF 第 6 页，V.B）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>发表信息缺失</strong>：期刊/会议、卷期、DOI 原文未报告，引用与版本追溯需外部补齐。</li>
+<li><strong>方法增益有限且缺乏消融</strong>：RCM 对 HOTA 的绝对提升仅 +0.750 ~ +1.876，IDF1 提升 +1.248 ~ +3.053；原文未报告 ()、()、(<em>{iou})、(</em>{rcm}) 的敏感性分析，未报告 DBSCAN 参数，也未给出“仅雷达聚类／仅动态特征”等消融，难以判定增益来源。</li>
+<li><strong>融合检测反而弱于单模态</strong>：三种 C+R 检测方法的 mAP（84.8、86.4、87.1）均低于单模态 YOLOv9-T 的 92.0，作者未在检测侧给出解释或改进（PDF 第 6 页）。</li>
+<li><strong>泛化与统计严谨性</strong>：仅在单一数据集测试集评估，未报告跨水域／跨季节泛化、置信区间或显著性检验；训练/测试各半的具体片段清单与随机性控制原文未报告。</li>
+<li><strong>实时性缺失</strong>：未报告 FPS、参数量、推理延迟或端到端时延，而 USV 自主驾驶对实时性有硬要求；硬件虽给出 RTX 4090，但无吞吐量数据。</li>
+<li><strong>标注质量信息缺失</strong>：未报告标注者人数、标注一致性、人工核验流程与标注耗时。</li>
+<li><strong>内部表述不一致</strong>：YOLOv9-N 与 TABLE IV 的 YOLOv9-T、RCM/RCMatch 命名混用，需读者自行对齐。</li>
+<li>上述均为读者判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>全天候模态互补</strong>：4D 雷达不受光照影响、可穿透雨雾雪并提供距离与多普勒速度，恰可补足空中平台（UAV）光学/红外在水汽、眩光、夜间下的失效；把“相机 + 4D 雷达 + GPS/IMU”作为水面节点的标准配置，可与空中视觉节点形成昼夜连续的观测链（PDF 第 1—2 页）。</li>
+<li><strong>跨平台 ID 保持</strong>：RCM 用运动一致性补充几何重叠的思路，可迁移为空中轨迹与水面轨迹的二次关联——当视角差异使 IoU 失效时，用速度/航向残差维持同一目标身份，这对空海异构视角下的航迹接续尤为关键（PDF 第 5 页）。</li>
+<li><strong>远距小目标需分层观测</strong>：80–100 m 目标峰值 7,658、160–200 m 仍各超 1,900 个，且近 42.8% 目标属 Tiny/Small（PDF 第 4—5 页），提示协同系统应由空中平台承担远距预警、水面雷达承担近距精跟踪，并按距离/尺度分配观测资源。</li>
+<li><strong>场景属性驱动的评估与调度</strong>：数据集自带水道、光照、天气标签，可直接作为空海协同算法按条件切片评测的模板，也可作为在线策略选择（何时信任视觉、何时切换雷达主导）的输入（PDF 第 4 页）。</li>
+<li><strong>需警惕的边界</strong>：本文聚焦内河与 3 类船型、且明确承认密集场景不足（PDF 第 6 页），因此其结论不能直接外推到开阔海域或高密度港口；协同系统仍需独立的跨模态标定与时间同步（30 Hz 相机 / 15 Hz 雷达的差异即为例证，PDF 第 3—4 页）。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">固定检测前端后再测雷达输入的净收益，单列目标距离、反射点数和遮挡阶段。保留统一的轨迹删除规则与测试序列。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 https://usvtrack.github.io 获取 60 clips 的相机视频、雷达点云、GPS/IMU，以及训练/测试划分清单与场景属性标签（PDF 第 1、4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对传感器规格：4D 雷达 77 GHz / 200 m / 0.43 m / 0.27 m/s / 15 Hz / HFOV 110° / VFOV 45°；相机 1920 × 1080 / 30 Hz / HFOV 100° / VFOV 60°；GPS 10 Hz、IMU 50 Hz（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+完成相机内参、雷达—相机外参与时间同步（30 Hz 与 15 Hz 对齐），实现点云到图像平面的投影与框内点标注（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 3 类（ship/boat/vessel）2D 框 + 唯一跟踪 ID 标注，并复算 TABLE III 的 Frames/Objects/IDs/Average Points/Average Power (dB)/Average Velocity (m/s)（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+检测基线：图像 resize 640 × 640，Faster R-CNN 与 YOLOv8–v12 轻量版，默认超参 100 epochs + early stop，复算 TABLE IV（PDF 第 5—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+跟踪基线：默认检测器 YOLOv9；高置信 0.5 / 低置信 0.1 / 新轨迹 0.2 / 缓冲 100 帧（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现 DBSCAN 雷达聚类、平均速度与方向特征提取，以及式(1)(2) 的 RCM 代价；设 ()、()、(<em>{rcm}=</em>{iou}=0.5)；<strong>DBSCAN 参数原文未报告，需自行网格搜索</strong>（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+在 BoT-SORT、ByteTrack、OC-SORT、Hybrid-SORT 上仅替换第二阶段关联，复算 HOTA/MOTA/IDF1/IDSW 及 TABLE V 的增量（PDF 第 6—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补充原报告缺失项：(//) 敏感性、DBSCAN 消融、FPS 与端到端延迟、跨场景泛化、置信区间与显著性检验、标注一致性统计。</li>
+<li><input disabled="" type="checkbox"/>
+硬件参照 RTX 4090 + Xeon Gold 6146 @ 3.20 GHz；<strong>代码仓库地址原文未报告</strong>。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

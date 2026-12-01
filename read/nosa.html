@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面向跨模态目标感知的选择性注意力方法｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>面向跨模态目标感知的选择性注意力方法</h1><p class="meta">吴光宇等 · 中国科学：信息科学 · 2025</p>
+    <div class="paper-links"><a href="https://scis.scichina.com/cn/2025/SSI-2025-0107.pdf" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://scis.scichina.com/cn/2025/SSI-2025-0107.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="zh-CN">空地协同的高效跨模态目标感知对资源有限的智能无人机系统至关重要, 而减少跨模态感知信息中的大量冗余数据是其关键. 现有研究多聚焦于简化感知模型复杂度, 却忽视了减少感知数据本身的冗余, 导致计算过程精度下降且复杂性居高不下, 且空地传输过程中面临数据海量与信息丢失. 受脑机制中选择性注意力启发, 本文提出了一种仿神经形态协同选择性注意框架, 利用先验信息和模态间的语义关联, 在数据和特征两个层面对冗余信息进行选择与消除, 实现了在保障计算所需信息的前提下降低传输量, 且在不损失精度的前提下降低计算量. 基于此框架, 本文面向无人机空地协同雷达 – 视觉融合目标感知问题, 设计了仿神经形态协同选择性注意网络, 使空地协同推理过程聚焦于潜在目标区域, 避免了冗余信息参与计算和传输. 在实际空地协同无人机平台的部署测试表明, 所提出仿神经形态协同选择性注意网络相比基线方案减少了超 42.4% 的通信延迟, 相比最优基线方案降低超 20% 的整体协同延迟, 同时提高了 7.3% 的准确性.</p></details><p class="lede-note">论文原摘要为中文。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">用选择性注意力按任务挑选跨模态特征，再进行协同推理。机载输入包括脉冲雷达、RGB 和近红外。</p><p>不压缩模型、而压缩“数据本身”：把人脑选择性注意力拆成“模态门控 → 数据域早期关注 → 特征域晚期关注”三级流程，用雷达先验在图像上生成 0/1 二值掩码只保留潜在目标区、再用可学习的 0/1 二值卷积校正器在特征域细筛，使空地协同推理同时少传数据、少算特征、且因剔除背景干扰而更准；在真实 UAV 船舶巡检系统上实现传输量降低 55.4% 以上、通信延迟降低 42.4% 以上、端到端协同延迟降低 20% 以上、检测准确率相对提升约 7.3%（PDF 第 1、3、15—16 页）。</p>
+<ol type="1">
+<li><strong>把优化对象从“模型”换成“数据”</strong>：以式 1—2 明确定义“最小化输入冗余区占比”，指出轻量化／拆分／压缩三类路线都未触及数据冗余本身（PDF 第 2—4 页）。</li>
+<li><strong>脑机制到算法的可执行映射</strong>：丘脑→模态门控、顶叶→早期数据域粗筛、前额叶→晚期特征域细筛，三级级联式 3 把“由粗到细避免高维全局搜索”落成工程流程（PDF 第 4—5 页）。</li>
+<li><strong>主次模态的形式化判据</strong>：以“能输出任务所需结果的最小模态集”定义主模态，使雷达／视觉的分工不再靠经验设定（PDF 第 6、8 页）。</li>
+<li><strong>0/1 硬掩码贯穿数据与特征两层</strong>：利用“零值输入卷积输出为零、梯度为零”的性质（式 11）实现免改结构的屏蔽，并按降采样率逐层保持掩码（式 12）；特征侧用 0/1 二值卷积 + STE + 概率采样（式 13—15）保证可训练且轻量。</li>
+<li><strong>配准误差在特征域被放大的补偿</strong>：BCRBlock 通道池化 + 残差（式 18—20）与选择性决策（式 21—22）专门修正雷达坐标与图像目标区的错位，是相对纯数据级掩码的实质增量，且被表 4 消融证实（PDF 第 9—11、17 页）。</li>
+<li><strong>传输与精度同向改善</strong>：去冗余不是有损压缩——剔除背景干扰后 mAP 反而上升，同时数据量、延迟下降（PDF 第 14—16 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实验围绕七类船舶及同步采集的雷达、RGB 和近红外观测展开。分类结果与协同推理时延属于两个层次的证据。</p><p><strong>矛盾的根源是数据量级与平台能力的错配</strong>。作者给出的量级参照是：单只机载视觉传感器可产生约 220 MB/s 的数据流，多模态 UAV 系统甚至可达 10 GB/s（PDF 第 1 页）。与之相对的是两重约束——机载平台受能耗、重量、体积限制而算力严重不足；空地链路因距离远、地形复杂而带宽受限，把全部原始感知数据回传地面会显著抬高延迟（PDF 第 1—2 页）。</p>
+<p><strong>作者对既有技术路线的批评很明确</strong>：轻量化 DNN、网络拆分（如 Neurosurgeon）、传输压缩（JPEG、神经压缩）这三类工作都在“简化模型或编码”，却没有人系统处理“感知数据本身的冗余”。后果是压缩模型必然牺牲精度、拆分仍需传高帧率细粒度中间特征、压缩后仍保留大量与目标无关的背景与噪声；而去冗余类方法要么只削减时域冗余（残差帧），在 UAV 高速运动、场景剧变时效果有限且难以降低单帧数据量，要么靠数据驱动融合全模态大数据来识别非关键区域，算力开销本身就不适合机载（PDF 第 2—4 页）。由此提炼出两个必须同时满足的要求：<strong>不误删目标信息以保精度</strong>、<strong>算法自身足够轻以适配机载</strong>（PDF 第 2 页）。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">先抽取各模态特征，再由选择性注意力保留有判别力的信息。传输与推理的权衡取决于任务、输入与链路约束，因此复现时应记录保留比例和传输载荷。</p><h3 id="去冗余问题的形式化与三级分解">4.1 去冗余问题的形式化与三级分解</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>作者先把目标写成优化问题：设跨模态数据为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi></semantics></math>、目标区域为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub></semantics></math>、先验信息为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi></semantics></math>、待求的冗余区域选择算法为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math>，则希望最小化“输入 DNN 的信息中冗余区域所占比例”（式 1，PDF 第 4 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>arg</mo><munder><mo>min</mo><mi>s</mi></munder><mfrac><mrow><mo form="prefix" stretchy="true">|</mo><msub><mi>X</mi><mi>r</mi></msub><mo>=</mo><mi>X</mi><mo>⊙</mo><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><mi>κ</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">|</mo></mrow><mrow><mo form="prefix" stretchy="false">|</mo><msub><mi>X</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">|</mo></mrow></mfrac></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>r</mi></msub></semantics></math> 为被判定的冗余区域，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊙</mo></semantics></math> 为按元素选择。由于“冗余占比”不可直接监督，作者转而以真实冗余二值掩码 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>X</mi><mo>*</mo></msup></semantics></math>（冗余为 0、非冗余为 1）为参照，把目标改写为最小化判别结果与真值掩码之间的距离（式 2）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>arg</mo><munder><mo>min</mo><mi>s</mi></munder><mo>∑</mo><mrow><mo form="prefix" stretchy="true">|</mo><mi>F</mi><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>X</mi><mi>r</mi></msub><mo>=</mo><mi>X</mi><mo>⊙</mo><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><msup><mi>X</mi><mo>*</mo></msup><mo form="postfix" stretchy="true">|</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi></semantics></math> 表示把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 的选择结果转化为冗余掩码的过程。其隐含判据是：好的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi></semantics></math> 既不漏掉目标、也不保留冗余，从而同时降低 DNN 决策误差与空地传输量；而干扰信息减少本身又会提升精度（PDF 第 4 页）。作者指出传统做法直接在高维数据空间拟合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，因而复杂度高、泛化弱。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>关键分解</strong>（式 3，PDF 第 4—5 页）：把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 拆成与脑区功能对应的三级级联 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="prefix" stretchy="false">|</mo><mi>κ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mspace width="0.167em"></mspace><msub><mi>F</mi><mrow><mi>l</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>e</mi><mi>a</mi><mi>r</mi><mi>l</mi><mi>y</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>n</mi><mi>g</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><mi>κ</mi><mspace width="0.167em"></mspace><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub></semantics></math> 模态门控，模拟<strong>丘脑</strong>的感觉门控，评估各模态信息价值、分离主次模态；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>e</mi><mi>a</mi><mi>r</mi><mi>l</mi><mi>y</mi></mrow></msub></semantics></math> 早期关注，模拟<strong>顶叶皮层</strong>，借次模态先验快速扫视主模态、粗粒度定位显著性区域；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>l</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub></semantics></math> 晚期关注，模拟<strong>前额叶皮层</strong>，依模态语义关联做精细特征筛选与激活。</li>
+</ul>
+<p>三级均受先验记忆 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi></semantics></math> 引导。作者给出的收益解释是双重的：先验避免了在全维度空间盲目拟合；由粗到细的聚焦规避了高维全局搜索（PDF 第 5 页）。原文式 (3) 括号内排版残缺，此处按紧随其后的文字定义重述。</p>
+<h3 id="nosa-框架的三个递进模块">4.2 NOSA 框架的三个递进模块</h3>
+<p>框架把上述三级流程落成与 DNN 感知链耦合的三模块（PDF 第 5—7 页，Fig. 2）：<strong>主次模态定义</strong>决定各模态的处理粒度；<strong>先验辅助数据选择</strong>把更少但更集中的跨模态数据交给特征提取；<strong>自适应特征选择</strong>在提取之后只把潜在目标特征送入检测头。</p>
+<p><strong>主次模态定义（离线）</strong>（PDF 第 6 页）：判据是“能输出任务所需结果的最小模态集”。形式化地，在感知模态集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Π</mi></semantics></math> 中取最小模态集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi></semantics></math> 为主模态，其余为次模态。目标检测要求输出位置、尺寸、类别三类信息，视觉三者兼备，故视觉为主模态数据 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi></semantics></math>；雷达只提供位置，划为次模态数据 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math>。主模态走精细化处理保精度，次模态以低成本方式筛选并增强主模态。</p>
+<p><strong>先验辅助数据选择</strong>（PDF 第 6 页）：该模块支持在 DNN 任意隐层边界做特征切片与跨模态融合，逐层自适应选取处理粒度。第一步是主次模态对齐——把次模态格式转换为主模态格式以建立直观映射（式 4）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>′</mi><mi>j</mi></msub><mo>=</mo><mo>arg</mo><munder><mo>min</mo><msup><mi>I</mi><mo>*</mo></msup></munder><mrow><mo form="prefix" stretchy="true">(</mo><mo form="postfix" stretchy="false">∥</mo><msup><mi>I</mi><mo>*</mo></msup><mo>,</mo><msub><mi>M</mi><mi>j</mi></msub><msubsup><mo form="postfix" stretchy="false">∥</mo><mi>A</mi><mn>2</mn></msubsup><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>j</mi></msub></semantics></math> 是次模态第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi></semantics></math> 个分量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi></semantics></math> 为距离评估函数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>*</mo></msup></semantics></math> 为与之最近的主模态数据。第二步由 0/1 指示符 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi></semantics></math> 依据对齐后的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>′</mi></mrow></semantics></math> 与次模态知识 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi></semantics></math> 标出主模态冗余区，取交集完成选择（式 5）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>′</mi><mo>=</mo><mi>C</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mi>′</mi><mo>,</mo><mi>κ</mi><mo form="postfix" stretchy="false">)</mo><mo>∩</mo><mi>I</mi></mrow></semantics></math>。</p>
+<p><strong>自适应特征选择</strong>（PDF 第 6—7 页）：数据级掩码是粗粒度的，所得特征 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi></semantics></math> 仍含冗余；且检测需遍历全部特征。更麻烦的是数据对齐误差会在特征级被放大。于是先用协同推理校正掩码（式 6）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mo>*</mo></msup><mo>=</mo><mi>B</mi><mo form="prefix" maxsize="1.2" minsize="1.2" stretchy="false">(</mo><msub><mi>G</mi><mrow><mi>M</mi><mi>′</mi><mo>→</mo><mi>e</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mi>′</mi><mo>,</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.167em"></mspace><mi>e</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><mi>κ</mi><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi></semantics></math> 为数据掩码与特征的融合过程、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi></semantics></math> 为模态校正过程、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mo>*</mo></msup></semantics></math> 为校正后的特征级掩码；再由可学习的决策区域聚焦模块 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi></semantics></math> 对比“跨模态先验”与“特征提取结果”输出聚焦特征（式 7）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>p</mi></msub><mo>=</mo><mi>D</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>M</mi><mo>*</mo></msup><mo>,</mo><mi>e</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><mi>κ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。</p>
+<h3 id="nosanet面向雷达视觉融合的实例化">4.3 NOSANet：面向雷达—视觉融合的实例化</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>NOSANet 是 NOSA 在“UAV 空地协同雷达—视觉目标检测”上的实现，由三部分组成：任务先验驱动的离线模态划分、二值掩码生成器（数据选择）、二值校正器（特征选择）；可嵌入现有 DNN 检测器而不必改动其结构（PDF 第 7 页，Fig. 3）。设定是：雷达给出潜在目标坐标，相机给出细粒度 RGB 图像。</p>
+<p><strong>两类先验</strong>（PDF 第 7—8 页）。作者借“长期记忆／工作记忆”的比喻划分：</p>
+<ul>
+<li><em>模态先验</em>（km1—km4）：km1 雷达数据可与图像在空间域对齐匹配；km2 每个雷达目标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi></semantics></math> 在图像中必存在对应目标区域 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mi>x</mi></msup></semantics></math>；km3 雷达目标坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 与图像目标区中心 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>t</mi><mi>x</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 的距离存在上界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi></semantics></math>；km4 给定任务 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi></semantics></math>，图像目标尺寸上界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>T</mi></msub></semantics></math> 可由采样集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi></semantics></math> 估计，且<strong>单个固定视觉感知设备所感知对象的大小服从固定分布</strong>。</li>
+<li><em>任务先验</em>（原文编号为 kt1、kt3，跳过 kt2）：kt1 输出需含中心 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>o</mi></msub><mo>,</mo><msub><mi>y</mi><mi>o</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、宽高 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>w</mi><mi>o</mi></msub><mo>,</mo><msub><mi>h</mi><mi>o</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、置信度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi></semantics></math>；kt3 基于 DNN 的感知网络特征图降采样率固定。</li>
+</ul>
+<p>由 kt1 推出划分结论：视觉可同时给出位置、大小、类别，脉冲雷达只能给位置，故<strong>视觉为主模态、脉冲雷达为次模态</strong>（PDF 第 8 页）。</p>
+<p><strong>二值掩码生成器</strong>（PDF 第 8—9 页）：核心是利用 km4，为每个雷达坐标配一个固定尺寸的矩形掩码，把视觉背景直接置零。尺寸选择是三方权衡（Fig. 4）：掩码过大遮住目标使精度下降，过小则只剩少量背景被屏蔽、仍要计算冗余；而在低信噪比的数据层做细粒度前景／背景分割会引入大量额外计算。做法是在训练与部署之前，从历史数据统计每个感知节点所获目标的<strong>最大标注框宽高</strong>作为基础尺寸，再乘扩张系数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 留出泛化余量（式 8）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>m</mi></msub><mo>=</mo><mi>λ</mi><mo>⋅</mo><munder><mo>max</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>K</mi></mrow></munder><mrow><mo form="prefix" stretchy="true">{</mo><mfrac><msubsup><mi>w</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow><mi>k</mi></msubsup><msub><mi>w</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub></mfrac><mo form="postfix" stretchy="true">}</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>h</mi><mi>m</mi></msub><mo>=</mo><mi>λ</mi><mo>⋅</mo><munder><mo>max</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>K</mi></mrow></munder><mrow><mo form="prefix" stretchy="true">{</mo><mfrac><msubsup><mi>h</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow><mi>k</mi></msubsup><msub><mi>h</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub></mfrac><mo form="postfix" stretchy="true">}</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow><mi>k</mi></msubsup><mo>,</mo><msubsup><mi>h</mi><mrow><mi>b</mi><mi>o</mi><mi>x</mi></mrow><mi>k</mi></msubsup></mrow></semantics></math> 为第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 个标注框的宽高，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub></mrow></semantics></math> 为图像宽高，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi></semantics></math> 为历史样本数（原文式 8 后的符号说明写作“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub></semantics></math> 表示对应视觉图像的边界框的宽和高”，与式意不符，此处按公式与上下文重述）。以第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> 个雷达目标位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为中心展开保留区（式 9—10）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>M</mi><mi>w</mi><mi>i</mi></msubsup><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><msub><mi>w</mi><mi>m</mi></msub><mn>2</mn></mfrac></mstyle><msub><mi>w</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub><mo>,</mo><mspace width="0.222em"></mspace><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><msub><mi>w</mi><mi>m</mi></msub><mn>2</mn></mfrac></mstyle><msub><mi>w</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msubsup><mi>M</mi><mi>h</mi><mi>i</mi></msubsup><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><msub><mi>h</mi><mi>m</mi></msub><mn>2</mn></mfrac></mstyle><msub><mi>h</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub><mo>,</mo><mspace width="0.222em"></mspace><msup><mi>t</mi><mi>i</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><msub><mi>h</mi><mi>m</mi></msub><mn>2</mn></mfrac></mstyle><msub><mi>h</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p>
+<p>逐像素生成 0/1 掩码（式 11）：落在任一保留区内取 1，否则取 0；掩码图像 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>x</mi><mo>⊙</mo><mi>m</mi></mrow></semantics></math>。取 0/1 而非其他值有明确的 CNN 依据：卷积 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>*</mo><mi>w</mi></mrow></semantics></math> 在输入为零时输出为零，且零值区梯度恒为零、不干扰卷积核更新（PDF 第 9 页）。由于激活与归一化会改变掩码值，还需在每层卷积输入上按当前降采样倍率对原始掩码做池化与上取整，保持特征域掩码区域不变（式 12）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>e</mi><mi>i</mi></msub><mo>⊙</mo><mrow><mo form="prefix" stretchy="true">⌈</mo><msubsup><mstyle mathvariant="normal"><mi>a</mi><mi>v</mi><mi>g</mi><mi>p</mi><mi>o</mi><mi>o</mi><mi>l</mi></mstyle><mi>i</mi><mrow><mi>k</mi><mo>×</mo><mi>k</mi></mrow></msubsup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">⌉</mo></mrow></mrow></semantics></math></p>
+<p><strong>二值校正器</strong>（PDF 第 9—12 页，Fig. 5）：由“特征重对齐模块”与“选择性掩码生成单元”构成，全部用 0/1 二值卷积搭建以保证轻量与实时。</p>
+<ul>
+<li><em>0/1 二值卷积</em>（式 13—15，PDF 第 10 页）：常见二值卷积输出 −1/1，与掩码所需的 0/1 不符，故定义前向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle mathvariant="normal"><mi>r</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>d</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi></semantics></math> 为常规卷积，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> 时取 1 否则取 0（原文该条件处符号排版残缺）。训练时若采用确定性取整会难以产生足够特征、损害泛化，故改为按概率采样（式 14）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo>max</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mo>min</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mstyle displaystyle="false"><mfrac><mrow><mi>u</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mstyle><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，以概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi></semantics></math> 取 1、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></semantics></math> 取 0。因输出离散不可微，反向用<strong>直通梯度估计器（STE）</strong>，并配二值 Htanh 激活 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="normal"><mi>H</mi><mi>t</mi><mi>a</mi><mi>n</mi><mi>h</mi></mstyle><mrow><mi>b</mi><mi>i</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo>max</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mo>min</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 15）。原文 4.3.1 中“直接采用式 (19)”应为式 (13) 的笔误（式 19 是残差融合）。</li>
+<li><em>特征重对齐</em>（式 16—20，PDF 第 10—11 页）：先把雷达坐标按特征图尺寸下采样为脉冲图 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>′</mi></mrow></semantics></math>（式 16，仅目标位置处置 1），再与跨模态特征通道拼接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>′</mi><mo>=</mo><mstyle mathvariant="normal"><mi>c</mi><mi>o</mi><mi>n</mi><mi>c</mi><mi>a</mi><mi>t</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mi>′</mi><mo>;</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mi>w</mi><mi>′</mi><mo>×</mo><mi>h</mi><mi>′</mi><mo>×</mo><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></msup></mrow></semantics></math>（式 17）。随后串联三个 <strong>BCRBlock</strong>（二值卷积残差块）：每块用 3×3 的 0/1 二值卷积校正空间信息，并用“通道池化”保留高层信息——按输出通道数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mo>*</mo></msup></semantics></math> 对输入通道 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi></semantics></math> 分组、组内取最大特征值（式 18）：</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo>,</mo><msup><mi>c</mi><mo>*</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo>max</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>e</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>c</mi><mo>:</mo><mi>c</mi><mo>+</mo><mrow><mo form="prefix" stretchy="true">⌈</mo><mstyle displaystyle="false"><mfrac><mrow><mi>C</mi><mo>+</mo><mi>N</mi></mrow><msup><mi>C</mi><mo>*</mo></msup></mfrac></mstyle><mo form="postfix" stretchy="true">⌉</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi></semantics></math> 为保证池化层为常数的填充通道数；卷积结果与池化结果相加后经 Htanh 激活（式 19）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>*</mo></msup><mo>=</mo><mstyle mathvariant="normal"><mi>H</mi><mi>t</mi><mi>a</mi><mi>n</mi><mi>h</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msup><mi>e</mi><mo>*</mo></msup><mo>+</mo><msup><mi>b</mi><mo>*</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。三个 BCRBlock 每个把通道数减半，整体记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi></semantics></math>，输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>f</mi></msub><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>e</mi><mi>′</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 20）。 - <em>选择性特征决策</em>（式 21—22，PDF 第 11 页）：由 3×3 二值卷积生成选择性掩码 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mstyle mathvariant="normal"><mi>l</mi><mi>i</mi><mi>n</mi><mi>e</mi><mi>a</mi><mi>r</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mi>b</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>f</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，与特征相乘得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>p</mi></msub><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>⊙</mo><mi>e</mi></mrow></semantics></math>；决策器不再扫描全图，而只在掩码指示的潜在对象位置执行原有决策函数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>=</mo><mstyle mathvariant="normal"><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msub><mi>e</mi><mi>p</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>,</mo><mo>:</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。</p>
+<p><strong>训练</strong>（PDF 第 11—12 页）：校正器单独用掩码相似性损失（式 23）</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo form="prefix" stretchy="false">|</mo><msub><mi>m</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">|</mo></mrow></mfrac><mo>∑</mo><mo form="postfix" stretchy="false">∥</mo><msub><mi>m</mi><mi>e</mi></msub><mo>−</mo><msub><mi>m</mi><mi>t</mi></msub><msubsup><mo form="postfix" stretchy="false">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub></semantics></math> 为以人工标注训练框中心为基准生成的真实掩码，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>e</mi></msub></semantics></math> 为生成掩码；两者相减后，±1 表示差异区、0 表示一致区，按差异区大小与掩码总量之比计损失。特征提取器与决策器沿用原模型的损失 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>d</mi></msub></semantics></math>，以维持兼容性。因校正器训练过程与主干相对独立，采用<strong>异步训练</strong>：每次迭代先更新并冻结特征融合单元与校正单元参数，再训练特征提取器与决策器（PDF 第 12 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">同步实采超过 1.3 万帧，覆盖七类船舶。论文报告传输负担和协同推理时延下降。</p><h3 id="平台数据与评测口径">5.1 平台、数据与评测口径</h3>
+<p>&lt;!– Page 12 –&gt;</p>
+<p><strong>性质判定</strong>：本文为<strong>真实外场实验（在实际空地协同 UAV 船舶巡检系统上部署测试）+ 真实采集数据的离线评测</strong>；<strong>原文未报告任何仿真实验</strong>。系统由 UAV 多传感器载荷采集航道船舶数据、地面高算力节点完成分析，明确对应“传感器高分辨率、机载算力受限、远距离数据回传”三类典型空地协同挑战（PDF 第 12 页）。</p>
+<p><strong>载荷与链路</strong>（表 1，PDF 第 12—13 页）：RGB 监控相机（1080p，亮光条件）、近红外激光相机（1080p，暗光条件）、脉冲雷达（输出 3D 雷达坐标，依船体反射实现全天候三维定位）；数据经 <strong>2.4/5G WiFi 图传</strong>回传地面，地面推理后输出船舶类别与位置。监测 <strong>7 类船舶</strong>：渔船、货船、挖泥船、客船、执法船、快艇、铁壳船（PDF 第 13 页）。</p>
+<p><strong>数据与划分</strong>（PDF 第 12 页）：超过 <strong>13000 帧</strong>时空同步的相机—雷达数据；覆盖 5 类全天候场景（原文在不同位置表述略有出入，摘要／贡献部分为“晴天、雾天、雨天、暗光、夜间”，5.1 节为“晴天、雾天、雨天、黑夜、近红外成像”，表 1 列 Fog/Sunny/Rainy/Dark/Night，Fig. 6 另给出近红外成像与雷达可视化示例，PDF 第 1、3、12—13 页）。场景构成为港口码头 32%、宽阔航道 45%、城市背景航道 23%；按 <strong>80%/20%</strong> 划分训练／测试，每个场景随机取 20% 作测试集。</p>
+<p><strong>算力与标定</strong>：训练在 NVIDIA 3080 服务器；机载用 <strong>NVIDIA Jetson Nano</strong> 完成机载计算与数据预处理并以 TensorRT 优化，地面用 NVIDIA 3080 推理；实际部署的空地传输距离 <strong>800—1200 m</strong>（PDF 第 12 页）。时空对齐机制为：所有传感器统一<strong>硬件时间戳</strong>，按“时间戳最接近”把雷达检测数据匹配到每一视觉帧；空间上<strong>离线标定</strong>——在距 UAV 50 m 处放置角反射器，同步采集雷达点云与视觉图像，用最小二乘求解雷达系到图像系的变换参数（PDF 第 13 页）。</p>
+<p><strong>协同策略与基线</strong>（PDF 第 13 页）：测试 4 种空地协同计算策略——地面卸载（原始数据全回传、地面全算）、中间特征卸载（UAV 做部分特征提取）、决策特征卸载（UAV 完成全部特征提取、地面仅决策）、无人机边缘计算（UAV 全算、只回传结果）。基线分两类：跨模态目标感知方法（YOLOv5m／YOLOv3／YOLOv4／轻量 YOLOv5s／YOLOv3-SPP、雷达辅助的 CRFNet 与注意力型 SAF-FCOS），以及数据选择方法（随机掩蔽 random masking、仿扫视的 Saccade；二者统一用 YOLOv5s 主干以公平对比）。NOSANet 分别挂载 YOLOv5s 与 YOLOv3-spp 主干。评测用 5 个指标：<strong>FPS</strong>（每秒处理的图像—雷达帧数）、<strong>Size</strong>（可训练参数量，MB）、<strong>AP／mAP</strong>（逐类精度与均值）、<strong>数据量</strong>（雷达对齐至图像域后的像素点总数）、<strong>特征量</strong>（输入决策器的待处理特征总数）（PDF 第 13—14 页）。</p>
+<h3 id="效率结果">5.2 效率结果</h3>
+<p>&lt;!– Page 14 –&gt;</p>
+<p><strong>图 7</strong>（PDF 第 14 页）：在三种数据选择方法中 NOSANet 缩减率最高，<strong>数据缩减 65.8%、特征缩减 87.9%</strong>。作者归因于三点：模态划分与掩码生成器把雷达、视觉直接融合成三维矩阵；把感官特征与先验引入掩码带来更强场景适应性；校正器完成特征级再选择。</p>
+<p><strong>图 8（JPEG 编码下的空地通信，对比 YOLOv5s，PDF 第 14—15 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>传输模式</th>
+<th style="text-align: right;">数据量降低</th>
+<th style="text-align: right;">传输延迟降低</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原始数据传输</td>
+<td style="text-align: right;">69.2%</td>
+<td style="text-align: right;">59.3%</td>
+</tr>
+<tr class="even">
+<td>中间特征传输</td>
+<td style="text-align: right;">74.2%</td>
+<td style="text-align: right;">68.1%</td>
+</tr>
+<tr class="odd">
+<td>决策特征传输</td>
+<td style="text-align: right;">55.4%</td>
+<td style="text-align: right;">42.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>表 2（FPS 与模型大小，PDF 第 15 页）</strong>：列依次为“独立推理 FPS（地面／机载）”、“空地协同推理 FPS（地面卸载／UAV 边缘／中间特征／决策特征）”与 Size。数值照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">独立-地面 FPS</th>
+<th style="text-align: right;">独立-机载 FPS</th>
+<th style="text-align: right;">协同-地面卸载</th>
+<th style="text-align: right;">协同-UAV 边缘</th>
+<th style="text-align: right;">协同-中间特征</th>
+<th style="text-align: right;">协同-决策特征</th>
+<th style="text-align: right;">Size (MB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRFNet</td>
+<td style="text-align: right;">41.7</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">145.8</td>
+</tr>
+<tr class="even">
+<td>SAF-FCOS</td>
+<td style="text-align: right;">33.5</td>
+<td style="text-align: right;">6.8</td>
+<td style="text-align: right;">6.6</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">7.4</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">196.3</td>
+</tr>
+<tr class="odd">
+<td>YOLOv4</td>
+<td style="text-align: right;">52.3</td>
+<td style="text-align: right;">12.6</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">10.8</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">162.0</td>
+</tr>
+<tr class="even">
+<td>YOLOv3</td>
+<td style="text-align: right;">48.5</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">8.1</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">75.6</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5m</td>
+<td style="text-align: right;">55.3</td>
+<td style="text-align: right;">14.2</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">11.9</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">11.1</td>
+<td style="text-align: right;">42.0</td>
+</tr>
+<tr class="even">
+<td>YOLOv3spp</td>
+<td style="text-align: right;">60.2</td>
+<td style="text-align: right;">17.7</td>
+<td style="text-align: right;">7.3</td>
+<td style="text-align: right;">14.4</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">18.4</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td style="text-align: right;">61.5</td>
+<td style="text-align: right;">18.1</td>
+<td style="text-align: right;">7.3</td>
+<td style="text-align: right;">14.6</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">12.6</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr class="even">
+<td>Random masking</td>
+<td style="text-align: right;">66.6</td>
+<td style="text-align: right;">20.3</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">15.9</td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">14.3</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr class="odd">
+<td>Saccades</td>
+<td style="text-align: right;">66.7</td>
+<td style="text-align: right;">20.1</td>
+<td style="text-align: right;">11.8</td>
+<td style="text-align: right;">15.7</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">15.6</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr class="even">
+<td><strong>NOSANet-YOLOv5s</strong></td>
+<td style="text-align: right;"><strong>69.4</strong></td>
+<td style="text-align: right;"><strong>21.5</strong></td>
+<td style="text-align: right;"><strong>15.7</strong></td>
+<td style="text-align: right;"><strong>16.5</strong></td>
+<td style="text-align: right;"><strong>20.4</strong></td>
+<td style="text-align: right;"><strong>19.0</strong></td>
+<td style="text-align: right;">16.7</td>
+</tr>
+<tr class="odd">
+<td><strong>NOSANet-YOLOv3spp</strong></td>
+<td style="text-align: right;">68.7</td>
+<td style="text-align: right;">21.1</td>
+<td style="text-align: right;">15.6</td>
+<td style="text-align: right;">16.2</td>
+<td style="text-align: right;">19.7</td>
+<td style="text-align: right;">18.8</td>
+<td style="text-align: right;">20.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>正文给出的相对增益（PDF 第 15 页，均可由表 2 复算）：独立推理下 NOSANet-YOLOv5s 相对 YOLOv5s 在地面端提升 <strong>12.8%</strong>（69.4/61.5）、机载端提升 <strong>18.8%</strong>（21.5/18.1）；协同场景地面卸载提升 <strong>115.1%</strong>（15.7/7.3）、UAV 边缘提升 <strong>13.0%</strong>（16.5/14.6）；中间特征与决策特征两种模式下相对最佳基线 Saccades 分别提升 <strong>22.2%</strong>（20.4/16.7）与 <strong>21.8%</strong>（19.0/15.6），即原文所称“提升 20% 以上”。模型仅比 YOLOv5s 大 16.7 MB vs 14.4 MB，却比 SAF-FCOS 小 <strong>91.5%</strong>（PDF 第 15 页）。</p>
+<h3 id="精度结果">5.3 精度结果</h3>
+<p>&lt;!– Page 16 –&gt;</p>
+<p><strong>表 3（7 类船舶 AP 与 mAP，单位 %，PDF 第 16 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">C1 渔船</th>
+<th style="text-align: right;">C2 货船</th>
+<th style="text-align: right;">C3 挖泥船</th>
+<th style="text-align: right;">C4 客船</th>
+<th style="text-align: right;">C5 执法船</th>
+<th style="text-align: right;">C6 快艇</th>
+<th style="text-align: right;">C7 铁壳船</th>
+<th style="text-align: right;">mAP (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRFNet</td>
+<td style="text-align: right;">96.0</td>
+<td style="text-align: right;">95.2</td>
+<td style="text-align: right;">91.4</td>
+<td style="text-align: right;">83.0</td>
+<td style="text-align: right;">98.6</td>
+<td style="text-align: right;">81.2</td>
+<td style="text-align: right;">91.6</td>
+<td style="text-align: right;">91.00</td>
+</tr>
+<tr class="even">
+<td>SAF-FCOS</td>
+<td style="text-align: right;">94.8</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">94.2</td>
+<td style="text-align: right;">84.3</td>
+<td style="text-align: right;">98.3</td>
+<td style="text-align: right;">80.3</td>
+<td style="text-align: right;">90.3</td>
+<td style="text-align: right;">91.02</td>
+</tr>
+<tr class="odd">
+<td>YOLOv4</td>
+<td style="text-align: right;">92.8</td>
+<td style="text-align: right;">96.5</td>
+<td style="text-align: right;">95.7</td>
+<td style="text-align: right;">80.9</td>
+<td style="text-align: right;">98.3</td>
+<td style="text-align: right;">69.2</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">88.57</td>
+</tr>
+<tr class="even">
+<td>YOLOv3</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">95.7</td>
+<td style="text-align: right;">93.7</td>
+<td style="text-align: right;">83.6</td>
+<td style="text-align: right;">98.1</td>
+<td style="text-align: right;">63.8</td>
+<td style="text-align: right;">84.6</td>
+<td style="text-align: right;">87.50</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5m</td>
+<td style="text-align: right;">95.4</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">90.6</td>
+<td style="text-align: right;">83.7</td>
+<td style="text-align: right;">98.5</td>
+<td style="text-align: right;">77.3</td>
+<td style="text-align: right;">90.8</td>
+<td style="text-align: right;">90.18</td>
+</tr>
+<tr class="even">
+<td>YOLOv3spp</td>
+<td style="text-align: right;">90.2</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">89.8</td>
+<td style="text-align: right;">73.5</td>
+<td style="text-align: right;">97.5</td>
+<td style="text-align: right;">63.2</td>
+<td style="text-align: right;">82.6</td>
+<td style="text-align: right;">84.25</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td style="text-align: right;">94.9</td>
+<td style="text-align: right;">96.7</td>
+<td style="text-align: right;">90.4</td>
+<td style="text-align: right;">77.8</td>
+<td style="text-align: right;">99.2</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">86.4</td>
+<td style="text-align: right;">87.88</td>
+</tr>
+<tr class="even">
+<td>Random masking</td>
+<td style="text-align: right;">91.6</td>
+<td style="text-align: right;">95.8</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">75.2</td>
+<td style="text-align: right;">98.9</td>
+<td style="text-align: right;">63.7</td>
+<td style="text-align: right;">81.3</td>
+<td style="text-align: right;">84.80</td>
+</tr>
+<tr class="odd">
+<td>Saccades</td>
+<td style="text-align: right;">94.2</td>
+<td style="text-align: right;">95.2</td>
+<td style="text-align: right;">90.1</td>
+<td style="text-align: right;">82.4</td>
+<td style="text-align: right;">98.6</td>
+<td style="text-align: right;">76.4</td>
+<td style="text-align: right;">91.3</td>
+<td style="text-align: right;">89.74</td>
+</tr>
+<tr class="even">
+<td><strong>NOSANet-YOLOv5s</strong></td>
+<td style="text-align: right;"><strong>98.4</strong></td>
+<td style="text-align: right;"><strong>99.3</strong></td>
+<td style="text-align: right;"><strong>96.2</strong></td>
+<td style="text-align: right;"><strong>87.0</strong></td>
+<td style="text-align: right;"><strong>99.2</strong></td>
+<td style="text-align: right;"><strong>85.4</strong></td>
+<td style="text-align: right;"><strong>94.7</strong></td>
+<td style="text-align: right;"><strong>94.31</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>NOSANet-YOLOv3spp</strong></td>
+<td style="text-align: right;">96.7</td>
+<td style="text-align: right;">94.5</td>
+<td style="text-align: right;">90.1</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">98.3</td>
+<td style="text-align: right;">77.1</td>
+<td style="text-align: right;">95.5</td>
+<td style="text-align: right;">91.04</td>
+</tr>
+</tbody>
+</table></div>
+<p>NOSANet-YOLOv5s 的 mAP 为 <strong>94.31%</strong>，相对 YOLOv5s 的 87.88% 是 <strong>+6.43 个百分点／相对 +7.3%</strong>——摘要与正文的“提高 7.3% 准确性”应理解为相对提升而非 7.3 个百分点（PDF 第 1、15 页）。原文另称“比复杂模型至少提高 4.1% 的 mAP”（PDF 第 15 页）；按表 3，相对最强复杂基线 SAF-FCOS（91.02%）为 +3.29 个百分点，相对 YOLOv5m（90.18%）为 +4.13 个百分点。表 3 未标注 mAP 的 IoU 阈值口径，而表 4 区分 mAP50 与 mAP50:95，<strong>此处口径原文未明确说明</strong>。</p>
+<p><strong>图 9 注意力可视化</strong>（PDF 第 15—16 页）：作者用 <strong>5 名无人机操作员</strong>观察雷达与视觉数据时的眼动轨迹、注视点分布与注视时长确定“人类关注区域”，作为参照。对比显示：非注意力方法（YOLOv5s）热力图更离散；传统注意力（SAF-FCOS）虽更集中但无法消除右侧背景干扰；NOSANet 热力图既显著又更贴近人类注视分布。</p>
+<p><strong>图 10 挑战场景</strong>（PDF 第 16—17 页）：雨雾与白光数据中基线因背景干扰出现多检，NOSA 系列因聚焦潜在目标区而决策准确；晴天场景各方法均能检出目标，但 NOSA 辅助的置信度更高；暗光与有遮蔽场景中 NOSANet 靠区域聚焦避免漏检。</p>
+<h3 id="消融">5.4 消融</h3>
+<p>&lt;!– Page 17 –&gt;</p>
+<p><strong>表 4（组件增益，PDF 第 17 页；正文说明见 PDF 第 16 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>配置</th>
+<th style="text-align: right;">FPS 地面</th>
+<th style="text-align: right;">FPS 机载</th>
+<th style="text-align: right;">mAP50:95 (%)</th>
+<th style="text-align: right;">mAP50 (%)</th>
+<th style="text-align: right;">Size (MB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLOv5s</td>
+<td style="text-align: right;">61.5</td>
+<td style="text-align: right;">18.1</td>
+<td style="text-align: right;">61.9</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr class="even">
+<td>+ 二值掩码生成器</td>
+<td style="text-align: right;">64.6</td>
+<td style="text-align: right;">19.3</td>
+<td style="text-align: right;">69.4</td>
+<td style="text-align: right;">90.6</td>
+<td style="text-align: right;">14.4</td>
+</tr>
+<tr class="odd">
+<td>+ 二值校正器（NOSANet）</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">21.5</td>
+<td style="text-align: right;">74.2</td>
+<td style="text-align: right;">94.3</td>
+<td style="text-align: right;">17.3</td>
+</tr>
+<tr class="even">
+<td>YOLOv3-spp</td>
+<td style="text-align: right;">60.2</td>
+<td style="text-align: right;">17.7</td>
+<td style="text-align: right;">54.1</td>
+<td style="text-align: right;">84.2</td>
+<td style="text-align: right;">18.4</td>
+</tr>
+<tr class="odd">
+<td>+ 二值掩码生成器</td>
+<td style="text-align: right;">63.5</td>
+<td style="text-align: right;">19.0</td>
+<td style="text-align: right;">65.1</td>
+<td style="text-align: right;">88.4</td>
+<td style="text-align: right;">18.4</td>
+</tr>
+<tr class="even">
+<td>+ 二值校正器（NOSANet）</td>
+<td style="text-align: right;">68.7</td>
+<td style="text-align: right;">21.1</td>
+<td style="text-align: right;">70.4</td>
+<td style="text-align: right;">91.0</td>
+<td style="text-align: right;">21.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者据此把贡献拆开：数据级选择主要换速度（YOLOv5s 地面 FPS 61.5→64.6），同时 mAP50 由 87.9% 升至 90.6%；特征级校正再进一步把 mAP50 推到 94.3% 且继续提速（PDF 第 16—17 页）。<strong>需留意表 2 与表 4 的内部不一致</strong>：同一 NOSANet-YOLOv5s 的地面独立 FPS 在表 2 为 69.4、表 4 为 69.8；Size 在表 2 为 16.7 MB、表 4 为 17.3 MB（PDF 第 15 页 vs 第 17 页）。</p>
+<p><strong>结论与展望</strong>（PDF 第 16—17 页）：作者把成效归结为 NOSA 同时压低数据与特征冗余、并使轻量主干达到甚至超过复杂模型精度；未来三个方向为扩展到更泛在的多模态场景、适应更复杂多变的任务需求、提升极端环境下的鲁棒性。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">无人机承担观测。可借鉴模态选择和传输开销的消融设计。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 17 –&gt;</p>
+<ul>
+<li>当前仅面向雷达—视觉两种模态，未来需扩展到“更泛在的多模态感知场景”（PDF 第 17 页）。</li>
+<li>任务先验与输出格式是固定的，未来需“适应更复杂多变的任务需求”（PDF 第 17 页）。</li>
+<li>极端环境下的鲁棒性尚待提升（PDF 第 17 页）。</li>
+<li>数据级选择被明确承认是<strong>粗粒度</strong>、目标区域不精确，提取特征仍含冗余（PDF 第 6、9 页）。</li>
+<li>模态对齐误差会在特征级<strong>放大</strong>，必须靠校正器补救（PDF 第 7、9 页）。</li>
+<li>掩码尺寸存在“过大遮目标／过小留冗余”的两难，只能靠历史最大值加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 折中（PDF 第 8 页，Fig. 4）。</li>
+<li>0/1 二值卷积输出离散不可微，须借用 STE 与近似激活；校正器训练与主干相互独立，需专门的异步训练策略（PDF 第 10、12 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>先验假设很强且未做失效分析</strong>：km2 假定“每个雷达目标在图像中必有对应区域”，在雷达虚警、目标出视场、遮挡、多径条件下不成立；km4 假定“单个固定视觉设备感知对象大小服从固定分布”，实际依赖固定飞行高度／焦距／视角，UAV 变高或变焦即失效；km3 的距离上界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi></semantics></math>、kt3 的固定降采样率同样绑定特定配置。原文<strong>未报告这些假设的验证、边界条件或违反时的退化实验</strong>。</li>
+<li><strong>关键超参与统计量缺失</strong>：扩张系数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 的取值、历史样本数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi></semantics></math>、每个“感知节点”的统计口径、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub></semantics></math> 生成时框中心到掩码的映射规则<strong>原文均未报告</strong>；未见 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 敏感性分析或“掩码尺寸”消融（表 4 只消融了组件，未消融尺寸）。</li>
+<li><strong>原文存在若干内部不一致与排版错误，直接影响复现</strong>：式 13 条件写成“f(x) 0”（缺比较符）；4.3.1 引用“式 (19)”应为式 (13)；式 8 后的符号说明与公式不符；任务先验编号跳过 kt2；式 3 括号内残缺；表 2 与表 4 的 FPS／Size 不一致（PDF 第 10、15、17 页）；“7.3%”是相对提升而非百分点，表述易误读。</li>
+<li><strong>评测统计与数据集规模</strong>：仅 13000+ 帧、单一巡检系统、单一水域航道、7 类船；80/20 随机划分未说明是按帧还是按序列／时间切分，若按帧随机则相邻帧极可能跨训练—测试，存在信息泄漏风险；未报告多次运行、置信区间、显著性检验；表 3 的 mAP 阈值口径未标注。</li>
+<li><strong>对比公平性存疑</strong>：NOSANet 额外获得雷达坐标先验，且训练时用了由人工标注框中心生成的真值掩码 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub></semantics></math>（式 23），监督信息强于纯视觉基线；随机掩蔽与 Saccade 虽同用 YOLOv5s 主干却未接入雷达坐标。缺少“雷达先验 + 不做选择”“仅用真值掩码监督”等对照，因而 7.3% 的提升中，“额外模态信息”与“选择性注意机制”各占多少<strong>原文未分离</strong>。</li>
+<li><strong>延迟与部署指标口径不清</strong>：42.4%／20% 等究竟是端到端实测还是由编码数据量与 FPS 推算，原文未说明；未报告链路带宽、丢包率、JPEG 编码耗时、测量次数与方差；800—1200 m 距离下的信道条件原文未报告。Jetson Nano 上 TensorRT 的量化精度（FP32/FP16/INT8）、功耗、内存、温升与续航影响，以及连续运行时长与失败案例，均<strong>原文未报告</strong>。</li>
+<li><strong>人因参照样本小</strong>：Fig. 9 的“人类关注区域”仅由 5 名操作员眼动确定，未报告眼动设备精度、注视点一致性或统计检验（PDF 第 16 页）。</li>
+<li><strong>无仿真、无跨域外场</strong>：仅“空—地”协同、单 UAV + 地面站、内河航道船舶，未报告跨地域／跨季节／跨平台泛化；<strong>原文未报告仿真实验</strong>。</li>
+<li>以上为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>先在发送端“减数据”，再谈编码与模型压缩</strong>：空海链路带宽比空地更受限（水面平台回传、卫星中继等），本文证明数据级 65.8%／特征级 87.9% 的缩减（PDF 第 14 页）可与精度提升并存。可迁移为：由低成本、全天候传感器（雷达／AIS）先圈定候选区，只回传高价值可见光／红外图块，而不是把全图压缩后全传。</li>
+<li><strong>主次模态判据可直接用于平台分工</strong>：“能输出任务所需结果的最小模态集即主模态”（PDF 第 6 页）给出可操作准则——若协同任务最终要求类别 + 尺寸 + 位置，承载细粒度外观的空中／水面视觉即主模态，只提供位置的雷达／AIS 作次模态先验；这比按传感器成本或平台等级分工更贴近任务。</li>
+<li><strong>零值掩码与 CNN 的兼容性降低工程门槛</strong>：式 11—12 说明加掩码无需改动检测网络结构与损失，只需按各层降采样率重采样掩码（PDF 第 9 页）。对已有空海感知模型的改造代价低，适合渐进部署；但跨层掩码一致性必须显式维护。</li>
+<li><strong>跨平台配准误差应在特征级再补一次</strong>：作者指出数据对齐误差经降采样会被放大，并用 BCRBlock 做重对齐（PDF 第 9—11 页）。这正对应空海协同中“空中斜视—水面平视”、不同平台外参残差的情形，提示不能只做一次性离线标定，需在特征域保留可学习的重对齐能力。</li>
+<li><strong>人眼注视可作为弱监督与人机接口</strong>：以 5 名操作员眼动构造“人类关注区域”并与热力图比对（Fig. 9，PDF 第 16 页），为协同系统引入操作员注意力先验、或把值班员注视点作为在线反馈提供了思路。</li>
+<li><strong>去冗余不等于有损</strong>：背景干扰被剔除后 mAP 由 87.88% 升至 94.31%（PDF 第 16 页），说明在杂波／雨雾／暗光海况下，“少传”反而可能“更准”，这对带宽受限的空海协同是重要的设计信心。</li>
+<li><strong>边界必须讲清</strong>：本文是<strong>空—地</strong>协同而非空—海协同，且是单 UAV + 固定地面站、内河航道、固定感知设备。km2（雷达目标必有对应图像区）与 km4（目标大小固定分布）在<strong>双动平台、变高度、多视角、开阔海域</strong>中最容易失效；其 55.4%／42.4%／7.3% 数值不能作为 UAV+USV 协同系统的性能预期，迁移前需重做先验有效性验证与掩码尺寸自适应。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">在相同测试划分下对比三种单模态、全量融合和选择性融合。若用于弱可观测场景，另报模态缺失时的类别召回率及传输开销。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+复现实验平台：RGB 1080p + 近红外 1080p + 脉冲雷达（3D 坐标），2.4/5G WiFi 图传；机载 Jetson Nano + TensorRT（<strong>量化精度原文未报告</strong>），地面 NVIDIA 3080；空地距离 800—1200 m；训练用 NVIDIA 3080（PDF 第 12 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现数据：&gt;13000 帧时空同步相机—雷达帧；7 类船舶（渔船／货船／挖泥船／客船／执法船／快艇／铁壳船）；5 类全天候场景；港口 32%／宽阔航道 45%／城市背景 23%；80%/20% 划分，每场景随机取 20% 测试（PDF 第 12—13 页）；<strong>需澄清按帧还是按序列划分</strong>。</li>
+<li><input disabled="" type="checkbox"/>
+复现时空对齐：统一硬件时间戳 → 按最近时间戳把雷达检测匹配到视觉帧；距 UAV 50 m 处放角反射器，同步采雷达点云与图像，最小二乘求雷达到图像的变换（PDF 第 13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现先验与模态划分：按 km1—km4、kt1／kt3 定义；确认视觉为主模态、脉冲雷达为次模态（PDF 第 8 页）；补齐 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi></semantics></math>、距离上界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi></semantics></math> 等<strong>原文未报告</strong>的取值。</li>
+<li><input disabled="" type="checkbox"/>
+复现二值掩码生成器：历史数据统计最大标注框宽高 → 式 8 求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>m</mi></msub><mo>,</mo><msub><mi>h</mi><mi>m</mi></msub></mrow></semantics></math>（含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 扩张）→ 式 9—10 以雷达目标坐标展开保留区 → 式 11 生成 0/1 掩码并 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>x</mi><mo>⊙</mo><mi>m</mi></mrow></semantics></math> → 式 12 按各层降采样率 avgpool + 上取整保持特征域掩码（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 0/1 二值卷积：式 13 前向 round（<strong>原文比较符缺失，需确认</strong>）、式 14 训练期概率采样与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi></semantics></math>、式 15 二值 Htanh + 直通梯度估计器（PDF 第 10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现特征重对齐：式 16 雷达坐标下采样为脉冲图、式 17 通道拼接、式 18 通道池化、式 19 Htanh 残差融合、式 20 串联三个 BCRBlock 且每块通道减半（PDF 第 10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现选择性决策：式 21 由 3×3 二值卷积生成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>e</mi></msub></semantics></math> 并与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi></semantics></math> 相乘、式 22 仅在掩码指示位置调用原检测器的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="normal"><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mstyle></semantics></math>（PDF 第 11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现训练：式 23 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>c</mi></msub></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>t</mi></msub></semantics></math> 由人工标注框中心生成）+ 主干原损失 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>d</mi></msub></semantics></math>；异步训练（先更新并冻结融合／校正单元，再训练特征提取器与决策器）（PDF 第 11—12 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现基线：4 种协同策略（地面卸载／中间特征／决策特征／UAV 边缘）；CRFNet、SAF-FCOS、YOLOv3/v4/v5m/v5s/v3-spp、Random masking、Saccade（后两者统一 YOLOv5s 主干）（PDF 第 13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现评测：FPS／Size(MB)／AP／mAP／数据量／特征量 5 指标；复算图 7（数据 −65.8%、特征 −87.9%）、图 8 三种传输模式、表 2、表 3、表 4（PDF 第 14—17 页）；<strong>补齐原文未明确的 mAP IoU 阈值口径</strong>。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原报告缺失项：代码／数据／许可协议；先验假设（km2/km4/kt3）有效性与失效退化实验；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 与掩码尺寸敏感性消融；“雷达先验 + 无选择”等公平对照；端到端延迟实测口径（带宽、丢包、编码耗时、方差）；机载功耗／温升／续航与长时连续运行；跨地域／跨平台／空海双动平台泛化；多次运行与显著性检验；核对表 2 与表 4 的 FPS／Size 不一致及式 13、式 (19) 引用等排版错误。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

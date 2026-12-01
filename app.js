@@ -1,7 +1,6 @@
 const get = (id) => document.getElementById(id);
 const results = get("results");
 const filters = get("filters");
-const reader = get("reading");
 const topics = ["全部", ...new Set(papers.map(paper => paper.topic))];
 const selected = new Set();
 let topic = "全部";
@@ -24,7 +23,7 @@ const pick = paper => '<label class="pick"><input type="checkbox" value="' + pap
   '" aria-label="对比 ' + escapeHtml(paper.title) + '"' + (selected.has(paper.id) ? ' checked' : '') + '>对比</label>';
 const meta = paper => escapeHtml([paper.author, paper.venue, paper.year].join(" · "));
 const readingLink = paper => readings[paper.id]
-  ? '<a class="reading-link" href="#reading-' + escapeHtml(paper.id) + '">查看精读</a>'
+  ? '<a class="reading-link" href="read/' + escapeHtml(paper.id) + '.html">查看精读</a>'
   : "";
 
 function renderCard(paper) {
@@ -106,50 +105,9 @@ function renderComparison() {
   get("comparison").showModal();
 }
 
-function renderReadingFigures(paper) {
-  const figures = readingFigures[paper.id];
-  if (!figures) return "";
-  return '<section class="reading-section"><h3>关键图</h3><div class="reading-figures">' +
-    figures.map(([file, alt, caption, credit, licensed]) => {
-      const path = 'figures/' + file + '.webp';
-      const license = licensed
-        ? ' · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>'
-        : "";
-      return '<figure><a href="' + path + '" target="_blank" rel="noopener noreferrer" aria-label="放大图片：' +
-        escapeHtml(alt) + '"><img src="' + path + '" alt="' + escapeHtml(alt) + '" decoding="async" loading="lazy"></a>' +
-        '<figcaption><p>' + escapeHtml(caption) + '</p><p class="meta"><a href="' + escapeHtml(paper.url) +
-        '" target="_blank" rel="noopener noreferrer">' + escapeHtml(credit) + '</a>' + license + '</p></figcaption></figure>';
-    }).join("") + '</div></section>';
-}
-
-function renderReading() {
-  const match = /^#reading-([\w-]+)$/.exec(location.hash);
-  const paper = match && papers.find(item => item.id === match[1]);
-  const reading = paper && readings[paper.id];
-  if (!reading) {
-    if (reader.open) reader.close();
-    return;
-  }
-  const comparison = get("comparison");
-  if (comparison.open) comparison.close();
-  get("reading-title").textContent = paper.title;
-  get("reading-meta").textContent = [paper.author, paper.venue, paper.year].join(" · ");
-  const [method, result, limits, source] = reading;
-  const [methodDetail, design, reproduce] = readingDetails[paper.id];
-  const section = (label, ...paragraphs) => '<section class="reading-section"><h3>' + label +
-    '</h3>' + paragraphs.map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join("") + '</section>';
-  get("reading-body").innerHTML =
-    section("方法与流程", method, methodDetail) +
-    section("实验设计", design) +
-    section("关键结果", result) +
-    renderReadingFigures(paper) +
-    section("适用条件", limits) +
-    section("复现要点", reproduce) +
-    section("原文定位", source);
-  get("reading-source").innerHTML = '<div class="paper-links"><a href="' + escapeHtml(paper.url) +
-    '" target="_blank" rel="noopener noreferrer">论文页面</a>' + (paper.pdfUrl ? link(paper) : "") + '</div>';
-  if (!reader.open) reader.showModal();
-  reader.scrollTop = 0;
+function followLegacyReadingLink() {
+  const id = /^#reading-([\w-]+)$/.exec(location.hash)?.[1];
+  if (id && Object.hasOwn(readings, id)) location.replace("read/" + id + ".html");
 }
 
 for (const name of topics) {
@@ -182,13 +140,10 @@ results.addEventListener("change", event => {
 });
 get("clear-selection").addEventListener("click", () => { selected.clear(); updateSelection(); });
 get("open-compare").addEventListener("click", renderComparison);
-window.addEventListener("hashchange", renderReading);
-reader.addEventListener("close", () => {
-  if (location.hash.startsWith("#reading-")) history.replaceState(null, "", "#library");
-});
+window.addEventListener("hashchange", followLegacyReadingLink);
 const archived = papers.filter(paper => paper.pages).length;
 const readingCount = papers.filter(paper => readings[paper.id]).length;
 get("archive-status").textContent = archived + " 篇论文已归档 · " + readingCount + " 篇精读 · " +
   (papers.length - archived) + " 个数据集项目页";
 render();
-renderReading();
+followLegacyReadingLink();

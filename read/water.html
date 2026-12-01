@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaterScenes: A Multi-Task 4D Radar-Camera Fusion Dataset and Benchmarks｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>WaterScenes: A Multi-Task 4D Radar-Camera Fusion Dataset and Benchmarks</h1><p class="meta">Yao 等 · IEEE TITS · 2024</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2307.06505" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2307.06505" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Autonomous driving on water surfaces plays an essential role in executing hazardous and time-consuming missions, such as maritime surveillance, survivor rescue, environmental monitoring, hydrography mapping and waste cleaning. This work presents WaterScenes, the first multi-task 4D radar-camera fusion dataset for autonomous driving on water surfaces. Equipped with a 4D radar and a monocular camera, our Unmanned Surface Vehicle (USV) proffers all-weather solutions for discerning object-related information, including color, shape, texture, range, velocity, azimuth, and elevation. Focusing on typical static and dynamic objects on water surfaces, we label the camera images and radar point clouds at pixel-level and point-level, respectively. In addition to basic perception tasks, such as object detection, instance segmentation and semantic segmentation, we also provide annotations for free-space segmentation and waterline segmentation. Leveraging the multi-task and multi-modal data, we conduct benchmark experiments on the uni-modality of radar and camera, as well as the fused modalities. Experimental results demonstrate that 4D radar-camera fusion can considerably improve the accuracy and robustness of perception on water surfaces, especially in adverse lighting and weather conditions. WaterScenes dataset is public on https://waterscenes.github.io.</p></details><h3>中文译文</h3><p>水面自主行驶可执行海事监控、救援、环境监测、水文测绘及垃圾清理等任务。本文提出面向水面自主行驶的多任务 4D Radar–相机融合数据集 WaterScenes。搭载 4D Radar 和单目相机的无人艇观测目标颜色、形状、纹理、距离、速度、方位和高度角等信息。作者对水面动静目标提供图像像素级和雷达点级标注，除检测、实例分割和语义分割外，还提供自由水域和水线分割标注。基准对比 Radar、相机和融合输入。实验表明融合可改善精度和稳健性，尤其是在不利光照与天气下。数据集公开。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">采集水面 4D Radar 与相机数据，提供目标检测、分割与水面可行区域任务及融合基准。</p><p>发布首个面向水面自动驾驶的<strong>多任务 4D 雷达—相机融合数据集</strong> WaterScenes：以搭载 Oculii EAGLE 77GHz 4D 雷达与单目相机的 USV 采集 54,120 组同步 RGB 图像／雷达点云／GPS／IMU 数据、覆盖 202,807 个目标，提供 2D 框、像素级、线级与点级标注并支持 6 类感知任务，再用单模态与融合基线证明 4D 雷达—相机融合在恶劣光照与天气下可显著提升水面感知精度与鲁棒性（PDF 第 1—2、4—5、8 页）。</p>
+<ol type="1">
+<li><strong>首个水面 4D 雷达—相机融合多任务数据集</strong>：补齐 FloW 仅单类别、无 4D 雷达的空白，同时含 4D 雷达、单目相机、GPS、IMU（PDF 第 2—3 页）。</li>
+<li><strong>多粒度、多任务标注体系</strong>：图像 2D 框 + 像素级 + 线级，点云 3D 点级（类别 + 实例 ID），支撑检测、实例／语义／自由空间／水线分割与全景感知 6 类任务（PDF 第 2、4 页）。</li>
+<li><strong>环境与传感器故障的条件化覆盖</strong>：时段、光照、天气、水道四类属性逐帧记录于 information list，并特意收录镜头水滴、雷达断连等真实失效样本（PDF 第 4 页）。</li>
+<li><strong>轻量早融合与雷达物理特征的系统验证</strong>：提出 REVP 四通道表示 + 可变形卷积 + shuffle attention + 动态权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi></semantics></math> 的融合模块（式 1—4），并通过 p／v／e 消融证明物理属性对雷达点云分割的关键作用（PDF 第 6、9—10 页）。</li>
+<li><strong>跨数据集多样性量化</strong>：以双向预训练迁移（TABLE X）证明 WaterScenes 相对 SMD、USVInland 的泛化优势（PDF 第 11 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">实验按光照、天气和类别报告结果，同时列出融合模型的帧率。多任务指标应按各自定义引用。</p><p>水面自动驾驶在海事监视、遇险救援、环境监测、水文测量与水面清废等任务中作用关键，但其感知比道路更困难：风浪影响 USV 稳定性、艇体振动使水天过渡模糊甚至目标出框、航行水花与温差水汽污染镜头、漂浮物与水滴涟漪构成干扰、镜面反射难以区分虚实目标、恶劣光照与天气进一步降低可见度（PDF 第 1 页）。LiDAR 虽能提升检测精度，却受恶劣天气、高浪与水面反射率限制；常规雷达可穿透雨雪雾、不受强光／黑暗影响、探测距离远，但分辨率低、缺语义信息，且对非金属目标回波弱、水面杂波多（PDF 第 2 页）。因此作者主张以雷达—相机多模态融合互补，并指出该方向在水面几乎空白的根本原因是<strong>缺乏公开多模态数据集</strong>：唯一同时含雷达与相机的 FloW 只有 “bottle” 一个类别、雷达量程仅 14.5 m，而道路域已有 Astyx、K-Radar、VoD、TJ4DRadSet 等 4D 雷达—相机数据集，水面尚无公开 4D 雷达数据集（PDF 第 2—3 页）。研究问题遂定为：构建首个自我中心、多任务、多标注粒度、多环境条件的 4D 雷达—相机水面数据集，并用基准实验验证其可用性与融合价值。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">4D Radar 提供带速度信息的稀疏几何观测，相机提供纹理与语义。基准覆盖目标检测、分割和水面可行区域。</p><h3 id="传感器型号与配置">4.1 传感器型号与配置</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>USV 搭载 4D 雷达（雷达点云）、单目相机（图像）、network camera（360° 观测）、GPS（地理位置）与 IMU（姿态与运动），各传感器原点与方向见 Fig. 3 坐标系（PDF 第 3 页）。TABLE II（PDF 第 4 页）照录如下：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Sensor</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Radar</td>
+<td>Oculii EAGLE 77GHz Point Cloud Radar, Medium Range Mode: 200 m detection range, 0.43 m range resolution, 0.27 m/s velocity resolution, &lt; 1° azimuth/elevation angle resolution, 110° HFOV, 45° VFOV, 15 Hz capture frequency</td>
+</tr>
+<tr class="even">
+<td>Camera</td>
+<td>SONY IMX317 CMOS sensor, RGB color, 1920 × 1080 resolution, 100° HFOV, 60° VFOV, 30 Hz capture frequency</td>
+</tr>
+<tr class="odd">
+<td>GPS</td>
+<td>latitude, longitude and altitude coordinates, &lt; 2.5 m position accuracy, &lt; 0.1 m/s velocity accuracy, 10 Hz update rate</td>
+</tr>
+<tr class="even">
+<td>IMU</td>
+<td>10-axis inertial navigation ARHS (3-axis gyroscope, 3-axis accelerometer, 3-axis magnetometer and a barometer), 0.5° heading accuracy, 0.1° roll/pitch accuracy, 50 Hz update rate</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="采集环境与时间同步标定">4.2 采集环境与时间同步、标定</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>采集时间为 <strong>2022 年 6 月至 12 月</strong>，地点为<strong>中国苏州</strong>；水道覆盖大小河流、湖泊、运河与护城河（river, lake, canal, moat）（PDF 第 4 页）。采用两种控制方式：自研软件生成精确导航路径使 USV 自主航行记录，以及遥控以从多视角获取特定目标（PDF 第 4 页）。关注静态目标（pier 码头、buoy 浮标）与动态目标（ship、boat、vessel、kayak 及船上 sailor）；采集覆盖 daytime／nightfall／night 时段、normal／dim／strong 光照、sunny／overcast／rainy／snowy 天气，并特意记录<strong>传感器故障</strong>场景（镜头附着水滴致图像遮挡、雷达断连致无法获取点云）（PDF 第 4 页）。</p>
+<p>处理与同步参照 nuScenes［47］：以 <strong>2 Hz</strong> 抽取图像关键帧，雷达、GPS、IMU 按<strong>最近时间戳</strong>与关键帧同步，<strong>最大容许时间差 0.05 秒</strong>（引用［37］）（PDF 第 4 页）。空间对齐方面，利用雷达—相机外参矩阵与相机内参矩阵［48］把雷达点云由极坐标投影到图像平面（PDF 第 4 页）。<strong>标定过程细节（标定板、标定算法、外参数值、标定频次、时间同步硬件机制）原文未报告</strong>，仅说明使用内外参矩阵完成投影。</p>
+<h3 id="类别标注类型与标注量">4.3 类别、标注类型与标注量</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>检测任务共 <strong>7 类</strong>：pier、buoy、sailor、ship、boat、vessel、kayak（PDF 第 4 页）。实例分割额外增加 free-space 类（多边形掩码，表示 USV 可航行区域）；语义分割与自由空间分割标签由实例分割标签生成；水线分割以线标注水陆边界（PDF 第 4 页）。每帧还标注<strong>属性信息</strong>（waterways、time conditions、lighting conditions、weather conditions）存入 information list，便于按条件检索子集（PDF 第 4 页）。图像由人工标注并经领域专家复核（PDF 第 4 页）。</p>
+<p>雷达点属性包括 range、Doppler velocity、azimuth angle、elevation angle、reflected power；标注策略为：将投影落入图像框内的点赋同类别，但作者明确指出该初始标注<strong>可能不准确</strong>——雷达点未必落在目标上、也可能探测到目标后方［49］［50］，故由领域专家结合前视／鸟瞰投影与反射功率、Doppler 速度细化，最终<strong>每个点赋予类别标签与实例 ID</strong>（PDF 第 4 页）。数据集另含连续 <strong>3 帧与 5 帧</strong>累积雷达数据，供多帧累积技术研究（PDF 第 4 页）。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>TABLE III（PDF 第 5 页）照录（上行标注帧数、下行目标数及占总目标数百分比；† free-space 用于实例／语义分割与全景感知，†† waterline 用于水线分割与全景感知）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 6%"/>
+<col style="width: 6%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>行</th>
+<th>Total</th>
+<th style="text-align: right;">Pier</th>
+<th style="text-align: right;">Buoy</th>
+<th style="text-align: right;">Sailor</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">Kayak</th>
+<th style="text-align: right;">Free-Space†</th>
+<th style="text-align: right;">Waterline††</th>
+<th style="text-align: right;">Adverse Lighting</th>
+<th style="text-align: right;">Adverse Weather</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Frames</td>
+<td>54,120</td>
+<td style="text-align: right;">25,787</td>
+<td style="text-align: right;">3,769</td>
+<td style="text-align: right;">3,613</td>
+<td style="text-align: right;">19,776</td>
+<td style="text-align: right;">9,106</td>
+<td style="text-align: right;">9,362</td>
+<td style="text-align: right;">366</td>
+<td style="text-align: right;">54,057</td>
+<td style="text-align: right;">53,926</td>
+<td style="text-align: right;">5,604</td>
+<td style="text-align: right;">10,729</td>
+</tr>
+<tr class="even">
+<td>Objects / Percentage</td>
+<td>202,807</td>
+<td style="text-align: right;">121,827 (60.07%)</td>
+<td style="text-align: right;">16,538 (8.15%)</td>
+<td style="text-align: right;">8,036 (3.96%)</td>
+<td style="text-align: right;">34,121 (16.82%)</td>
+<td style="text-align: right;">10,819 (5.33%)</td>
+<td style="text-align: right;">11,092 (5.47%)</td>
+<td style="text-align: right;">374 (0.18%)</td>
+<td style="text-align: right;">54,057</td>
+<td style="text-align: right;">159,901</td>
+<td style="text-align: right;">30,517 (15.05%)</td>
+<td style="text-align: right;">46,784 (23.07%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据集含 54,120 组 RGB 图像、雷达点云、GPS 与 IMU，超过 200,000 个目标，全部图像为 1920 × 1080 像素（PDF 第 4 页）。尺寸分布（Fig. 4a，PDF 第 5 页）：Tiny 53,348（26.30%）、Small 63,718（31.42%）、Medium 56,304（27.76%）、Large 29,437（14.51%）；原文以面积阈值分类：&gt; 192 × 192 像素为 large、&lt; 32 × 32 为 tiny、32²—64² 为 small、64²—192² 为 medium（提取正文中上标丢失，显示为 “322”／“642”／“1922”）。距离分布按每 20 m 间隔统计（Fig. 4b，PDF 第 5 页，横轴 20—200 m）：33,462、56,459、24,982、11,745、6,050、3,322、2,811、1,736、1,572、1,205。</p>
+<p>TABLE IV（PDF 第 5 页）按类别给出点云属性均值，照录如下：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th style="text-align: right;">Pier</th>
+<th style="text-align: right;">Buoy</th>
+<th style="text-align: right;">Sailor</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">Kayak</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Points</td>
+<td style="text-align: right;">8.45</td>
+<td style="text-align: right;">14.53</td>
+<td style="text-align: right;">4.75</td>
+<td style="text-align: right;">81.23</td>
+<td style="text-align: right;">38.51</td>
+<td style="text-align: right;">80.32</td>
+<td style="text-align: right;">6.72</td>
+</tr>
+<tr class="even">
+<td>Power (dB)</td>
+<td style="text-align: right;">13.68</td>
+<td style="text-align: right;">17.88</td>
+<td style="text-align: right;">12.15</td>
+<td style="text-align: right;">14.40</td>
+<td style="text-align: right;">14.14</td>
+<td style="text-align: right;">13.52</td>
+<td style="text-align: right;">10.12</td>
+</tr>
+<tr class="odd">
+<td>Velocity (m/s)</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">1.08</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">0.88</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者解读：点数与目标尺寸高度相关（ship／vessel 最高、sailor／kayak 最少）；反射功率因材质而异（金属 buoy 最高、塑料 kayak 最低）；速度可区分静止的 pier／buoy 与高速 ship／vessel（PDF 第 5 页）。<strong>需注意</strong>：TABLE III 的 Objects 行中，Free-Space 与 Waterline 给出数值但无百分比，Adverse Lighting／Adverse Weather 却给出百分比，统计口径混合，本文照录并提示。</p>
+<h3 id="数据集划分与任务">4.4 数据集划分与任务</h3>
+<p>按 <strong>7:2:1</strong> 划分 train／validation／test（PDF 第 5 页）。六类任务：目标检测、实例分割、语义分割、自由空间分割、水线分割与全景感知（panoptic perception）（PDF 第 2 页）。TABLE I（PDF 第 3 页）自报为 2023 年、Mono + 4D、含 GPS/IMU、任务 OD/IS/SS/FS/LS/PP、标注 2D Box / 2D Pixel / 2D Line / 3D Point、7 类、54,120 标注帧、含恶劣光照与恶劣天气；同表列 MODD、MODD2、SMD、MaSTr1325、MODS、MID、USVInland、FloW、LaRS、MVDD13 作对照。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">检测基准按类别和光照、天气分别给出指标，另有多任务模型的精度和帧率。</p><h3 id="实验设置与指标">5.1 实验设置与指标</h3>
+<p>&lt;!– Page 5 –&gt;</p>
+<p>硬件为 2 块 RTX 3090（数据分布式并行训练），FPS 在单块 RTX 3090 上测评；训练时图像统一缩放到 640 × 640（PDF 第 5 页）。检测基线 5 个相机模型：CenterNet (ResNet-50)、Deformable DETR (ResNet-50)、Faster R-CNN (ResNet-50)、YOLOX-M、YOLOv8-M；从零训练，初始学习率 1e-2 + cosine 调度、batch 32、Adam（weight decay 5e-4）、EMA 与混合精度（PDF 第 5 页）。点云分割 4 模型：PointMLP、Point-NN、PointNet++、Point Transformer（lr 5e-4、batch 128、AdamW、NLL + focal loss）（PDF 第 7 页）。图像语义分割 5 模型：DeepLabv3+、HRNet-W32、SegNeXt-B、SegFormer-B1、Mask2Former-R50；实例分割 5 模型：YOLACT、SOLO、YOLOv5-M、YOLOv8-M、Mask2Former（lr 9e-3、batch 32、SGD momentum 0.937、wd 1e-4、dice／focal loss）（PDF 第 7 页）。全景感知用 YOLOP、HybridNets（相机）与 Achelous（融合：MobileViT 骨干 + Ghost Dual-FPN + Radar Convolution + 同方差不确定性多任务加权），采用 100 + 50 + 50 epochs 的分阶段训练（PDF 第 7 页）。</p>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>融合检测提出轻量早融合：输入为相机 RGB <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mn>3</mn><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></mrow></semantics></math> 与雷达 <strong>REVP</strong> 图 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><mrow><mn>4</mn><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></mrow></semantics></math>（Range、Elevation、Velocity、reflected Power 四通道，见 Algorithm 1），经 3×3 平均池化聚合稀疏邻域、可变形卷积（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>9</mn></mrow></semantics></math>）提取不规则点云特征、BN 与 shuffle attention 后，按可学习动态权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi></semantics></math> 相加（PDF 第 6 页）：</p>
+<p>[ F_{camera}=W_{stem}C  ]</p>
+<p>[ <em>{i,j}=</em>{f=1}^{3}<em>{g=1}^{3}R</em>{i+f-1,j+g-1}  ]</p>
+<p>[ F_{radar}=_{k=1}^{K}w_k(p+p_k+p_k)m_k  ]</p>
+<p>[ F_{fusion}=F_{camera}+SA(F_{radar})  ]</p>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>指标（PDF 第 7—8 页）：检测用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>A</mi><msub><mi>P</mi><mn>50</mn></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mi>i</mi></msubsup></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>A</mi><msub><mi>P</mi><mrow><mn>50</mn><mtext mathvariant="normal">-</mtext><mn>95</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>A</mi><msubsup><mi>P</mi><mrow><mn>50</mn><mtext mathvariant="normal">-</mtext><mn>95</mn></mrow><mi>i</mi></msubsup></mrow></semantics></math>（另给出精确率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow></mfrac></mrow></semantics></math>、召回率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>P</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>r</mi></mrow></semantics></math>）；雷达点云分割用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>A</mi><mo>=</mo><mfrac><mi>C</mi><mi>T</mi></mfrac></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>I</mi><mi>o</mi><mi>U</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>I</mi><mi>o</mi><msub><mi>U</mi><mi>i</mi></msub></mrow></semantics></math>；图像语义分割用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>A</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>P</mi><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mi>C</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></msubsup><mfrac><mrow><mi>T</mi><msub><mi>P</mi><mi>i</mi></msub></mrow><mrow><mi>T</mi><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>F</mi><msub><mi>P</mi><mi>i</mi></msub></mrow></mfrac></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>I</mi><mi>o</mi><mi>U</mi><mo>=</mo><mfrac><mn>1</mn><mi>C</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></msubsup><mi>I</mi><mi>o</mi><msub><mi>U</mi><mi>i</mi></msub></mrow></semantics></math>；实例分割用 box／mask 的 mAP50、mAP50-95；全景感知用 mAP50／mAP50-95、OA、mIoU、FPS 与参数量（PDF 第 7—8、11 页）。</p>
+<h3 id="目标检测基线table-v">5.2 目标检测基线（TABLE V）</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>TABLE V（PDF 第 8 页）照录；Modality 列 C 为相机、R 为 4D 雷达、N-frame(s) 为 N 帧雷达点云累积；<strong>Adverse lighting 与 Adverse weather 两列以 mAP50 评测</strong>（其余类别列为 mAP50）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 5%"/>
+<col style="width: 5%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Modalities</th>
+<th style="text-align: right;">mAP50-95</th>
+<th style="text-align: right;">mAP50</th>
+<th style="text-align: right;">FPS</th>
+<th style="text-align: right;">Pier</th>
+<th style="text-align: right;">Buoy</th>
+<th style="text-align: right;">Sailor</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">Kayak</th>
+<th style="text-align: right;">Adverse lighting</th>
+<th style="text-align: right;">Adverse weather</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Faster R-CNN</td>
+<td>C</td>
+<td style="text-align: right;">47.8</td>
+<td style="text-align: right;">81.1</td>
+<td style="text-align: right;">31.5</td>
+<td style="text-align: right;">81.3</td>
+<td style="text-align: right;">78.4</td>
+<td style="text-align: right;">75.6</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">88.9</td>
+<td style="text-align: right;">92.2</td>
+<td style="text-align: right;">58.4</td>
+<td style="text-align: right;">69.4</td>
+<td style="text-align: right;">71.1</td>
+</tr>
+<tr class="even">
+<td>CenterNet</td>
+<td>C</td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">82.9</td>
+<td style="text-align: right;">117.4</td>
+<td style="text-align: right;">83.0</td>
+<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">79.3</td>
+<td style="text-align: right;">92.7</td>
+<td style="text-align: right;">89.5</td>
+<td style="text-align: right;">93.1</td>
+<td style="text-align: right;">62.9</td>
+<td style="text-align: right;">72.2</td>
+<td style="text-align: right;">73.7</td>
+</tr>
+<tr class="odd">
+<td>Deformable DETR</td>
+<td>C</td>
+<td style="text-align: right;">56.5</td>
+<td style="text-align: right;">84.0</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">83.9</td>
+<td style="text-align: right;">82.2</td>
+<td style="text-align: right;">80.2</td>
+<td style="text-align: right;">92.9</td>
+<td style="text-align: right;">89.4</td>
+<td style="text-align: right;">92.7</td>
+<td style="text-align: right;">66.8</td>
+<td style="text-align: right;">74.5</td>
+<td style="text-align: right;">76.2</td>
+</tr>
+<tr class="even">
+<td>YOLOX-M</td>
+<td>C</td>
+<td style="text-align: right;">57.8</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">81.1</td>
+<td style="text-align: right;">80.5</td>
+<td style="text-align: right;">91.4</td>
+<td style="text-align: right;">89.5</td>
+<td style="text-align: right;">92.1</td>
+<td style="text-align: right;">76.1</td>
+<td style="text-align: right;">77.4</td>
+<td style="text-align: right;">78.9</td>
+</tr>
+<tr class="odd">
+<td>YOLOv8-M</td>
+<td>C</td>
+<td style="text-align: right;">59.2</td>
+<td style="text-align: right;">84.4</td>
+<td style="text-align: right;">58.8</td>
+<td style="text-align: right;">80.6</td>
+<td style="text-align: right;">84.3</td>
+<td style="text-align: right;">82.1</td>
+<td style="text-align: right;">93.7</td>
+<td style="text-align: right;">90.8</td>
+<td style="text-align: right;">95.8</td>
+<td style="text-align: right;">62.5</td>
+<td style="text-align: right;">74.8</td>
+<td style="text-align: right;">79.5</td>
+</tr>
+<tr class="even">
+<td>YOLOX-M</td>
+<td>C + R1-frame</td>
+<td style="text-align: right;">59.5</td>
+<td style="text-align: right;">86.1</td>
+<td style="text-align: right;">51.2</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">82.2</td>
+<td style="text-align: right;">81.3</td>
+<td style="text-align: right;">92.9</td>
+<td style="text-align: right;">91.3</td>
+<td style="text-align: right;">92.5</td>
+<td style="text-align: right;">77.1</td>
+<td style="text-align: right;">79.8</td>
+<td style="text-align: right;">82.5</td>
+</tr>
+<tr class="odd">
+<td>YOLOX-M</td>
+<td>C + R3-frames</td>
+<td style="text-align: right;">60.3</td>
+<td style="text-align: right;">87.4</td>
+<td style="text-align: right;">51.2</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">84.1</td>
+<td style="text-align: right;">86.5</td>
+<td style="text-align: right;">93.7</td>
+<td style="text-align: right;">91.8</td>
+<td style="text-align: right;">91.2</td>
+<td style="text-align: right;">77.7</td>
+<td style="text-align: right;">81.5</td>
+<td style="text-align: right;">83.5</td>
+</tr>
+<tr class="even">
+<td>YOLOv8-M</td>
+<td>C + R1-frame</td>
+<td style="text-align: right;">61.2</td>
+<td style="text-align: right;">88.0</td>
+<td style="text-align: right;">54.2</td>
+<td style="text-align: right;">86.2</td>
+<td style="text-align: right;">85.9</td>
+<td style="text-align: right;">85.1</td>
+<td style="text-align: right;">94.6</td>
+<td style="text-align: right;">91.2</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">77.9</td>
+<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">82.4</td>
+</tr>
+<tr class="odd">
+<td>YOLOv8-M</td>
+<td>C + R3-frames</td>
+<td style="text-align: right;">62.5</td>
+<td style="text-align: right;">88.8</td>
+<td style="text-align: right;">54.2</td>
+<td style="text-align: right;">84.5</td>
+<td style="text-align: right;">87.2</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">94.1</td>
+<td style="text-align: right;">93.2</td>
+<td style="text-align: right;">96.3</td>
+<td style="text-align: right;">79.5</td>
+<td style="text-align: right;">82.1</td>
+<td style="text-align: right;">84.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：相机模型中 YOLOv8-M 的 mAP50-95 为 59.2%，比 YOLOX-M 高 1.4%、比 Deformable DETR 高 2.7%；CenterNet 达 117.4 FPS 最快；融合版 YOLOX-M／YOLOv8-M 的 mAP50-95 与 mAP50 均高于对应纯相机版，其中 YOLOv8-M 的 mAP50 由 84.4% 升至 88.0%（C+R1-frame）；恶劣光照下由 74.8% 升至 80.1%（+5.3%），最大提升达 <strong>7.3% mAP50</strong>（对应 74.8% → 82.1%，C+R3-frames）；3 帧累积点云进一步提密并普遍提升 mAP（PDF 第 8 页）。可视化显示 4D 雷达可提升远距小目标与暗环境目标召回，镜头被水滴遮挡时纯相机 YOLOX-M 漏检船员而融合版能检出，但融合结果置信度偏低且仍漏检一名船员（PDF 第 8—9 页，Fig. 6）。<strong>需注意</strong>：正文写 “YOLOX-M gets 85.1% mAP50, the highest among all detectors”（PDF 第 8 页），但 TABLE V 中融合模型 mAP50 达 87.4／88.8，该表述与表格数值不一致，本文照录并提示。</p>
+<h3 id="雷达点云分割table-vi">5.3 雷达点云分割（TABLE VI）</h3>
+<p>&lt;!– Page 10 –&gt;</p>
+<p>TABLE VI（PDF 第 10 页）照录；x, y, z 为笛卡尔坐标，p 为反射功率、v 为补偿 Doppler 速度、e 为俯仰角；末列 Clutter 为水面杂波类：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Features</th>
+<th style="text-align: right;">PA</th>
+<th style="text-align: right;">mIoU</th>
+<th style="text-align: right;">Pier</th>
+<th style="text-align: right;">Buoy</th>
+<th style="text-align: right;">Sailor</th>
+<th style="text-align: right;">Ship</th>
+<th style="text-align: right;">Boat</th>
+<th style="text-align: right;">Vessel</th>
+<th style="text-align: right;">Kayak</th>
+<th style="text-align: right;">Clutter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PointMLP</td>
+<td>x, y, z</td>
+<td style="text-align: right;">81.1</td>
+<td style="text-align: right;">38.7</td>
+<td style="text-align: right;">36.5</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">2.7</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">26.4</td>
+<td style="text-align: right;">53.7</td>
+<td style="text-align: right;">9.7</td>
+<td style="text-align: right;">83.2</td>
+</tr>
+<tr class="even">
+<td>PointMLP</td>
+<td>x, y, z, p</td>
+<td style="text-align: right;">86.3</td>
+<td style="text-align: right;">51.7</td>
+<td style="text-align: right;">61.2</td>
+<td style="text-align: right;">18.3</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">50.7</td>
+<td style="text-align: right;">55.2</td>
+<td style="text-align: right;">6.8</td>
+<td style="text-align: right;">86.8</td>
+</tr>
+<tr class="odd">
+<td>PointMLP</td>
+<td>x, y, z, v</td>
+<td style="text-align: right;">83.0</td>
+<td style="text-align: right;">45.3</td>
+<td style="text-align: right;">45.4</td>
+<td style="text-align: right;">37.6</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">90.6</td>
+<td style="text-align: right;">41.2</td>
+<td style="text-align: right;">51.7</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">87.5</td>
+</tr>
+<tr class="even">
+<td>PointMLP</td>
+<td>x, y, z, e</td>
+<td style="text-align: right;">84.1</td>
+<td style="text-align: right;">46.9</td>
+<td style="text-align: right;">44.8</td>
+<td style="text-align: right;">33.5</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">86.9</td>
+<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">59.0</td>
+<td style="text-align: right;">24.2</td>
+<td style="text-align: right;">84.5</td>
+</tr>
+<tr class="odd">
+<td>PointMLP</td>
+<td>x, y, z, p, v</td>
+<td style="text-align: right;">86.9</td>
+<td style="text-align: right;">53.0</td>
+<td style="text-align: right;">50.4</td>
+<td style="text-align: right;">48.3</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">92.1</td>
+<td style="text-align: right;">54.3</td>
+<td style="text-align: right;">81.8</td>
+<td style="text-align: right;">7.8</td>
+<td style="text-align: right;">88.0</td>
+</tr>
+<tr class="even">
+<td>PointMLP</td>
+<td>x, y, z, p, e</td>
+<td style="text-align: right;">87.1</td>
+<td style="text-align: right;">53.5</td>
+<td style="text-align: right;">56.8</td>
+<td style="text-align: right;">51.9</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">90.5</td>
+<td style="text-align: right;">59.5</td>
+<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">87.3</td>
+</tr>
+<tr class="odd">
+<td>PointMLP</td>
+<td>x, y, z, v, e</td>
+<td style="text-align: right;">84.7</td>
+<td style="text-align: right;">49.7</td>
+<td style="text-align: right;">48.7</td>
+<td style="text-align: right;">32.3</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">87.0</td>
+<td style="text-align: right;">41.1</td>
+<td style="text-align: right;">60.1</td>
+<td style="text-align: right;">43.2</td>
+<td style="text-align: right;">84.2</td>
+</tr>
+<tr class="even">
+<td>PointMLP</td>
+<td>x, y, z, p, v, e</td>
+<td style="text-align: right;">89.7</td>
+<td style="text-align: right;">55.7</td>
+<td style="text-align: right;">45.7</td>
+<td style="text-align: right;">39.8</td>
+<td style="text-align: right;">8.3</td>
+<td style="text-align: right;">93.2</td>
+<td style="text-align: right;">57.8</td>
+<td style="text-align: right;">88.6</td>
+<td style="text-align: right;">21.1</td>
+<td style="text-align: right;">90.7</td>
+</tr>
+<tr class="odd">
+<td>Point-NN</td>
+<td>x, y, z, p, v, e</td>
+<td style="text-align: right;">82.1</td>
+<td style="text-align: right;">47.9</td>
+<td style="text-align: right;">41.6</td>
+<td style="text-align: right;">33.4</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">85.6</td>
+<td style="text-align: right;">43.8</td>
+<td style="text-align: right;">78.7</td>
+<td style="text-align: right;">15.6</td>
+<td style="text-align: right;">82.4</td>
+</tr>
+<tr class="even">
+<td>PointNet++</td>
+<td>x, y, z, p, v, e</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">53.2</td>
+<td style="text-align: right;">45.3</td>
+<td style="text-align: right;">40.1</td>
+<td style="text-align: right;">5.2</td>
+<td style="text-align: right;">90.1</td>
+<td style="text-align: right;">53.6</td>
+<td style="text-align: right;">82.9</td>
+<td style="text-align: right;">22.6</td>
+<td style="text-align: right;">85.7</td>
+</tr>
+<tr class="odd">
+<td>Point Transformer</td>
+<td>x, y, z, p, v, e</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">54.4</td>
+<td style="text-align: right;">42.0</td>
+<td style="text-align: right;">37.8</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">92.1</td>
+<td style="text-align: right;">58.1</td>
+<td style="text-align: right;">87.6</td>
+<td style="text-align: right;">20.7</td>
+<td style="text-align: right;">88.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：仅用 x, y, z 的 PointMLP 得最低 PA／mIoU（81.1／38.7）；加入 p、v、e 后达 89.7% PA 与 55.7% mIoU，其中反射功率 p 因指示材质而最有效（PDF 第 9—10 页）。作者同时指出雷达点云稀疏、缺固有语义，分割严重依赖物理属性，且水面杂波会降低精度，需引入杂波去除方法［79］［80］（PDF 第 9 页）。</p>
+<h3 id="图像分割table-viiviii">5.4 图像分割（TABLE VII、VIII）</h3>
+<p>&lt;!– Page 10 –&gt;</p>
+<p>TABLE VII 语义分割（PDF 第 10 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">mIoU</th>
+<th style="text-align: right;">MPA</th>
+<th style="text-align: right;">OA</th>
+<th style="text-align: right;">FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DeepLabv3+</td>
+<td style="text-align: right;">82.6</td>
+<td style="text-align: right;">89.9</td>
+<td style="text-align: right;">95.2</td>
+<td style="text-align: right;">63.7</td>
+</tr>
+<tr class="even">
+<td>HRNet</td>
+<td style="text-align: right;">83.1</td>
+<td style="text-align: right;">91.7</td>
+<td style="text-align: right;">95.3</td>
+<td style="text-align: right;">21.5</td>
+</tr>
+<tr class="odd">
+<td>SegNeXt</td>
+<td style="text-align: right;">85.3</td>
+<td style="text-align: right;">92.8</td>
+<td style="text-align: right;">95.4</td>
+<td style="text-align: right;">24.2</td>
+</tr>
+<tr class="even">
+<td>SegFormer</td>
+<td style="text-align: right;">85.7</td>
+<td style="text-align: right;">93.1</td>
+<td style="text-align: right;">95.4</td>
+<td style="text-align: right;">59.5</td>
+</tr>
+<tr class="odd">
+<td>Mask2Former</td>
+<td style="text-align: right;">86.6</td>
+<td style="text-align: right;">93.9</td>
+<td style="text-align: right;">96.2</td>
+<td style="text-align: right;">6.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>TABLE VIII 实例分割（PDF 第 10 页；“-” 为原文未提供该项）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Box mAP50</th>
+<th style="text-align: right;">Box mAP50-95</th>
+<th style="text-align: right;">Mask mAP50</th>
+<th style="text-align: right;">Mask mAP50-95</th>
+<th style="text-align: right;">FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLACT</td>
+<td style="text-align: right;">75.7</td>
+<td style="text-align: right;">51.2</td>
+<td style="text-align: right;">74.9</td>
+<td style="text-align: right;">37.3</td>
+<td style="text-align: right;">46.3</td>
+</tr>
+<tr class="even">
+<td>SOLO</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">79.5</td>
+<td style="text-align: right;">41.3</td>
+<td style="text-align: right;">16.2</td>
+</tr>
+<tr class="odd">
+<td>YOLOv5-M</td>
+<td style="text-align: right;">80.2</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">79.3</td>
+<td style="text-align: right;">40.1</td>
+<td style="text-align: right;">48.1</td>
+</tr>
+<tr class="even">
+<td>YOLOv8-M</td>
+<td style="text-align: right;">85.9</td>
+<td style="text-align: right;">58.2</td>
+<td style="text-align: right;">79.2</td>
+<td style="text-align: right;">44.8</td>
+<td style="text-align: right;">54.6</td>
+</tr>
+<tr class="odd">
+<td>Mask2Former</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">80.7</td>
+<td style="text-align: right;">45.8</td>
+<td style="text-align: right;">5.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：HRNet 得 83.1% mIoU／91.7% MPA／95.3% OA，SegNeXt 得 95.4% OA，SegFormer 以 85.7% mIoU 居第二，Mask2Former 以 86.6% mIoU 超过 SegFormer 0.9%（PDF 第 9 页）；实例分割中 YOLOv8-M 在 box mAP50 85.9%／mAP50-95 58.2%／54.6 FPS 上取得精度—速度折中，Mask2Former 的 mask mAP50 80.7% 与 mAP50-95 45.8% 最高，CNN 系中 SOLO 的 mask mAP50 79.5% 最高（PDF 第 9 页）。Fig. 8 揭示远距码头模糊、船员—船边界模糊、复杂结构船分割困难、背景建筑误判为船体、低光下船边缘不清或整体缺失等失效（PDF 第 9—10 页）。<strong>需注意</strong>：正文两处称 “four classical models”／“another four models”（PDF 第 7 页）却各列出 5 个模型，且 “DeepLabv3+ obtains the highest FPS among the four models”（PDF 第 9 页）对应 TABLE VII 实含 5 个模型，数量表述不一致，照录并提示。</p>
+<h3 id="全景感知table-ix与数据多样性table-x">5.5 全景感知（TABLE IX）与数据多样性（TABLE X）</h3>
+<p>&lt;!– Page 11 –&gt;</p>
+<p>TABLE IX（PDF 第 11 页）照录（Params 单位 M，C 为图像、R 为单帧 4D 雷达点云）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 7%"/>
+<col style="width: 7%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+<col style="width: 10%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Modalities</th>
+<th style="text-align: right;">Params (M)</th>
+<th style="text-align: right;">OD mAP50</th>
+<th style="text-align: right;">OD mAP50-95</th>
+<th style="text-align: right;">Free-Space OA</th>
+<th style="text-align: right;">Free-Space mIoU</th>
+<th style="text-align: right;">Waterline OA</th>
+<th style="text-align: right;">Waterline mIoU</th>
+<th style="text-align: right;">FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>YOLOP</td>
+<td>C</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">68.0</td>
+<td style="text-align: right;">42.6</td>
+<td style="text-align: right;">99.5</td>
+<td style="text-align: right;">99.0</td>
+<td style="text-align: right;">67.6</td>
+<td style="text-align: right;">72.1</td>
+<td style="text-align: right;">50.5</td>
+</tr>
+<tr class="even">
+<td>HybridNets</td>
+<td>C</td>
+<td style="text-align: right;">12.8</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">49.5</td>
+<td style="text-align: right;">97.2</td>
+<td style="text-align: right;">98.0</td>
+<td style="text-align: right;">65.3</td>
+<td style="text-align: right;">69.8</td>
+<td style="text-align: right;">45.8</td>
+</tr>
+<tr class="odd">
+<td>Achelous-MV-GDF-S0</td>
+<td>C + R</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">81.1</td>
+<td style="text-align: right;">51.0</td>
+<td style="text-align: right;">99.6</td>
+<td style="text-align: right;">99.3</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">65.0</td>
+<td style="text-align: right;">70.3</td>
+</tr>
+<tr class="even">
+<td>Achelous-MV-GDF-S1</td>
+<td>C + R</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: right;">83.5</td>
+<td style="text-align: right;">54.1</td>
+<td style="text-align: right;">99.6</td>
+<td style="text-align: right;">99.4</td>
+<td style="text-align: right;">69.5</td>
+<td style="text-align: right;">68.7</td>
+<td style="text-align: right;">69.6</td>
+</tr>
+<tr class="odd">
+<td>Achelous-MV-GDF-S2</td>
+<td>C + R</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">56.0</td>
+<td style="text-align: right;">99.7</td>
+<td style="text-align: right;">99.6</td>
+<td style="text-align: right;">70.3</td>
+<td style="text-align: right;">72.2</td>
+<td style="text-align: right;">68.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：融合式 Achelous 在检测、自由空间与水线三项任务上整体优于相机式 YOLOP／HybridNets，其中 Achelous-MV-GDF-S2 的检测 mAP50 比 HybridNets 高 15.7%（85.5 对 69.8），但仍低于 TABLE V 中专为检测设计的融合 YOLOv8-M（88.8）（PDF 第 10 页）。讨论指出水面反射与模糊水岸边界使自由空间／水线分割困难：亮斑被误判为可航行区、夜间岸上建筑倒影干扰、小目标易漏、低光下水线被误判为水面存在碰撞风险（PDF 第 10 页，Fig. 9）。</p>
+<p>&lt;!– Page 11 –&gt;</p>
+<p>TABLE X 数据集多样性实验（PDF 第 11 页）照录（“-” 表示无预训练）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Pre-training Dataset</th>
+<th>Evaluation Dataset</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Detection</td>
+<td>-</td>
+<td>WaterScenes</td>
+<td>59.8</td>
+</tr>
+<tr class="even">
+<td>Detection</td>
+<td>SMD</td>
+<td>WaterScenes</td>
+<td>59.9 (0.1↑)</td>
+</tr>
+<tr class="odd">
+<td>Detection</td>
+<td>-</td>
+<td>SMD</td>
+<td>55.8</td>
+</tr>
+<tr class="even">
+<td>Detection</td>
+<td>WaterScenes</td>
+<td>SMD</td>
+<td>61.5 (5.7↑)</td>
+</tr>
+<tr class="odd">
+<td>Segmentation</td>
+<td>-</td>
+<td>WaterScenes</td>
+<td>85.7</td>
+</tr>
+<tr class="even">
+<td>Segmentation</td>
+<td>USVInland</td>
+<td>WaterScenes</td>
+<td>86.1 (0.4↑)</td>
+</tr>
+<tr class="odd">
+<td>Segmentation</td>
+<td>-</td>
+<td>USVInland</td>
+<td>92.5</td>
+</tr>
+<tr class="even">
+<td>Segmentation</td>
+<td>WaterScenes</td>
+<td>USVInland</td>
+<td>98.3 (5.8↑)</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者用 YOLOv8-N 做检测迁移、SegFormer-B0 做分割迁移：以 WaterScenes 预训练在 SMD 上提升 5.7% mAP50，反向仅 0.1%；在 USVInland 上提升 5.8% mIoU，反向 0.4%，据此论证数据集多样性与作为预训练资源的价值（PDF 第 11 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">用于比较恶劣环境下的模态互补。复现时固定任务、数据划分和指标定义。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 11 –&gt;</p>
+<ul>
+<li>为追求<strong>低成本、鲁棒</strong>的雷达—相机方案而<strong>排除了高清 LiDAR</strong>，因此目标检测仅限 2D 标注——稀疏雷达点云无法替代 LiDAR 生成 3D 框标注；雷达数据只作为特征模式辅助相机完成融合式 2D 检测，不能独立承担可靠检测（PDF 第 11—12 页）。</li>
+<li>主要目标是提供水面雷达—相机融合的<strong>基础基线</strong>，因未采用高级融合技术，精度提升可能显得不显著；作者认为更先进的融合算法可带来显著更高精度（PDF 第 12 页）。</li>
+<li>融合方法仍属挑战：即使融合优于纯相机，置信度偏低且仍有漏检；作者建议引入 TransFusion 类跨注意力融合，以及低光增强、水滴去除、雨雾去除等面向水面退化的数据增强（PDF 第 9 页）。</li>
+<li>水面特异性困难尚待解决：镜面反射、水陆边界不清、低光与恶劣天气下的分割失效；需要轻量、实时、多模态多任务架构以适配 USV 边缘芯片（PDF 第 10、12 页）。</li>
+<li>雷达点云稀疏且水面杂波降低分割精度，需专门杂波去除（PDF 第 9 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>出处与年份信息缺失</strong>：期刊／会议、卷期、DOI、出版年、许可协议与下载细节原文未报告，且 2022（采集）／2023（TABLE I）／2024（文件名与参考文献）三种年份口径并存，引用与复现需自行核对（PDF 第 1、3、4、12 页）。</li>
+<li><strong>无 3D 检测能力验证</strong>：既然雷达数据 “不能独立完成可靠检测”（PDF 第 12 页），全文却未给出任何纯雷达检测基线，融合增益中雷达独立贡献未量化（PDF 第 5—8 页）。</li>
+<li><strong>统计严谨性不足</strong>：未报告置信区间、多次运行、随机种子、显著性检验；54,120 帧的 7:2:1 划分是否按序列／场景分组、是否避免相邻帧跨子集泄漏，原文未报告（PDF 第 5 页）。</li>
+<li><strong>类别与条件严重不平衡</strong>：pier 占 60.07%、kayak 仅 0.18%；恶劣光照帧 5,604、恶劣天气帧 10,729，相对 54,120 帧占比有限，却据此得出“全天候”结论，样本代表性需谨慎解读（PDF 第 5 页）。TABLE III 中 Free-Space／Waterline 与 Adverse 列的统计口径混用（PDF 第 5 页）。</li>
+<li><strong>标注质量信息不足</strong>：人工标注 + 专家复核，但标注者人数、标注者间一致性、专家抽检比例、点云标注错误率均原文未报告；作者自己承认投影法初始点标注 “may not always be accurate”（PDF 第 4 页）。</li>
+<li><strong>内部表述不一致</strong>：正文 “the highest among all detectors” 与 TABLE V 数值不符；“four models” 与实际 5 个模型不符（PDF 第 7—9 页）；尺寸阈值在提取正文中显示为 “322／642／1922”（PDF 第 5 页）。以上均为读者判断，非作者结论。</li>
+<li><strong>复现关键信息缺口</strong>：雷达—相机外参／内参标定流程、相机与雷达的确切安装位姿、2 Hz 关键帧抽取的具体选帧规则、GPU 之外的软件版本与训练时长原文未报告（PDF 第 4—5 页）。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>按气象／光照动态切换主导模态</strong>：融合在恶劣光照下把 mAP50 由 74.8% 提至 80.1%（+5.3），最大提升 7.3%（PDF 第 8 页）；提示协同系统可在晴好条件用 UAV 广域可见光／红外俯视，在雾、夜、雨雪与镜头污染时把权重交给水面 4D 雷达节点，形成可解释的模态调度依据。</li>
+<li><strong>雷达物理属性可作为跨平台统一特征</strong>：range／elevation／velocity／power 四通道 REVP 表示及 TABLE IV 的材质／速度差异（PDF 第 5—6 页），说明水面节点的雷达贡献不必依赖图像语义，可与空中视觉目标在统一的距离—速度—方位空间上做关联，降低跨视角外观差异带来的匹配难度。</li>
+<li><strong>时空对齐是可复用的最小基线</strong>：2 Hz 关键帧 + 最近时间戳（容差 0.05 s）+ 内外参投影（PDF 第 4 页）给出了单平台同步范式；但这是 USV 内部同步，空海跨平台还需 GPS 授时、公共坐标系与运动补偿，不能把单机真值直接当作协同真值。</li>
+<li><strong>语义层与条件化检索便于统一态势图</strong>：7 类本体 + 逐帧水道／时段／光照／天气属性（PDF 第 4 页）可按环境条件抽取子集，适合作为协同评测的“按天气／按海域留一”划分依据；自由空间与水线分割（PDF 第 10—11 页）可作为空中俯视几何与水面本视角语义的互补约束，缓解倒影与亮斑误判。</li>
+<li><strong>失效样本是协同价值的核心证据</strong>：镜头水滴致漏检、雷达断连致点云缺失被显式收录（PDF 第 4 页），且 Fig. 6 证明融合能在镜头失效时补检出船员（PDF 第 9 页）；这正是异构平台互为冗余的现实场景。</li>
+<li><strong>边界</strong>：单一 USV 平台、苏州内陆河道与湖泊、无 3D 框与 LiDAR、无长期跟踪、无空中视角（PDF 第 4、11—12 页），尚不能支撑多平台长期航迹关联或空海联合标定验证。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">先核对帧级同步、投影外参和雷达点过滤规则，再按远距、逆光和恶劣天气对参考模型做对照。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 https://waterscenes.github.io 与 https://github.com/WaterScenes/WaterScenes 获取数据与工具包；核对许可协议、下载方式、数据体量（原文未报告，需向作者确认）。</li>
+<li><input disabled="" type="checkbox"/>
+核对传感器：Oculii EAGLE 77GHz（Medium Range，200 m、0.43 m、0.27 m/s、&lt; 1°、110°/45°、15 Hz）、SONY IMX317（1920 × 1080、100°/60°、30 Hz）、GPS（&lt; 2.5 m、&lt; 0.1 m/s、10 Hz）、10 轴 IMU ARHS（0.5° heading、0.1° roll/pitch、50 Hz）；另含 network camera 与 Fig. 3 坐标系（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现采集：2022 年 6—12 月、苏州、river/lake/canal/moat；自主航点与遥控两种控制；daytime/nightfall/night、normal/dim/strong、sunny/overcast/rainy/snowy；含镜头水滴与雷达断连故障样本（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现同步与投影：2 Hz 关键帧、最近时间戳、容差 0.05 s；极坐标 → 图像平面（雷达—相机外参 + 相机内参）；补齐原文未报告的标定流程与外参数值（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标注：7 类 2D 框、free-space 多边形、水线、每帧 4 类属性；点云 range/Doppler/azimuth/elevation/power + 类别与实例 ID；专家基于前视／鸟瞰投影细化；3 帧与 5 帧累积雷达（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现统计：54,120 组数据、202,807 目标、1920 × 1080；TABLE III 各类帧数／目标数与百分比；尺寸四档分布与 20 m 间隔距离分布；TABLE IV 三类属性均值（PDF 第 4—5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现划分与硬件：7:2:1；2 × RTX 3090（DDP）、单卡测 FPS、训练缩放 640 × 640（PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现检测：5 个相机基线（lr 1e-2、cosine、batch 32、Adam wd 5e-4、EMA、混合精度）；REVP 早融合（式 1—4、3×3 池化、K=9 可变形卷积、BN、shuffle attention、动态 α）；单帧与 3 帧雷达；复算 TABLE V（PDF 第 5—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现点云分割：PointMLP／Point-NN／PointNet++／Point Transformer（lr 5e-4、batch 128、AdamW、NLL+focal）；p/v/e 消融；复算 TABLE VI（PDF 第 7、10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现图像分割：语义 5 模型与实例 5 模型（lr 9e-3、batch 32、SGD 0.937、wd 1e-4、dice/focal）；复算 TABLE VII、VIII（PDF 第 7、10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现全景感知：YOLOP、HybridNets、Achelous（MobileViT + GDF + Radar Convolution + 同方差不确定性）；100 + 50 + 50 epochs 分阶段训练；复算 TABLE IX（PDF 第 7、10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现多样性实验：YOLOv8-N 与 SegFormer-B0 的双向预训练迁移，复算 TABLE X（PDF 第 11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现诊断可视化：Fig. 6 镜头失效补检、Fig. 8 分割失效、Fig. 9 反射／水线误判（PDF 第 9—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：置信区间与多随机种子、按序列分组的划分说明、标注者间一致性、纯雷达基线、3D 框评估、融合增益消融、正式出处／年份／许可协议、推理时延与功耗。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

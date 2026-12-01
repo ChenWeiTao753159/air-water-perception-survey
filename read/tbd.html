@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Scalable Hybrid Track-Before-Detect Tracking System: Application to Coastal Maritime Radar Surveillance｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>A Scalable Hybrid Track-Before-Detect Tracking System: Application to Coastal Maritime Radar Surveillance</h1><p class="meta">海岸 Radar 航迹处理 · arXiv · 2025</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2508.16169" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2508.16169" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Despite their theoretical advantages, track-before-detect (TBD) methods remain largely absent from real-world multi-target tracking applications due to their computational complexity and limited scalability. This paper presents a scalable hybrid tracking framework that combines a TBD multitarget tracking algorithm with a detection-based multi-target tracking algorithm for coastal radar surveillance. In particular, the approach uses an integrated existence Poisson histogramprobabilistic multi-hypothesis tracking (IE-PHPMHT)-based TBD module with a conventional Poisson multi-Bernoulli Mixture (PMBM) point tracker. The system processes raw radar data through land clutter suppression, cell-wise detection, and clustering-based feature extraction. High-threshold detections are used to track strong targets via the point tracker, while lowthreshold detections are employed for adaptive birth in the TBD module, enabling early initiation and sustained tracking of weak or ambiguous targets. Validated using real X-band radar data from the Trondheim Fjord, Norway, the approach demonstrates robust multi-target tracking performance in a full-scale application with a large observation area under resource constraints, highlighting its suitability for operational deployment in complex maritime environments needed for coastal surveillance and to support autonomy.</p></details><h3>中文译文</h3><p>Track-Before-Detect 虽有理论优势，但复杂度和扩展性限制其在实际多目标跟踪中的使用。本文为海岸雷达提出可扩展的混合框架，将基于 IE-PHPMHT 的 TBD 与传统 PMBM 点目标跟踪结合。首先抑制陆地杂波，再做按单元检测和聚类特征提取。高阈值检测交给点跟踪器处理强目标，低阈值检测用于在 TBD 模块中自适应生成弱目标，并尽早建立与维持航迹。挪威特隆赫姆峡湾的真实 X 波段试验展示了资源受限和大范围场景中的跟踪能力，为海岸监视及自主系统提供参考。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">海岸监视 Radar 先对弱回波开展 Track-Before-Detect，再用分层跟踪实现多目标管理。</p><p>把“高阈值点检测 → PMBM 点跟踪（管高 SNR 大船）”与“低阈值检测驱动自适应新生 → IE-PHPMHT 检测前跟踪（直接吃未阈值原始雷达图，管低 SNR 弱小目标）”并行融合，首次在真实 X 波段岸基雷达、覆盖挪威特隆赫姆峡湾大范围（最高 2048 × 720 分辨单元）的全尺度外场数据上把 TBD 做到实时（平均 1.06 s／帧 &lt; 2.5 s 雷达更新间隔），且 GOSPA 总误差低于两种 JIPDA 基线（PDF 第 1—2、11 页）。</p>
+<ol type="1">
+<li><strong>首次把多目标 TBD 推到全尺度真实外场</strong>：以“多目标出现／消失 + 大观测区域 + 最高 2048 × 720 分辨单元 + 有限算力”验证 IE-PHPMHT 的实际可部署性，直击“TBD 长期停留于仿真、小分辨单元”的空白（PDF 第 2 页）。</li>
+<li><strong>双阈值混合拓扑</strong>：高阈值点检测交 PMBM、低阈值回波作 TBD 自适应新生，两分支并行且输出取并集，用“强目标轻量跟踪 + 弱目标 TBD”化解 TBD 计算瓶颈（PDF 第 2—3、7 页）。</li>
+<li><strong>轨迹级反馈去重</strong>：PMBM 估计以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m 门控抑制 IE-PHPMHT 的冗余 Bernoulli 新生，既避免重复航迹又降低 TBD 计算量，解释 TABLE IV 中“1.06 s &lt; 1.21 s”的反直觉结果（PDF 第 7、11 页）。</li>
+<li><strong>面向真实雷达的两处工程适配</strong>：离线中位数 + 形态学膨胀的静态陆地掩膜（式 1—3）、以及随距离变化的非均匀杂波空间密度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（Fig. 5），后者被作者认定为基数估计稳定的关键（PDF 第 3、9、11 页）。</li>
+<li><strong>用可比输入做公平对照</strong>：JIPDA-LT／HT 分别复用 IE-PHPMHT 与 PMBM 的阈值，使“低阈值虚警多、高阈值漏检多”的两难被量化，从而把 TBD 的 2 dB／2 km／2 分钟优势落到可复算的数值上（PDF 第 9、11 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">验证包括海岸实采，适合观察弱小船舶回波条件下的跟踪覆盖。应结合检测阈值和背景虚警阅读。</p><p>岸基雷达是海事态势感知（SITAW）体系的核心，提供全天候连续观测，支撑海上安全、关键基础设施防护与自主航行；USV 等自主平台受限于艇载感知，需要可靠的<strong>外部</strong>信息源把船舶轨迹送入自主导航栈（PDF 第 1 页）。</p>
+<p><strong>范式缺陷</strong>：常规 detect-then-track 流水线把阈值化后的点检测送给 MHT／JPDA／RFS 类跟踪器（如 PMBM），“阈值化操作存在固有的信息损失”（PDF 第 1 页）。TBD 直接作用于未阈值数据，用尽全部信息，从而提升灵敏度、更早起始航迹、并能持续跟踪低 RCS 或强杂波中的目标；已有 TBD 基于 RFS、动态规划、粒子滤波、H-PMHT 等，其中 H-PMHT 因计算量相对较低具备实时潜力，IE-PHPMHT [28] 进一步用 Bernoulli 存在性表示处理未知且时变的目标数（PDF 第 1 页）。</p>
+<p><strong>真正的空白</strong>：作者明确指出，绝大多数 TBD 方法“主要在仿真条件下评估”，且“多数情况下局限于少量分辨单元”；尽管仿真显示 TBD 能显著提升检测跟踪性能，“向真实应用的迁移很有限”，根因是多目标、大监视区域下的巨大计算负担（PDF 第 2 页）。此前的真实数据工作也多为单机载雷达单目标分析或定性概念验证（[29]—[34]，PDF 第 1—2 页）。因此本文要同时解决<strong>可扩展性</strong>与<strong>真实场景验证</strong>两件事。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">通过跨时刻积累在弱回波上构造轨迹证据，再由多目标跟踪维护候选和存在状态。</p><p>混合架构含四个模块：地形分割与陆地杂波抑制 → 单元级检测 → 基于聚类的特征提取 → 双分支跟踪 + 轨迹融合（PDF 第 3 页，Fig. 2 框图）。</p>
+<h3 id="地形分割离线中位数掩膜">4.1 地形分割（离线中位数掩膜）</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>陆地等静止强反射会造成大量假检测。定义雷达数据立方 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>Z</mi><mi>K</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，用<strong>离线历史大数据集</strong>按单元取时间中位数得背景参考图 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msup><mi>b</mi><mn>1</mn></msup><mo>,</mo><mi>…</mi><mo>,</mo><msup><mi>b</mi><mi>I</mi></msup><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>（式 1）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mi>i</mi></msup><mo>=</mo><msub><mo>median</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi>K</mi><mrow><mi>t</mi><mi>r</mi><mi>a</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></msub><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><mo>,</mo><mspace width="1.0em"></mspace><mo>∀</mo><mi>i</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>I</mi><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math></p>
+<p>再阈值化为二值掩膜（式 2）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ℓ</mi><mi>i</mi></msup><mo>=</mo><mn>1</mn></mrow></semantics></math> 若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mi>i</mi></msup><mo>&gt;</mo><mi>τ</mi></mrow></semantics></math>，否则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∈</mo><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle></mrow></semantics></math> 为<strong>人工选定</strong>阈值，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ℓ</mi><mi>i</mi></msup><mo>=</mo><mn>1</mn></mrow></semantics></math> 表示陆地、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn></semantics></math> 表示海面（PDF 第 3 页）。因陆地反射会外溢，对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi></semantics></math> 做形态学膨胀（在方位与距离方向各扩指定像素的矩形区域）得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>′</mi></mrow></semantics></math>。</p>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>运行时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>′</mi></mrow></semantics></math> 是静态的，可复用于每个新时刻（式 3）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>k</mi></msub><msup><mi>′</mi><mi>i</mi></msup><mo>=</mo><mn>0</mn></mrow></semantics></math> 若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><msup><mi>′</mi><mi>i</mi></msup><mo>=</mo><mn>1</mn></mrow></semantics></math>，否则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>k</mi></msub><msup><mi>′</mi><mi>i</mi></msup><mo>=</mo><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup></mrow></semantics></math>，得滤波帧 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>k</mi></msub><mi>′</mi></mrow></semantics></math>（PDF 第 4 页）。</p>
+<h3 id="单元级检测sgbd-空间梯度检测器">4.2 单元级检测：SGBD 空间梯度检测器</h3>
+<p>采用作者前作 [37][38] 的 spatial gradient based detector（SGBD），得到二值检测图 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>d</mi><mi>k</mi><mn>1</mn></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>d</mi><mi>k</mi><mi>I</mi></msubsup><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">}</mo><mi>I</mi></msup></mrow></semantics></math>（PDF 第 4 页）。流程为：计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>k</mi></msub></semantics></math> 的空间梯度以突出目标边界 → 施加空间平滑约束正则化、抑制噪声 → 由平滑梯度场计算<strong>散度</strong>，捕获强度快速且一致变化的类目标区域 → 对散度图阈值化得候选检测二值图。该方法是非参数的，无需目标外观先验或杂波统计模型；不同于 CFAR 用绝对强度，SGBD 利用梯度信息，作者引 [37] 称其在低 SNR 目标上更可靠，且在海事雷达常见的重尾／相关杂波下保持低虚警率（PDF 第 4 页）。</p>
+<h3 id="聚类特征提取与双阈值分流">4.3 聚类特征提取与双阈值分流</h3>
+<p>因单目标回波跨多个相邻单元，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>k</mi></msub></semantics></math> 中元素形成空间连贯簇，用 <strong>DBSCAN</strong> 聚类（无需预设目标数 [39]），得到簇中心集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>k</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><msubsup><mi>c</mi><mi>k</mi><mn>1</mn></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>c</mi><mi>k</mi><msubsup><mi>N</mi><mi>k</mi><mi>C</mi></msubsup></msubsup><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>（PDF 第 4 页）。<strong>DBSCAN 的距离阈值与最小点数原文未报告。</strong></p>
+<p>&lt;!– Page 2 –&gt;</p>
+<p><strong>双阈值是整套架构的枢纽</strong>（PDF 第 2—3 页）：高阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>H</mi></msub></semantics></math> 检测经聚类转为点观测，送 PMBM 跟踪高 SNR 目标（渡轮、货船、邮轮）；低阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>L</mi></msub></semantics></math> 回波不直接成点，而是作为 IE-PHPMHT 内<strong>自适应新生</strong>（adaptive birth [35]）的候选位置，用于弱／模糊目标的早期起始。两个跟踪器并行，最终输出取并集（PDF 第 3 页）。</p>
+<h3 id="ie-phpmht检测前跟踪分支">4.4 IE-PHPMHT：检测前跟踪分支</h3>
+<p><strong>动态模型假设</strong>（PDF 第 4 页）：各目标独立演化；每个潜在目标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math> 赋二元存在变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>e</mi><mi>k</mi><mi>m</mi></msubsup><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>（1 为存在），全体记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>k</mi></msub></semantics></math>；新生服从多伯努利出生模型（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 时刻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>M</mi><mi>k</mi><mi>b</mi></msubsup></semantics></math> 个新生、出生概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub></semantics></math>、单目标密度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>）；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></semantics></math> 存在目标以概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>s</mi></msub></semantics></math> 存活并经 Markov 转移密度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="prefix" stretchy="false">|</mo><msubsup><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 演化，或以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>s</mi></msub></mrow></semantics></math> 消亡；预测后假设目标数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>M</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mi>s</mi></msubsup><mo>+</mo><msubsup><mi>M</mi><mi>k</mi><mi>b</mi></msubsup></mrow></semantics></math>。</p>
+<p><strong>测量模型：混合 PPP</strong>（式 4，PDF 第 4 页）：把连续强度量化为直方图计数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>k</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>n</mi><mi>k</mi><mn>1</mn></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>n</mi><mi>k</mi><mi>I</mi></msubsup><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup></semantics></math> 为落入单元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> 的测量数。泊松点过程（PPP）强度为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><msub><mi>X</mi><mi>k</mi></msub><mo>,</mo><msub><mi>Λ</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mi>λ</mi><mi>k</mi><mn>0</mn></msubsup><msub><mi>p</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>M</mi><mi>k</mi></msub></munderover><msubsup><mi>λ</mi><mi>k</mi><mi>m</mi></msubsup><msub><mi>p</mi><mi>m</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><mspace width="0.167em"></mspace><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℝ</mi></mstyle><msub><mi>n</mi><mi>y</mi></msub></msup></mrow></semantics></math> 为测量位置，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为杂波空间密度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>m</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="prefix" stretchy="false">|</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为目标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math> 的已知空间影响函数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Λ</mi><mi>k</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>λ</mi><mi>k</mi><mn>0</mn></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>λ</mi><mi>k</mi><msub><mi>M</mi><mi>k</mi></msub></msubsup><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math> 为泊松率向量。对单元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub></semantics></math> 积分得该单元的泊松率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mi>k</mi><mi>i</mi></msubsup><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>k</mi></msub><mo>,</mo><msub><mi>Λ</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 5），由独立 PPP 叠加仍为 Poisson 得单元计数分布（式 6）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msubsup><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mi>k</mi><mi>i</mi></msubsup></mrow></msup><mo form="prefix" stretchy="false">(</mo><msubsup><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mi>k</mi><mi>i</mi></msubsup><msup><mo form="postfix" stretchy="false">)</mo><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup></msup><mi>/</mi><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup><mi>!</mi></mrow></semantics></math>（PDF 第 4—5 页）。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>量化只是建模手段</strong>（式 7，PDF 第 5 页）：雷达给的是连续强度图而非计数直方图，H-PMHT 把强度视作“无穷小量化的极限”。引入任意量子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℏ</mi><mn>2</mn></msup></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup><mo>=</mo><mo form="prefix" stretchy="false">⌊</mo><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><mi>/</mi><msup><mi>ℏ</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">⌋</mo><mo>=</mo><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><mi>/</mi><msup><mi>ℏ</mi><mn>2</mn></msup><mo>−</mo><mi>ϵ</mi></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>ϵ</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math>），则</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>lim</mo><mrow><msup><mi>ℏ</mi><mn>2</mn></msup><mo>→</mo><mn>0</mn></mrow></munder><msup><mi>ℏ</mi><mn>2</mn></msup><msubsup><mi>n</mi><mi>k</mi><mi>i</mi></msubsup><mo>=</mo><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>lim</mo><mrow><msup><mi>ℏ</mi><mn>2</mn></msup><mo>→</mo><mn>0</mn></mrow></munder><msup><mi>ℏ</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">∥</mo><msub><mi>N</mi><mi>k</mi></msub><msub><mo form="postfix" stretchy="false">∥</mo><mn>1</mn></msub><mo>=</mo><mo form="postfix" stretchy="false">∥</mo><msub><mi>Z</mi><mi>k</mi></msub><msub><mo form="postfix" stretchy="false">∥</mo><mn>1</mn></msub></mrow></semantics></math></p>
+<p>故算法可直接作用于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>k</mi></msub></semantics></math> 而无需显式量化。</p>
+<p><strong>EM 求 MAP</strong>（PDF 第 5—6 页）：观测数据是不完全的，隐变量有两类——测量来自哪个分量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math>、以及测量在单元内的精确位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi></semantics></math>。引入辅助变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>k</mi></msub><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>M</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>k</mi><mi>i</mi></msubsup><mo>∈</mo><msub><mi>A</mi><mi>i</mi></msub></mrow></semantics></math>（式 8—10），完全数据似然分解为状态先验、泊松率先验、计数似然与缺失数据似然之积（式 13）。EM 第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi></semantics></math> 轮最大化条件期望辅助函数（式 11—12），并拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>L</mi><mrow><mi>k</mi><mo>,</mo><mi>Λ</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup></semantics></math>（式 14—15，给出各分量的期望测量计数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>n</mi><mo accent="true">‾</mo></mover><mi>k</mi><mi>m</mi></msubsup></semantics></math>）与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>L</mi><mrow><mi>k</mi><mo>,</mo><mi>X</mi></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup></semantics></math>（式 16）。</p>
+<p><strong>M 步的 Kalman 等价形式</strong>：线性高斯下（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>m</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="prefix" stretchy="false">|</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>;</mo><mi>H</mi><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo>,</mo><mi>R</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>），最大化等价于用<strong>合成测量</strong>做 Kalman 滤波（式 17—18，PDF 第 6 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>z</mi><mo accent="true">̃</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><mfrac><mn>1</mn><msubsup><mover><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><msub><mo>∫</mo><msub><mi>A</mi><mi>i</mi></msub></msub><mi>y</mi><mspace width="0.167em"></mspace><msubsup><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="prefix" stretchy="false">|</mo><msubsup><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mover><mi>R</mi><mo accent="true">̃</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><mi>R</mi><msup><mrow><mo form="prefix" stretchy="true">[</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup><mfrac><mrow><msubsup><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup><msub><mo>∫</mo><msub><mi>A</mi><mi>i</mi></msub></msub><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>m</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="prefix" stretchy="false">|</mo><msubsup><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>y</mi></mrow><msubsup><mover><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mo accent="true">̂</mo></mover><mi>k</mi><mi>i</mi></msubsup></mfrac><mo form="postfix" stretchy="true">]</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mi>k</mi><mi>i</mi></msubsup></semantics></math> 为单元强度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 建模目标展布，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mover><mi>ν</mi><mo accent="true">‾</mo></mover><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup></semantics></math> 为目标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math> 的期望总贡献。泊松率用 Gamma 先验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>λ</mi><mi>k</mi><mi>m</mi></msubsup><mo>;</mo><msubsup><mi>α</mi><mi>k</mi><mi>m</mi></msubsup><mo>,</mo><msubsup><mi>β</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 与 Poisson 似然共轭，后验仍为 Gamma，形状／率参数更新为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>a</mi><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><msubsup><mi>α</mi><mi>k</mi><mi>m</mi></msubsup><mo>+</mo><msubsup><mover><mi>n</mi><mo accent="true">‾</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo>,</mo><mspace width="0.222em"></mspace><msubsup><mi>b</mi><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><msubsup><mi>β</mi><mi>k</mi><mi>m</mi></msubsup><mo>+</mo><mn>1</mn></mrow></semantics></math>，MAP 估计为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>a</mi><mi>k</mi><mi>m</mi></msubsup><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msubsup><mi>b</mi><mi>k</mi><mi>m</mi></msubsup></mrow></semantics></math>（式 19）。迭代至辅助函数收敛或达到固定 EM 迭代数（<strong>固定迭代数原文未报告</strong>）。</p>
+<p><strong>存在概率恢复</strong>（式 20—21，PDF 第 6 页）：EM 后需判定目标是否存在，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>e</mi><mi>k</mi><mi>m</mi></msubsup><mo>=</mo><mn>1</mn><mo form="prefix" stretchy="false">|</mo><msubsup><mi>λ</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。存在时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 先验为 Gamma，不存在时为指数分布 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mo>;</mo><msubsup><mi>γ</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，用 Bayes 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>m</mi></msubsup></semantics></math> 处求值；由于对存在变量边缘化，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>λ</mi><mi>k</mi><mi>m</mi></msubsup></semantics></math> 的先验变成 Gamma 与指数的<strong>混合</strong>（式 21）。为保留闭式 EM，作者在预测与更新之间用最小化 Kullback–Leibler 散度（KLD）的单个 Gamma 分布近似该混合——明确说明“混合合并不属于 EM”（PDF 第 6 页）。</p>
+<h3 id="pmbm点跟踪分支">4.5 PMBM：点跟踪分支</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>PMBM [12][13] 是检测型测量模型下的贝叶斯多目标滤波，与 JPDA／MHT 有形式化联系（PDF 第 6 页）。<strong>模型假设</strong>（PDF 第 6 页）：新生为强度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>μ</mi><mi>k</mi><mi>b</mi></msubsup></semantics></math> 的 PPP；已有目标以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>s</mi></msub></semantics></math> 存活并转移、否则消亡；目标以概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>d</mi></msub></semantics></math> 被检测并产生似然 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="prefix" stretchy="false">|</mo><msub><mi>x</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 的量测；杂波为强度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>c</mi></msub></semantics></math> 的 PPP；<strong>每个量测至多来自一个目标</strong>；用 gating 与 pruning 抑制假设组合爆炸。</p>
+<p>后验密度为 PPP 与 MBM 的卷积（式 22，PDF 第 6—7 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>k</mi><mi>′</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><msubsup><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow><mi>u</mi></msubsup><mo>⊎</mo><msubsup><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow><mi>d</mi></msubsup><mo>=</mo><msub><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow></msub></mrow></munder><msubsup><mi>f</mi><mrow><mi>k</mi><mi>′</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi></mrow><mi>P</mi></msubsup><mo form="prefix" stretchy="false">(</mo><msubsup><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow><mi>u</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><msubsup><mi>f</mi><mrow><mi>k</mi><mi>′</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi></mrow><mrow><mi>M</mi><mi>B</mi><mi>M</mi></mrow></msubsup><mo form="prefix" stretchy="false">(</mo><msubsup><mi>X</mi><mrow><mi>k</mi><mi>′</mi></mrow><mi>d</mi></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p>PPP 分量（式 23）表示尚未被检测到的目标，MBM 分量（式 24）是各全局数据关联假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>∈</mo><msub><mi>J</mi><mrow><mi>k</mi><mi>′</mi><mo form="prefix" stretchy="false">|</mo><mi>k</mi></mrow></msub></mrow></semantics></math> 下多伯努利分布的加权混合（权重和为 1）；每个 Bernoulli 分量（式 25）由存在概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup></semantics></math> 与单目标空间密度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup></semantics></math> 刻画，高斯实现下为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>;</mo><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mrow><mo form="prefix" stretchy="false">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup><mo>,</mo><msup><mi>P</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，全部参数集见式 26（PDF 第 7 页）。预测与更新递归见 [13]。</p>
+<h3 id="轨迹融合与输出">4.6 轨迹融合与输出</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p><strong>关键去重机制</strong>：IE-PHPMHT 在自适应新生阶段做门控——若新候选出生位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>k</mi><mi>b</mi></msubsup></semantics></math> 与任一 PMBM 估计位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>P</mi><mi>M</mi><mi>B</mi><mi>M</mi></mrow></msubsup></semantics></math> 的欧氏距离满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="postfix" stretchy="false">∥</mo><msubsup><mi>p</mi><mi>k</mi><mi>b</mi></msubsup><mo>−</mo><msubsup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>P</mi><mi>M</mi><mi>B</mi><mi>M</mi></mrow></msubsup><mo form="postfix" stretchy="false">∥</mo><mo>≤</mo><mi>ε</mi></mrow></semantics></math>，则<strong>不新增 Bernoulli 分量</strong>。本文取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m，作者称其为“防止冗余起始”与“保留对空间上独立的低 SNR 目标灵敏度”之间的实用折中（PDF 第 7 页）。最终状态估计为两分支并集（式 27）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><msubsup><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>P</mi><mi>M</mi><mi>B</mi><mi>M</mi></mrow></msubsup><mo>∪</mo><msubsup><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>T</mi><mi>B</mi><mi>D</mi></mrow></msubsup></mrow></semantics></math></p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">验证包含 2025 年 3 月采集的海岸外场数据，展示弱船舶目标的航迹结果。</p><h3 id="实验性质系统与真值">5.1 实验性质、系统与真值</h3>
+<p><strong>性质判定</strong>：本文是<strong>真实外场实验（field test）+ 真实数据离线评测</strong>——作者把“通过部署外场测试、处理连续雷达数据、用 GNSS 与 AIS 真值做性能评估的全尺度验证”列为第三项贡献（PDF 第 2 页）；<strong>原文未报告任何仿真实验</strong>，且作者恰恰以此前 TBD 依赖仿真为批评对象。需注意 TABLE／Fig. 结果是对采集序列的离线处理，<strong>机载／岸基在线闭环连续运行的长期稳定性原文未报告</strong>。</p>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>雷达为岸基固定式固态脉冲压缩 X 波段海事雷达，旋转缝隙波导天线，发射线性调频脉冲。TABLE I（PDF 第 8 页）规格照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>频率</td>
+<td>9.41 GHz</td>
+</tr>
+<tr class="even">
+<td>带宽</td>
+<td>5.8 MHz</td>
+</tr>
+<tr class="odd">
+<td>天线类型／长度</td>
+<td>旋转缝隙波导（8 ft.）</td>
+</tr>
+<tr class="even">
+<td>方位 3 dB 孔径</td>
+<td>≈ 1（原文该格数值后的单位符号排版缺失）</td>
+</tr>
+<tr class="odd">
+<td>俯仰 3 dB 孔径</td>
+<td>≈ 20°</td>
+</tr>
+<tr class="even">
+<td>极化</td>
+<td>水平</td>
+</tr>
+<tr class="odd">
+<td>增益</td>
+<td>32 dBi</td>
+</tr>
+<tr class="even">
+<td>发射功率</td>
+<td>600 W（峰值）／≈ 12 W（平均）</td>
+</tr>
+<tr class="odd">
+<td>天线转速</td>
+<td>24 RPM</td>
+</tr>
+<tr class="even">
+<td>脉冲重复频率</td>
+<td>2.5 kHz</td>
+</tr>
+<tr class="odd">
+<td>距离单元数</td>
+<td>2048</td>
+</tr>
+<tr class="even">
+<td>方位单元数</td>
+<td>720</td>
+</tr>
+<tr class="odd">
+<td>探测距离</td>
+<td>13.32 km</td>
+</tr>
+<tr class="even">
+<td>角扇区</td>
+<td>220°</td>
+</tr>
+<tr class="odd">
+<td>雷达海拔高度</td>
+<td>≈ 15 m</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>目标船与真值</strong>（PDF 第 7—8 页）：实验用两艘自备目标船 “Elly” 与 “Pioner”；<strong>Pioner 被特意选为低 RCS 目标</strong>——长约 4.7 m、低剖面船体贴近海面、介电材料建造，主要 RCS 贡献来自两名操作员与舷外机，<strong>精确 RCS 值原文未报告</strong>（作者称难以确定）。真值有两源：两艘目标船装 GNSS 收发机；记录观测区内所有船舶的 AIS。作者明确列出两条假设：“报告位置准确且无误差”且“真值中出现的船舶即监视区内的全部船舶”；因 AIS／GNSS 记录间隔与雷达帧不对齐，用<strong>线性插值</strong>把真值同步到雷达时刻（PDF 第 8 页）。</p>
+<p>&lt;!– Page 8 –&gt;</p>
+<p><strong>外场条件与数据规模</strong>：观测区另有静止渔船 Viking、东向西航行的帆船 Erian、Flakk–Rørvik 航线上的汽车渡轮 Munken 与 Lagatun、自东向西行的货船 Wilson Gdynia、离港并接近 Wilson Gdynia 的引航船 LOS 098；风速约 4—6 m/s，南—东南风；数据于 <strong>2025 年 3 月 21 日</strong>采集，共 <strong>250 帧</strong>原始距离—方位图（2048 距离单元覆盖 13.32 km、720 方位单元覆盖 220°）；地形分割后仅处理距离单元 190—1900、方位单元 100—610（PDF 第 8 页）。这与 TABLE IV 处的“处理帧分辨率 511 × 1711 cells”一致（1711 = 1900−190+1，511 = 610−100+1，PDF 第 11 页）。</p>
+<h3 id="模型与参数">5.2 模型与参数</h3>
+<p><strong>运动模型</strong>（式 28，PDF 第 8 页）：近匀速（CV）线性高斯，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="prefix" stretchy="false">|</mo><msubsup><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo>;</mo><mi>F</mi><msubsup><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mo>,</mo><mi>Q</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msub><mi>I</mi><mn>2</mn></msub><mo>⊗</mo><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><mn>1</mn></mtd><mtd columnalign="center"><mi>T</mi></mtd></mtr><mtr><mtd columnalign="center"><mn>0</mn></mtd><mtd columnalign="center"><mn>1</mn></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mo>=</mo><mi>q</mi><mspace width="0.167em"></mspace><msub><mi>I</mi><mn>2</mn></msub><mo>⊗</mo><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msup><mi>T</mi><mn>3</mn></msup><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center"><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center"><msup><mi>T</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center"><mi>T</mi></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>2</mn></msub></semantics></math> 为 2×2 单位阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊗</mo></semantics></math> 为 Kronecker 积，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 为过程噪声强度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2.5</mn></mrow></semantics></math> s 为采样间隔。<strong>注意原文存在不一致</strong>：正文式 28 处写 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.5</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math>（PDF 第 8 页），而 TABLE II 的 Common Parameters 写 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.01</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math>（PDF 第 9 页），复现时需澄清。量测为极坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（式 29）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>x</mi><mi>k</mi><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msqrt><mrow><mo form="prefix" stretchy="false">(</mo><msubsup><mi>p</mi><mrow><mi>x</mi><mo>,</mo><mi>k</mi></mrow><mi>m</mi></msubsup><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>p</mi><mrow><mi>y</mi><mo>,</mo><mi>k</mi></mrow><mi>m</mi></msubsup><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt><mo>,</mo><mspace width="0.222em"></mspace><mo>arctan</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>p</mi><mrow><mi>y</mi><mo>,</mo><mi>k</mi></mrow><mi>m</mi></msubsup><mi>/</mi><msubsup><mi>p</mi><mrow><mi>x</mi><mo>,</mo><mi>k</mi></mrow><mi>m</mi></msubsup><mo form="postfix" stretchy="false">)</mo><msup><mo form="postfix" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>σ</mi><mi>r</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mi>θ</mi><mn>2</mn></msubsup><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p><strong>TABLE II 调参</strong>（PDF 第 9 页，照录）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>分组</th>
+<th>参数</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>公共</td>
+<td>采样间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi></semantics></math></td>
+<td>2.5 s</td>
+</tr>
+<tr class="even">
+<td>公共</td>
+<td>过程噪声强度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math></td>
+<td>0.01 m² s⁻³</td>
+</tr>
+<tr class="odd">
+<td>公共</td>
+<td>存在终止阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>d</mi></msub></semantics></math></td>
+<td>10⁻³</td>
+</tr>
+<tr class="even">
+<td>IE-PHPMHT</td>
+<td>目标展布 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>r</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>θ</mi></msub></mrow></semantics></math></td>
+<td>37.5 m、1（原文该格数值后单位符号排版缺失）</td>
+</tr>
+<tr class="odd">
+<td>IE-PHPMHT</td>
+<td>Gamma 先验形状／率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi></mrow></semantics></math></td>
+<td>20、1</td>
+</tr>
+<tr class="even">
+<td>IE-PHPMHT</td>
+<td>指数先验率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi></semantics></math></td>
+<td>500</td>
+</tr>
+<tr class="odd">
+<td>IE-PHPMHT</td>
+<td>存活概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>s</mi></msub></semantics></math>／出生概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub></semantics></math></td>
+<td>0.95／10⁻⁴</td>
+</tr>
+<tr class="even">
+<td>IE-PHPMHT</td>
+<td>存在确认阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>c</mi></msub></semantics></math></td>
+<td>0.5</td>
+</tr>
+<tr class="odd">
+<td>IE-PHPMHT</td>
+<td>自适应新生检测阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>L</mi></msub></semantics></math></td>
+<td>0.12</td>
+</tr>
+<tr class="even">
+<td>IE-PHPMHT</td>
+<td>与 PMBM 邻近门限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi></semantics></math></td>
+<td>100 m</td>
+</tr>
+<tr class="odd">
+<td>PMBM</td>
+<td>检测阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>H</mi></msub></semantics></math></td>
+<td>0.9</td>
+</tr>
+<tr class="even">
+<td>PMBM</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>s</mi></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>d</mi></msub></semantics></math></td>
+<td>0.999／0.9</td>
+</tr>
+<tr class="odd">
+<td>PMBM</td>
+<td>杂波强度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>c</mi></msub></semantics></math>／新生权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>b</mi></msub></semantics></math></td>
+<td>10⁻⁶ m⁻²／0.1</td>
+</tr>
+<tr class="even">
+<td>PMBM</td>
+<td>Bernoulli／Poisson 剪枝阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>B</mi><mi>p</mi></mrow></msub><mo>,</mo><msub><mi>t</mi><mrow><mi>P</mi><mi>p</mi></mrow></msub></mrow></semantics></math></td>
+<td>10⁻⁴／10⁻⁵</td>
+</tr>
+<tr class="odd">
+<td>PMBM</td>
+<td>存在估计阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>e</mi></msub></semantics></math>／门控 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi></semantics></math>／最大假设数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></semantics></math></td>
+<td>0.5／30／200</td>
+</tr>
+<tr class="even">
+<td>JIPDA</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>H</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>L</mi></msub></mrow></semantics></math></td>
+<td>0.9、0.12</td>
+</tr>
+<tr class="odd">
+<td>JIPDA</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>c</mi></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>d</mi></msub></semantics></math></td>
+<td>10⁻⁶ m⁻²／0.9</td>
+</tr>
+<tr class="even">
+<td>JIPDA</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>c</mi></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></semantics></math></td>
+<td>0.5、0.99／30／200</td>
+</tr>
+</tbody>
+</table></div>
+<p>PMBM 复杂度管理：门控（阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi></semantics></math>）内量测参与、Murty 算法选最优假设、按权重保留 top 全局假设、剪掉存在概率低于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>B</mi><mi>p</mi></mrow></msub></semantics></math> 或不在保留假设中的 Bernoulli 分量及权重低于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>P</mi><mi>p</mi></mrow></msub></semantics></math> 的 Poisson 密度、总假设数限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></semantics></math>；估计策略取“最高权重全局假设中存在概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><msub><mi>t</mi><mi>e</mi></msub></mrow></semantics></math> 的 Bernoulli 分量”（PDF 第 9 页）。</p>
+<p><strong>一处重要建模改动</strong>：常规 H-PMHT 把杂波空间密度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 设为全区域均匀，但本文发现雷达与电波传播特性使<strong>近距海面杂波更强</strong>，故改用随距离变化的空间杂波密度（Fig. 5，PDF 第 9 页）。后文 Fig. 8 把目标基数估计的稳定性归因于此。</p>
+<p><strong>对比方法</strong>：PMBM+IE-PHPMHT 与两种点基 JIPDA [45] 变体比较——JIPDA-LT 用低阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>L</mi></msub><mo>=</mo><mn>0.12</mn></mrow></semantics></math>（与 IE-PHPMHT 自适应新生阈值一致），JIPDA-HT 用高阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>H</mi></msub><mo>=</mo><mn>0.9</mn></mrow></semantics></math>（与 PMBM 点测量提取阈值一致），以保证输入可比（PDF 第 9 页）。评价指标为 GOSPA [46]，参数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>p</mi><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>c</mi><mo>=</mo><mn>350</mn></mrow></semantics></math> m，并分解为定位、漏检、虚警三项（PDF 第 10 页）。</p>
+<h3 id="主结果">5.3 主结果</h3>
+<p><strong>定性（Fig. 6，PDF 第 10 页）</strong>：融合输出中，PMBM（黄）主要跟踪两艘汽车渡轮、货船、帆船、静止渔船等高 RCS 目标，以及另外两艘<strong>无 AIS</strong> 的静止渔船；IE-PHPMHT（红）负责低 RCS 目标，当这类目标靠近雷达、RCS 超过高阈值时由 PMBM 接管；FoV 中央另有一艘无 AIS 渔船由 IE-PHPMHT 检出；东部边缘 IE-PHPMHT 起始的一条轨迹“很可能是一架飞机”（高速且靠近机场）；融合结果含 <strong>2 条持续 2 个时间步的假轨迹</strong>。JIPDA-LT 虽跟踪到多数目标，但低 SNR 轨迹连续性略差、“Pioner” 起始更晚，且低阈值带来大量短寿命杂波轨迹；JIPDA-HT 无杂波错轨，但 “Pioner” 与 “Viking” 全程未被检测／跟踪，“Elly” 与 “LOS 098” 仅在近距被可靠跟踪。</p>
+<p><strong>定量（TABLE III，全时段平均 GOSPA，PDF 第 11 页）</strong>：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">Total ↓</th>
+<th style="text-align: right;">Localisation ↓</th>
+<th style="text-align: right;">Missed ↓</th>
+<th style="text-align: right;">False ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>PMBM+IE-PHPMHT</strong></td>
+<td style="text-align: right;"><strong>550.86</strong></td>
+<td style="text-align: right;">299.03</td>
+<td style="text-align: right;"><strong>102.30</strong></td>
+<td style="text-align: right;">418.18</td>
+</tr>
+<tr class="even">
+<td>JIPDA-LT</td>
+<td style="text-align: right;">621.11</td>
+<td style="text-align: right;">299.63</td>
+<td style="text-align: right;">240.24</td>
+<td style="text-align: right;">466.98</td>
+</tr>
+<tr class="odd">
+<td>JIPDA-HT</td>
+<td style="text-align: right;">606.51</td>
+<td style="text-align: right;"><strong>270.33</strong></td>
+<td style="text-align: right;">477.18</td>
+<td style="text-align: right;"><strong>250.41</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>（GOSPA 取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>α</mi><mo>=</mo><mn>2</mn></mrow></semantics></math>，Total 为各分量按幂次组合后的误差，非三项算术和；原文 TABLE III 数值照录，PDF 第 11 页。）结论：混合法总 GOSPA 最低，JIPDA-LT 次之，JIPDA-HT 最高；三者定位误差相当，作者归因于雷达分辨率、数字化、预处理与真值插值失配，而非跟踪器精度差异；混合法漏检误差显著更优，<strong>约三分之二实验时长无漏检</strong>；JIPDA-HT 因高阈值取得最低虚警误差，混合法次之，JIPDA-LT 最高（PDF 第 10 页）。作者特别提醒：GOSPA 基于 AIS/GNSS 真值，可能排除部分真实目标，“从而抬高各方法检测此类目标时的虚警误差”（PDF 第 10 页）。</p>
+<p>&lt;!– Page 11 –&gt;</p>
+<p><strong>目标基数（Fig. 8，PDF 第 11 页）</strong>：该分析额外纳入现场<strong>目视确认</strong>但未记入 AIS/GNSS 日志的目标（仅计数量，不需精确位置）。混合法从时间步 70 起正确估计目标数，仅 4 次短暂虚警／漏检（后者归因于推测的飞机）；作者把基数的稳定准确归因于 IE-PHPMHT 采用的距离相关杂波分布。JIPDA-LT 倾向低估目标数且全程波动明显（源于假轨迹与轨迹碎片化）。</p>
+<p><strong>低 SNR 检测能力（Fig. 9，PDF 第 11 页）</strong>——本文最具说服力的单项结果：低可观测目标 “Pioner” 自时间步 1 从约 <strong>9 km</strong> 外向雷达运动。IE-PHPMHT 在<strong>时间步 99</strong> 成功检测并建航；JIPDA-LT 直到<strong>时间步 151</strong> 才建立一致轨迹（时间步 110 附近有短暂航段但未维持）。可靠跟踪所需近似 SNR 为 IE-PHPMHT 约 <strong>8 dB</strong>、JIPDA-LT 约 <strong>10 dB</strong>；这 <strong>2 dB 灵敏度增益使 TBD 提前约 2 分钟建航、对应约 2 km 的距离优势</strong>（PDF 第 11 页）。</p>
+<p><strong>计算复杂度与消融（TABLE IV，PDF 第 11 页）</strong>：处理帧为 511 × 1711 单元，平均每时间步运行时间（单位 s）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">Time (s) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PMBM</td>
+<td style="text-align: right;">0.14</td>
+</tr>
+<tr class="even">
+<td>IE-PHPMHT（单独）</td>
+<td style="text-align: right;">1.21</td>
+</tr>
+<tr class="odd">
+<td><strong>PMBM+IE-PHPMHT</strong></td>
+<td style="text-align: right;"><strong>1.06</strong></td>
+</tr>
+<tr class="even">
+<td>JIPDA-LT</td>
+<td style="text-align: right;">0.28</td>
+</tr>
+<tr class="odd">
+<td>JIPDA-HT</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+</tbody>
+</table></div>
+<p>PMBM 与 JIPDA-HT 因高阈值点测量少而开销最低；降阈值使 JIPDA-LT 变慢；IE-PHPMHT 直接处理全图故单独最慢。但<strong>混合后 IE-PHPMHT 的运行时间反而下降</strong>——因 PMBM 反馈减少了需处理的 Bernoulli 分量数，而 PMBM 自身额外负担较小，故总耗时 1.06 s 低于单独 TBD 的 1.21 s。相对雷达 <strong>2.5 s</strong> 更新间隔，作者据此判定系统满足实时处理要求（PDF 第 11 页）。<strong>运行硬件（CPU/GPU 型号、内存）原文未报告</strong>。</p>
+<p><strong>结论与未来工作</strong>（PDF 第 12 页）：作者总结已在真实 X 波段数据上完成整条信号处理链的全尺度实现，证明大规模 TBD 可满足实时要求，混合跟踪器在整场实验中维持高／低 RCS 目标的连续跟踪，并以 GOSPA 量化了“检测性能更优且假轨迹数低”。未来三项：探索其它混合拓扑 [47]；在比轨迹级更深的层次（例如 <strong>Bernoulli 分量</strong>）共享 PMBM 与 TBD 之间的信息；扩展到多传感器应用以扩大覆盖、缓解遮蔽效应。致谢中提到 SINTEF Ocean AS 与 Eelume AS 提供船只、三人协助操船（PDF 第 12 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">可为边缘低信噪比场景设置 Radar-only 基线。应分别记录航迹覆盖和虚警。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 12 –&gt;</p>
+<ul>
+<li>当前两分支仅做<strong>轨迹级</strong>信息交互，未来需在更深层次（如 Bernoulli 分量）共享（PDF 第 12 页）。</li>
+<li>单一传感器：未来需多传感器扩展以扩大覆盖并缓解遮蔽（PDF 第 12 页）；其它混合拓扑亦未探索（PDF 第 12 页）。</li>
+<li>真值被假设为“位置准确无误差”且“包含区域内全部船舶”（PDF 第 8 页）；作者自己指出 AIS/GNSS 可能排除部分目标，从而抬高虚警误差（PDF 第 10 页）。</li>
+<li>低 RCS 目标 “Pioner” 的<strong>精确 RCS 无法给定</strong>（PDF 第 7 页）。</li>
+<li>存在概率恢复须用最小化 KLD 的单个 Gamma 近似“Gamma + 指数”混合先验，属显式近似（PDF 第 6 页）；陆地掩膜阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi></semantics></math> 与邻近门限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m 均为人工／实用折中（PDF 第 3、7 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>出版与依赖风险</strong>：期刊／会议、卷期、DOI、年份、代码与许可协议原文均未报告；核心算法 IE-PHPMHT [28] 在本文写作时“currently under review”（PDF 第 12 页），复现须依赖另一份 arXiv 预印本。</li>
+<li><strong>外场覆盖单薄</strong>：单日（2025-03-21）、单站岸基雷达、单一峡湾、250 帧、风速 4—6 m/s 单一海况；<strong>不同海况／天气／昼夜／季节的泛化原文未报告</strong>；场内约 8—10 艘船，未覆盖高密度、交叉会遇、密集编队等难例。</li>
+<li><strong>真值不完备对评测有系统影响</strong>：文中明确存在 3 艘无 AIS 渔船与 1 条疑似飞机轨迹（PDF 第 10 页），GNSS 仅装于两艘目标船；这些真实目标在 GOSPA 中会被计为“虚警”，混合法因检测能力更强反而可能受罚。Fig. 8 用“目视确认”补基数但无精确位置，属人工补救，未报告不确定度。</li>
+<li><strong>参数复现障碍</strong>：正文式 28 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.5</mn></mrow></semantics></math> 与 TABLE II 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.01</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math> <strong>互相矛盾</strong>（PDF 第 8 vs 第 9 页）；SGBD 阈值化参数、DBSCAN 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi></semantics></math>/minPts、EM 固定迭代数、陆地掩膜 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi></semantics></math>、形态学膨胀尺寸、Fig. 5 距离相关杂波密度的具体函数形式<strong>原文均未报告</strong>；大量手调阈值未给出敏感性分析或调参协议。</li>
+<li><strong>消融不成体系</strong>：TABLE IV 只是运行时间对比，JIPDA-LT/HT 是输入阈值对照而非模块消融；“有／无 PMBM 反馈”、“均匀 vs 距离相关杂波”（仅 Fig. 8 定性归因）、“有／无地形分割”、“有／无 SGBD”的<strong>量化消融原文未报告</strong>。</li>
+<li><strong>实时性论证不完整</strong>：未报告运行硬件配置，1.06 s 为平均值，峰值／最坏情况耗时、内存占用、250 帧以外的长时连续运行稳定性、以及 2.5 s 更新间隔下的调度余量分布均未报告。</li>
+<li><strong>对比面偏窄</strong>：仅与 JIPDA 两种阈值比较，未与“单独 PMBM”、其它 TBD（动态规划／粒子滤波／多伯努利 TBD）或学习型方法对比；GOSPA 截断参数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>350</mn></mrow></semantics></math> m、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>p</mi><mo>=</mo><mn>2</mn></mrow></semantics></math> 的选取依据未论证；未报告置信区间或显著性检验。</li>
+<li><strong>实验性质边界</strong>：作者刻意不做仿真（作为对领域现状的批评），但也意味着缺少受控变量（SNR、杂波强度、目标密度）的定量分析；“field test”实为外场采集 + 离线处理，<strong>在线闭环部署与下游自主导航栈的联调原文未报告</strong>。</li>
+<li>以上为读者基于原文的判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>“强目标轻量、弱目标重算”的分层算力调度</strong>：双阈值把高 SNR 目标交给 O(点测量) 的 PMBM、低 SNR 目标交给吃全图的 TBD（PDF 第 2—3 页），可直接迁移到空海协同的异构算力分配——空中平台／岸基站承担弱目标精细检测，水面 USV 侧只消费高置信航迹，从而在有限带宽与算力下兼顾覆盖与灵敏度。</li>
+<li><strong>早预警的时间与距离预算可被量化</strong>：2 dB 灵敏度增益换来约 2 分钟提前建航、约 2 km 距离优势（PDF 第 11 页）。对空海协同而言，这类“提前量”正是 UAV 广域预警与 USV 避碰决策之间交接窗口的设计依据，比单纯报告 GOSPA 更有工程价值。</li>
+<li><strong>跨平台轨迹去重的可用起点与陷阱</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m 邻近门控（PDF 第 7 页）是合并“岸基雷达 / 空中雷达 / 水面雷达”重复航迹的简易方案；但固定 100 m 与特定雷达分辨率绑定，迁移到不同距离分辨率或多视角平台时必须改为尺度自适应，否则会吞掉真实的邻近目标。</li>
+<li><strong>不能假设均匀杂波</strong>：距离相关杂波密度使基数估计更稳（PDF 第 9、11 页），提示空海协同中空中俯视与水面平视的杂波统计差异更大，需按距离／掠射角／海况分别建模，直接套用均匀 PPP 会高估近距虚警。</li>
+<li><strong>非合作目标必须纳入评测真值</strong>：无 AIS 小艇与疑似飞机被算作虚警（PDF 第 10 页），是本文对协同感知评测最直接的警示——空海系统天然面对不发 AIS／Remote ID 的目标，若沿用 AIS 作唯一真值，检测能力越强的系统评分反而越差，应补充人工核验或独立传感真值。</li>
+<li><strong>实时性必须绑定更新率与算力预算</strong>：1.06 s &lt; 2.5 s（PDF 第 11 页）的论证方式值得借鉴，但协同系统的结论应报告峰值耗时与硬件配置；当引入多传感器（作者列为未来工作，PDF 第 12 页）时，TBD 部分的计算量会随视角数线性增长，需要 Bernoulli 分量级的信息共享而非轨迹级拼接。</li>
+<li><strong>边界</strong>：本文为<strong>固定岸基单站 X 波段雷达、近岸峡湾、单日单一海况</strong>（PDF 第 7—8 页）。空中平台雷达存在自运动补偿、平台姿态与运动杂波谱展宽等本文未涉及的问题，其 550.86 的 GOSPA 与 1.06 s 耗时不可直接外推为多平台空海协同系统的性能预期。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">保持目标真值与空场对照，按有效观测区间核对虚警、漏检与断轨。用相同观测预算对比逐帧检测基线。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+取得外场 X 波段雷达序列（<strong>原文未报告公开地址／许可协议</strong>）：核对 250 帧、2048 距离单元 × 720 方位单元、13.32 km、220° 扇区、24 RPM、PRF 2.5 kHz、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2.5</mn></mrow></semantics></math> s；采集日期 2025-03-21、风速 4—6 m/s（PDF 第 8 页 TABLE I）。</li>
+<li><input disabled="" type="checkbox"/>
+复现裁剪：地形分割后仅取距离单元 190—1900、方位单元 100—610，即 1711 × 511（PDF 第 8、11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现地形分割：离线历史集按式 1 逐单元时间中位数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mi>i</mi></msup></semantics></math>；式 2 二值化（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi></semantics></math> <strong>原文未报告，需自定</strong>）；形态学膨胀（矩形尺寸 <strong>原文未报告</strong>）；式 3 逐帧置零（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 SGBD：空间梯度 → 空间平滑正则 → 散度 → 阈值化得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>；补齐原文未报告的平滑／散度阈值（PDF 第 4 页，参数见 [37][38]）。</li>
+<li><input disabled="" type="checkbox"/>
+复现双阈值：$ _H=0.9$ 用于 PMBM 点测量提取，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>L</mi></msub><mo>=</mo><mn>0.12</mn></mrow></semantics></math> 用于 IE-PHPMHT 自适应新生；DBSCAN 聚类求簇中心 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>k</mi></msub></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi></semantics></math>／minPts <strong>原文未报告</strong>）（PDF 第 4、9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 IE-PHPMHT：多伯努利出生 + Bernoulli 存在变量（PDF 第 4 页）；式 4—6 混合 PPP 强度与单元泊松计数；式 7 无穷小量化极限使算法可直接吃强度图；式 8—16 EM 辅助函数分解；式 17—18 合成测量与合成协方差下做 Kalman；式 19 Gamma 共轭泊松率 MAP 更新；式 20—21 Bayes 存在概率 + KLD 单 Gamma 近似混合先验（PDF 第 4—6 页）。参照 [28]（arXiv:2504.20526）与 [35]。</li>
+<li><input disabled="" type="checkbox"/>
+复现 PMBM：式 22—26 的 PPP + MBM 递归（见 [13]）；gating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>30</mn></mrow></semantics></math>、Murty 选假设、剪枝 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi>B</mi><mi>p</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mi>/</mi><msub><mi>t</mi><mrow><mi>P</mi><mi>p</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>200</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>e</mi></msub><mo>=</mo><mn>0.5</mn></mrow></semantics></math>，取最高权重全局假设输出（PDF 第 6—7、9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现融合：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>100</mn></mrow></semantics></math> m 邻近门控抑制冗余新生，式 27 取并集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><msubsup><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>P</mi><mi>M</mi><mi>B</mi><mi>M</mi></mrow></msubsup><mo>∪</mo><msubsup><mover><mi>X</mi><mo accent="true">̂</mo></mover><mi>k</mi><mrow><mi>T</mi><mi>B</mi><mi>D</mi></mrow></msubsup></mrow></semantics></math>（PDF 第 7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现模型与调参：式 28 CV 模型（<strong>先澄清 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.5</mn></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.01</mn><mspace width="0.222em"></mspace><mstyle mathvariant="normal"><msup><mi>m</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msup><mi>s</mi><mrow><mo>−</mo><mn>3</mn></mrow></msup></mstyle></mrow></semantics></math> 的矛盾</strong>）；式 29 极坐标量测 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mo>⋅</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mstyle mathvariant="normal"><mi>d</mi><mi>i</mi><mi>a</mi><mi>g</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><msubsup><mi>σ</mi><mi>r</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mi>θ</mi><mn>2</mn></msubsup><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>；按 TABLE II 逐项设置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi><mo>,</mo><mi>γ</mi><mo>,</mo><msub><mi>p</mi><mi>s</mi></msub><mo>,</mo><msub><mi>p</mi><mi>b</mi></msub><mo>,</mo><msub><mi>t</mi><mi>c</mi></msub><mo>,</mo><msub><mi>t</mi><mi>d</mi></msub><mo>,</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>,</mo><msub><mi>p</mi><mi>d</mi></msub><mo>,</mo><msub><mi>w</mi><mi>b</mi></msub></mrow></semantics></math> 等（PDF 第 8—9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现非均匀杂波：按 Fig. 5 构造随距离变化的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>（<strong>具体函数形式原文未报告</strong>）；对比均匀杂波以量化其基数估计收益（PDF 第 9 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现真值与评测：GNSS（两艘目标船）+ AIS（全区域），线性插值同步到雷达时刻（PDF 第 8 页）；GOSPA 取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>p</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>350</mn></mrow></semantics></math> m，分解定位／漏检／虚警，复算 TABLE III（550.86／621.11／606.51，PDF 第 11 页）；Fig. 8 基数分析需补入目视确认的无 AIS 目标。</li>
+<li><input disabled="" type="checkbox"/>
+复现低 SNR 专项：Pioner 自约 9 km 外向雷达运动，核对 IE-PHPMHT 时间步 99 建航、JIPDA-LT 时间步 151 建航、8 dB vs 10 dB、约 2 分钟／2 km 优势（PDF 第 11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现效率：在 511 × 1711 帧上复算 TABLE IV（PMBM 0.14 s、IE-PHPMHT 1.21 s、混合 1.06 s、JIPDA-LT 0.28 s、JIPDA-HT 0.18 s），并补齐原文未报告的硬件配置、峰值耗时与内存（PDF 第 11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原报告缺失项：出版信息与 DOI、代码／数据发布地址；多海况／多密度／跨季节评测；各模块逐项消融；阈值敏感性分析与显著性检验；SGBD／DBSCAN／EM 迭代数／膨胀尺寸等参数；在线闭环长期运行与下游自主导航联调。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

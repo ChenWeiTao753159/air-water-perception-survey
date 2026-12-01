@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cooperative Sensing for 6G ISAC: Concept, Key Technologies, Performance Evaluation, and Field Trial｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Cooperative Sensing for 6G ISAC: Concept, Key Technologies, Performance Evaluation, and Field Trial</h1><p class="meta">Liu 等 · Engineering · 2026</p>
+    <div class="paper-links"><a href="https://doi.org/10.1016/j.eng.2025.08.033" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://jf2.hep.com.cn/08ef41a850654bd9b446869a4d94a618.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Cooperative integrated sensing and communication (ISAC), an advanced version of ISAC, is becoming an inevitable paradigm in sixth-generation mobile information networks. Based on the foundation of largescale deployed mobile networks, cooperative ISAC holds promise to realize ubiquitous sensing, thus becoming a significant step in promoting the transformation from connected things to connected intelligence. In this paper, we depict a sweeping panorama of cooperative ISAC, including the concept, key technologies, a performance evaluation framework, and field trials. We start by introducing the application scenarios of cooperative ISAC, which are the motivation for its commercialization. Next, from the perspective of technical development, we trace the evolution of cooperative ISAC, noting that cooperation within sensing and communication is an objective trend. We reveal the four core features of cooperative ISAC—denoted herein as network-enabled, integration, cooperation, and everything—and provide a general system model. Regarding key technologies, we introduce our contributions to antenna array design, cooperative clustering, synchronization, and data fusion, as well as interference management and networking. We also propose an evaluation framework and define several key performance indicators for cooperative ISAC. Through system-level simulations and field trials, we show the practical application feasibility of cooperative ISAC. Finally, we provide guidance on future research directions in cooperative ISAC.</p></details><h3>中文译文</h3><p>协作通感一体化是 ISAC 的进一步发展。借助大规模移动网络部署，协作感知有望实现广域泛在感知，并推动网络从互联走向智能。本文覆盖其概念、关键技术、评估框架和外场试验。作者从商业化应用场景出发，回顾技术演进，归纳网络赋能、融合、协作与泛在四个核心特征并给出通用模型。关键技术涉及阵列设计、协作分簇、同步、数据融合、干扰管理与组网。论文提出一套评估框架和 KPI，利用系统仿真与外场试验展示可行性，并给出后续研究方向。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">使用同步和数据融合支撑多站蜂窝 ISAC，以 26 GHz 和 4.9 GHz 原型验证不同层级的协作。</p><ol type="1">
+<li><strong>概念层</strong>：用 NICE 四特征 + 统一 M-Tx/N-Rx/G-target 的 MIMO-OFDM 模型，把“协作 ISAC”与“多站雷达”的边界讲清（协作 ISAC 多了网络化、多频段、多功能与“一切皆可感知”）（PDF 第 4—6 页）。</li>
+<li><strong>阵列层</strong>：先用现网 16 阵元算清“23.19 m <span class="citation" data-cites="1200">@1200</span> m 不够用”，再给出<strong>带角度偏移因子的非均匀 DFT 码本三步生成法</strong>，使仰角覆盖可按核心/非核心区分级（PDF 第 6—8 页）。</li>
+<li><strong>组网层</strong>：环形 Tx/Rx 交替拓扑 + “同站三小区同向”规则，把小区 5 的干扰源从 56 降到 20，并给出 cell-centric 与 target-centric 两种簇划分（PDF 第 11—12 页）。</li>
+<li><strong>KPI 层</strong>：提出<strong>感知容量</strong>（满足 QoS 的目标数/km²）与完整评估流程，补上“同时服务多少目标”这一空缺（PDF 第 13 页）。</li>
+<li><strong>验证层</strong>：同一套同步技术先后在 26 GHz 毫米波原型（4–6 m、0.19 m、683.78 Mbps）与 4.9 GHz 现网 AAU（700–900 m、6.41/10.24 m、14 m）上验证，形成“高频验同步、低频验感知”的分工叙事（PDF 第 15—17 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">4.9 GHz 双站用 RTK 无人机飞行验证水平与垂直定位，13 站部署的平均站间距为 770 m。文中同时给出虚警和漏检。</p><p><strong>与已有工作的差异</strong>：作者用 Table 2 逐篇对照（PDF 第 5 页），指出既有工作最多覆盖“阵列与波束 ①/分簇 ②/数据融合 ③/同步 ④/干扰与组网 ⑤”中的 3 项，且几乎都不给 KPI 体系、不做外场试验；本文是唯一同时给出五项技术、KPI 框架与外场试验的工作。作者也直言该领域“仍处早期，尚不足以商用”（PDF 第 3 页）。</p>
+<p><strong>边界（明确不支持的部分）</strong>：感知对象聚焦<strong>低空 UAV（仿真 RCS 0.1 m²）、车辆与弱势道路使用者（VRU）</strong>，不涉及海面目标与强海杂波（试验点在城区/山地，行人车辆只作动态杂波，PDF 第 15 页）；外场试验全部以<strong>单架 RTK 无人机为合作目标</strong>，多目标只用“双机相距 10 m”验证分辨率（PDF 第 16 页），不做多目标航迹级关联；不含跟踪滤波器设计（正文未出现 Kalman/JPDA/航迹管理），KPI 是“逐帧检测 + 定位”级别。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">研究将阵列配置、时频同步、数据融合和组网纳入同一评估框架。双站、多站与组网实验分别覆盖不同部署方式。</p><h3 id="nice-四特征与系统模型">3.1 NICE 四特征与系统模型</h3>
+<p><strong>四特征</strong>（PDF 第 4—5 页）：(1) <em>network-enabled</em>——密集基站同时充当感知 AP，“指数级”扩展覆盖，并借 C-RAN 与 cell-free 架构快速汇聚感知信息，满足 UAV/V2X 的低时延感知；(2) <em>integration</em>——网络功能层面通信与感知共享时/频/空/码/功率中的至少一域与同一副天线阵；信息层面在<strong>信号级、符号级、数据级</strong>三层融合，复杂度递减而误差递增；(3) <em>cooperation</em>——多节点、多频段、多功能三个维度，其中多节点天然规避自干扰（双/多站接收），多频段则把低频广覆盖、中频（sub-10 GHz）米级、高频（毫米波/太赫兹/可见光）按需开启分工；(4) <em>everything</em>——BS、UE、各类传感器（图像、温度、降水、基础设施微形变）都可作 Tx/Rx，形成多源多模态感知。</p>
+<p><strong>系统模型</strong>（PDF 第 5—6 页）：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math> 个 Tx、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi></semantics></math> 个 Rx、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi></semantics></math> 个目标，均配 ULA；第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math> 个 Tx 的 OFDM 资源栅格含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi></semantics></math> 个子载波与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math> 个符号；波束成形取混合架构 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>m</mi></msub><mo>=</mo><msubsup><mi>F</mi><mi>m</mi><mrow><mi>R</mi><mi>F</mi></mrow></msubsup><msubsup><mi>F</mi><mi>m</mi><mrow><mi>B</mi><mi>B</mi></mrow></msubsup><mo>∈</mo><msup><mstyle mathvariant="double-struck"><mi>ℂ</mi></mstyle><mrow><msub><mi>L</mi><mrow><mi>T</mi><mo>,</mo><mi>m</mi></mrow></msub><mo>×</mo><msub><mi>Q</mi><mi>m</mi></msub></mrow></msup></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi>T</mi><mo>,</mo><mi>m</mi></mrow></msub></semantics></math> 为天线数、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>m</mi></msub></semantics></math> 为 RF 链数、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>m</mi></msub></semantics></math> 为发射波束数，归一化定向波束写作</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>m</mi><mo>,</mo><msub><mi>q</mi><mi>m</mi></msub></mrow></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><msub><mi>L</mi><mrow><mi>T</mi><mo>,</mo><mi>m</mi></mrow></msub></msqrt></mfrac><mo form="prefix" maxsize="1.8" minsize="1.8" stretchy="false">[</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><msup><mi>e</mi><mrow><mi>j</mi><mfrac><mrow><mn>2</mn><mi>π</mi><mi>d</mi></mrow><mi>λ</mi></mfrac><msub><mi>ω</mi><msub><mi>q</mi><mi>m</mi></msub></msub></mrow></msup><mo>,</mo><mspace width="0.222em"></mspace><mi>…</mi><mo>,</mo><mspace width="0.222em"></mspace><msup><mi>e</mi><mrow><mi>j</mi><mfrac><mrow><mn>2</mn><mi>π</mi><mi>d</mi></mrow><mi>λ</mi></mfrac><mo form="prefix" stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>T</mi><mo>,</mo><mi>m</mi></mrow></msub><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><msub><mi>ω</mi><msub><mi>q</mi><mi>m</mi></msub></msub></mrow></msup><msup><mo form="postfix" maxsize="1.8" minsize="1.8" stretchy="false">]</mo><mi>T</mi></msup></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><msub><mi>q</mi><mi>m</mi></msub></msub></semantics></math> 为该波束对应的空间频率（相位项），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi></semantics></math> 为阵元间距、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi></semantics></math> 为波长。第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi></semantics></math> Tx→第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi></semantics></math> 目标→第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi></semantics></math> Rx 的信道矩阵（式 3）为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mi>m</mi></msub><mo>,</mo><msub><mi>k</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>β</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>i</mi><mi>m</mi></msub><msub><mi>s</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></mrow></msup><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>f</mi><mrow><mi>D</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><msub><mi>k</mi><mi>m</mi></msub><msub><mi>T</mi><mi>s</mi></msub></mrow></msup><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>R</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mrow><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo><msubsup><mi>a</mi><mi>T</mi><mi>H</mi></msubsup><mo form="prefix" stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math> 为复增益（实部/虚部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow><mi>R</mi></msubsup><mo>,</mo><msubsup><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow><mi>I</mi></msubsup></mrow></semantics></math>），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math> 为路径损耗因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math> 为整条路径的传播时延，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>D</mi></msub></semantics></math> 为多普勒，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>R</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mrow><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>T</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 分别为到达角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math> 与离开角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math> 的导向/响应矢量（式 4—5）。路径损耗按双站雷达方程给出（式 6）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>σ</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><msup><mi>λ</mi><mn>2</mn></msup></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mi>π</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mrow><mi>g</mi><mo>,</mo><mi>n</mi></mrow><mn>2</mn></msubsup></mrow></mfrac></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>g</mi></msub></semantics></math> 为目标 RCS，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>g</mi><mo>,</mo><mi>n</mi></mrow></msub></semantics></math> 为两段距离。<strong>提示</strong>：提取文本中该式的指数与根号排版残缺（原文印刷为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>g</mi></msub><msup><mi>λ</mi><mn>2</mn></msup><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mi>π</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><msubsup><mi>d</mi><mrow><mi>m</mi><mo>,</mo><mi>g</mi></mrow><mn>2</mn></msubsup><msubsup><mi>d</mi><mrow><mi>g</mi><mo>,</mo><mi>n</mi></mrow><mn>2</mn></msubsup><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 形式），此处按双站雷达方程的功率关系还原，读者复现时应以 PDF 原式为准。接收模型（式 7）为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mi>m</mi></msub><mo>,</mo><msub><mi>k</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msqrt><msub><mi>P</mi><mi>m</mi></msub></msqrt><msub><mi>H</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub><msub><mi>F</mi><mi>m</mi></msub><msub><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mrow><mi>T</mi><mo>,</mo><mi>m</mi></mrow></msub><mo>+</mo><msub><mstyle mathvariant="bold"><mi>𝐰</mi></mstyle><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>g</mi></mrow></msub></mrow></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold"><mi>𝐰</mi></mstyle></semantics></math> 为循环对称复高斯噪声（PDF 第 6 页）。</p>
+<h3 id="阵列与波束先算出现有-5g-阵列不够用">3.2 阵列与波束：先算出“现有 5G 阵列不够用”</h3>
+<p>作者先给两条解析式（式 8，PDF 第 6 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>r</mi></msub><mo>≈</mo><mfrac><mrow><mn>0.886</mn><mi>λ</mi></mrow><msub><mi>Θ</mi><mrow><mn>3</mn><mstyle mathvariant="normal"><mi>d</mi><mi>B</mi></mstyle></mrow></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ε</mi><mi>θ</mi></msub><mo>=</mo><mfrac><msub><mi>θ</mi><mi>r</mi></msub><mrow><mn>1.6</mn><msqrt><mstyle mathvariant="normal"><mi>S</mi><mi>I</mi><mi>N</mi><mi>R</mi></mstyle></msqrt></mrow></mfrac></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Θ</mi><mrow><mn>3</mn><mstyle mathvariant="normal"><mi>d</mi><mi>B</mi></mstyle></mrow></msub></semantics></math> 为 3 dB 波束宽度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>r</mi></msub></semantics></math> 为角分辨率，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>θ</mi></msub></semantics></math> 为测角精度。用 5G 现网典型配置（16 阵元、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow></semantics></math> 间距）算得波束宽约 <strong>6.375°</strong>、测角精度约 <strong>0.5°</strong>，于是在 1200 m 处定位误差达 <strong>23.19 m</strong>，无法满足 20 m 甚至 10 m 的低空感知需求（Table 3，PDF 第 6 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>阵元数</th>
+<th>间距</th>
+<th>波束宽度</th>
+<th>迎风面积</th>
+<th>SINR</th>
+<th>测角精度</th>
+<th>距离</th>
+<th>定位误差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow></semantics></math></td>
+<td>6.375°</td>
+<td>0.8 m²</td>
+<td>15 dB</td>
+<td>0.5°</td>
+<td>500 m</td>
+<td>9.67 m</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow></semantics></math></td>
+<td>6.375°</td>
+<td>0.8 m²</td>
+<td>15 dB</td>
+<td>0.5°</td>
+<td>1000 m</td>
+<td>19.32 m</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow></semantics></math></td>
+<td>6.375°</td>
+<td>0.8 m²</td>
+<td>15 dB</td>
+<td>0.5°</td>
+<td>1200 m</td>
+<td>23.19 m</td>
+</tr>
+</tbody>
+</table></div>
+<p>由此推出两条设计原则：<strong>按感知区域分级配置阵元规模</strong>（UAV 高度范围越大、所需视场角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>f</mi><mi>i</mi><mi>e</mi><mi>l</mi><mi>d</mi></mrow></msub></semantics></math> 越大，就要更大阵列，PDF 第 7 页图 5）；以及<strong>仰角覆盖必须专门设计</strong>——现网基站是带下倾角的对地覆盖，而 UAV 感知要求仰角大幅展开，且目标在俯仰维非均匀分布，因此把感知区分为 core area 与 non-core area，分别用细粒度与粗粒度波束（PDF 第 7 页图 6）。</p>
+<p>实现手段是<strong>非均匀 DFT 码本</strong>（PDF 第 7—8 页）：传统 DFT 码本由过采样因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mn>1</mn></msub></semantics></math> 控制均匀角度划分，式 (9) 给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>1</mn></msub><mo>×</mo><msub><mi>O</mi><mn>1</mn></msub><msub><mi>N</mi><mn>1</mn></msub></mrow></semantics></math> 的 DFT 矩阵，式 (10) 给出第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mrow><mi>D</mi><mi>F</mi><mi>T</mi></mrow></msub></semantics></math> 个向量与角度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><msub><mi>i</mi><mrow><mi>a</mi><mi>n</mi><mi>g</mi><mi>l</mi><mi>e</mi></mrow></msub></msub></semantics></math> 的对应关系 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><msub><mi>i</mi><mrow><mi>a</mi><mi>n</mi><mi>g</mi><mi>l</mi><mi>e</mi></mrow></msub></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><msub><mi>i</mi><mrow><mi>D</mi><mi>F</mi><mi>T</mi></mrow></msub></mrow><mrow><msub><mi>N</mi><mn>1</mn></msub><msub><mi>O</mi><mn>1</mn></msub></mrow></mfrac><mo>−</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mrow><mi>a</mi><mi>n</mi><mi>g</mi><mi>l</mi><mi>e</mi></mrow></msub><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>Δ</mi><mi>θ</mi></mrow></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>θ</mi></mrow></semantics></math> 为相邻波束角度间隔）。作者把整个角域切成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi></semantics></math> 个集合，每个集合有自己的角间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>θ</mi><mi>u</mi></msub></mrow></semantics></math>、起始角 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>u</mi><mo>,</mo><mn>0</mn></mrow></msub></semantics></math>、角度数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>u</mi></msub></semantics></math> 与过采样因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mrow><mn>1</mn><mo>,</mo><mi>u</mi></mrow></msub></semantics></math>，并给出起始角的递推约束（式 11）。三步生成法：①用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi></semantics></math> 个过采样因子生成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi></semantics></math> 个传统 DFT 矩阵；②从第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi></semantics></math> 个矩阵中挑列组成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mstyle mathvariant="bold"><mi>𝐗</mi></mstyle><mi>u</mi><mrow><mi>M</mi><mi>o</mi><mi>d</mi><mi>i</mi><mi>f</mi><mi>i</mi><mi>e</mi><mi>d</mi></mrow></msubsup></semantics></math>；③拼接得非均匀码本（式 12—14）。第②步有个真实存在的工程障碍：传统码本对应的角度集合可能<strong>不包含</strong>所需角度（文中举例：要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>/</mi><mn>4</mn><mo>∼</mo><mn>5</mn><mi>π</mi><mi>/</mi><mn>12</mn></mrow></semantics></math>、角间隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>/</mi><mn>6</mn></mrow></semantics></math>，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mn>6</mn><mo>,</mo><mi>N</mi><mo>=</mo><mn>2</mn></mrow></semantics></math> 生成的传统集合是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mi>π</mi><mi>/</mi><mn>6</mn><mo>,</mo><mi>π</mi><mi>/</mi><mn>3</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>11</mn><mi>π</mi><mi>/</mi><mn>6</mn><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>，不含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>π</mi><mi>/</mi><mn>12</mn></mrow></semantics></math>），因此必须引入<strong>角度偏移因子</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi>o</mi><mi>f</mi><mi>f</mi><mi>s</mi><mi>e</mi><mi>t</mi></mrow></msub></semantics></math>（例中取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>/</mi><mn>12</mn></mrow></semantics></math>），把偏移操作等价写成与偏移矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold"><mi>𝐒</mi></mstyle><mrow><mn>1</mn><mo>,</mo><mi>u</mi></mrow></msub></semantics></math> 的 Hadamard 积（式 12—13）。这一段是全文最“可实现”的部分：它把“低空仰角覆盖”落成了码本级的具体操作。</p>
+<h3 id="分簇节点选择与节点部署">3.3 分簇：节点选择与节点部署</h3>
+<p><strong>节点选择</strong>（PDF 第 8 页）：1 发 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi></semantics></math> 收定位一个目标时，最优子集使接收 SNR 最大（式 15）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mstyle mathvariant="script"><mi>𝒞</mi></mstyle><mi>k</mi></msub><mo>⊆</mo><mstyle mathvariant="script"><mi>𝒞</mi></mstyle><mo>,</mo><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">|</mo><msub><mstyle mathvariant="script"><mi>𝒞</mi></mstyle><mi>k</mi></msub><mo form="prefix" stretchy="false">|</mo><mo>=</mo><mi>K</mi></mrow></munder><mspace width="0.222em"></mspace><mfrac><mrow><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">∥</mo><msub><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mrow><mi>m</mi><mo>,</mo><msub><mi>c</mi><mi>k</mi></msub><mo>,</mo><mi>g</mi></mrow></msub><msubsup><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow><mrow><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">∥</mo><msub><mstyle mathvariant="bold"><mi>𝐰</mi></mstyle><mrow><mi>m</mi><mo>,</mo><msub><mi>c</mi><mi>k</mi></msub><mo>,</mo><mi>g</mi></mrow></msub><msubsup><mo form="postfix" maxsize="1.2" minsize="1.2" stretchy="false">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></semantics></math></p>
+<p>作者批评两种流行策略：<em>就近选择</em>忽略目标位置不确定性；<em>信号强度选择</em>（RSRP/SINR）忽略邻站干扰、终端噪声、多径与杂波（PDF 第 8 页）。于是提出以<strong>每径 SINR（SINR-P）</strong>为度量：TBS A 先宽波束探测，邻近 RBS B/C/D 各自上报“第一条比直达径更远的径”或“第一条非零速度径”的 SINR-P，A 比较后选定协作节点（图 7，PDF 第 8 页）。这个“用距离门/多普勒门先把直达径排除”的技巧很实用，本质是把“目标回波”与“直连干扰”在时延—多普勒平面上分离后再比强度。</p>
+<p><strong>节点部署</strong>（PDF 第 9 页）：网格部署给出均匀覆盖但难适配不规则地形；随机部署灵活但覆盖不均；图 8 的最优解是“小区边缘密、靠近基站疏”。图 9 显示两种部署策略对比下<strong>最差 SINR 可提升 7 dB</strong>。作者提到自适应部署与机器学习优化作为出路。</p>
+<h3 id="同步协作感知的第一硬约束">3.4 同步：协作感知的第一硬约束</h3>
+<p>作者给出一个换算关系作为全文的量纲锚点：<strong>5G 中 65 ns 的同步误差会造成 20 m 的测距误差</strong>（PDF 第 9 页）。这正是为什么“多站拼接”在工程上比“多站相干”容易得多——相干要求亚纳秒级。</p>
+<p>两条空口校准方法（图 10，PDF 第 9—10 页）：</p>
+<ol type="1">
+<li><strong>往返测量法</strong>：感知信号 TBS A→RBS B 再 B→A，用往返抵消两端时钟差；</li>
+<li><strong>参考路径法</strong>：测 Tx-Rx 的 LoS 径时延，已知两端位置即可算出理想时延，差值即时间偏差（式 16）：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><msub><mi>T</mi><mrow><mi>m</mi><mi>e</mi><mi>a</mi></mrow></msub><mo>−</mo><mfrac><msub><mi>d</mi><mrow><mi>l</mi><mi>o</mi><mi>s</mi></mrow></msub><mi>c</mi></mfrac></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>m</mi><mi>e</mi><mi>a</mi></mrow></msub></semantics></math> 为实测路径时延，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>l</mi><mi>o</mi><mi>s</mi></mrow></msub></semantics></math> 为两端 LoS 距离，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi></semantics></math> 为光速；LoS 被遮挡时可用<strong>已知散射体</strong>构造参考路径（PDF 第 10 页）。</p>
+<p><strong>频率同步</strong>（PDF 第 10 页）：频偏会直接劣化测速。可用 LTE 的中心节点授时机制、分布式频率同步算法（如洪泛式 FFSP）、高稳晶振与 FLL；更巧妙的是同一参考路径法可用于频偏——LoS 径的理想多普勒为 0，故实测多普勒即等于失同步量。图 11 给出“有/无时频同步”下距离与速度估计的对比（PDF 第 10 页）。</p>
+<h3 id="数据融合的三层取舍">3.5 数据融合的三层取舍</h3>
+<p>（图 12—13，PDF 第 10—11 页）</p>
+<ul>
+<li><strong>信号级</strong>：各 Rx 把原始回波送到感知服务器再融合。信息最全、精度最高，但回传数据量最大、服务器算力压力最大、出结果最慢；对 Rx 的信号处理能力要求最低。</li>
+<li><strong>符号级</strong>：各节点上报中间量（时延、到达角、速度、位置），服务器融合得到目标形状/轨迹/质心。<strong>算力与传输取得折中</strong>，是作者推荐的实用层级。</li>
+<li><strong>数据级（结果级）</strong>：各 Rx 先各自出结果，服务器用多数表决、加权平均、贝叶斯网络等做决策融合。传输量最小，但因信号压缩与量化，精度最差。</li>
+</ul>
+<p>图 13 用 RMSE 曲线展示三者关系，作者结论是符号级“在不过度消耗信号处理资源的前提下保持高定位精度”，因此是 ISAC 网络落地时的首选（PDF 第 11 页）。</p>
+<h3 id="组网与干扰环形拓扑">3.6 组网与干扰：环形拓扑</h3>
+<p>（PDF 第 11—12 页）场景为 UMa，19 个站址、每站 3 小区、共 <strong>57 个小区</strong>，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi></semantics></math> 个站含小区 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>3</mn><mi>q</mi><mo>−</mo><mn>2</mn><mo>,</mo><mn>3</mn><mi>q</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>3</mn><mi>q</mi><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>。两类干扰分开处理：<strong>站内/小区间</strong>干扰靠“同站三小区同时隙同方向（全下行或全上行）”消除；<strong>站间</strong>干扰靠空间隔离——提出<strong>环形组网</strong>：Tx 小区与 Rx 小区按同心环交替排布（图 14、Table 4）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>功能</th>
+<th>环</th>
+<th>站数</th>
+<th>站址编号</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>感知 Tx</td>
+<td>内环</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>感知 Tx</td>
+<td>外环</td>
+<td>6</td>
+<td>8—13</td>
+</tr>
+<tr class="odd">
+<td>感知 Rx</td>
+<td>内环</td>
+<td>6</td>
+<td>2—7</td>
+</tr>
+<tr class="even">
+<td>感知 Rx</td>
+<td>外环</td>
+<td>6</td>
+<td>14—19</td>
+</tr>
+</tbody>
+</table></div>
+<p>效果是可量化的：以小区 5 为例，<strong>干扰小区数从 56 降到 20</strong>（PDF 第 11 页）。感知区分割有两种口径：<em>cell-centric</em>（发小区 + 其指向的 4 个收小区组成簇，区域划成菱形以保证均分）与 <em>target-centric</em>（目标周围所有小区成簇，例：小区 5 内目标用小区 1、39 作 Tx、4/5/6/7/9 作 Rx）（PDF 第 12 页）。</p>
+<h3 id="kpi为什么必须新增感知容量">3.7 KPI：为什么必须新增“感知容量”</h3>
+<p>作者先梳理传统雷达指标（检测概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>d</mi></msub></semantics></math>、虚警概率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></semantics></math>、估计精度及其 CDF 置信度、CRLB），再指出三条不适配（PDF 第 12—13 页）：(1) 传统指标是“雷达专用”，未考虑通信与感知争抢资源，应给出<strong>受限资源下的可达性能</strong>；(2) 现有指标是“单点/单簇、单指标、单目标”的，而多站拓扑、检测与估计的耦合、多目标互作用都无人回答——尤其“同时能服务多少个目标”这一直接反映系统能力的问题<strong>在现有框架中缺失</strong>。</p>
+<p>于是提出<strong>感知容量（sensing capacity）</strong>：单位面积内满足感知 QoS 的目标数（目标/km²）（PDF 第 13 页）。QoS 含定位精度与感知时延，两者存在权衡：时延大可多次发射提高 SNR 换来更好精度，但会拖累通信。</p>
+<p>评估方法也是论文给出的可复现流程（PDF 第 12—13 页）：检测概率按“给定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></semantics></math> → 生成收发信号 → 信号处理 → 判定是否检出 → 对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi></semantics></math> 个目标统计成功数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub></semantics></math>”，得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mi>/</mi><mi>G</mi></mrow></semantics></math>；感知容量按“给定感知时延 → 逐目标估计 → 画误差 CDF → 取满足精度要求的比例 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi></semantics></math>”，得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mspace width="0.167em"></mspace><mi>P</mi></mrow><mi>A</mi></mfrac></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi></semantics></math> 为感知网络布局面积。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">13 站 4.9 GHz 组网在 100–300 m 高度报告 14 m 定位精度、3% 虚警率、3.2% 漏检率。</p><figure><a href="../figures/liu-field.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：双站定位水平和垂直精度分别为 6.41 米和 10.24 米，13 站虚警率 3%、漏检率 3.2%"><img src="../figures/liu-field.webp" alt="双站定位水平和垂直精度分别为 6.41 米和 10.24 米，13 站虚警率 3%、漏检率 3.2%" loading="lazy" decoding="async"></a><figcaption><p>上下两组分别来自双站试验和 13 站组网试验。13 站另报告 100–300 m 高度时 14 m 定位精度。</p><p class="meta"><a href="https://doi.org/10.1016/j.eng.2025.08.033">按 Liu 等，4.9 GHz 外场试验数据重绘</a></p></figcaption></figure><p><strong>性质</strong>：<strong>系统级仿真</strong>（表 5 参数）+ <strong>三组外场实测</strong>（26 GHz 毫米波原型、4.9 GHz 双站、4.9 GHz 三站）+ <strong>一组 13 站组网实测</strong>。全部为作者自建原型，非复算他人结果。</p>
+<p><strong>仿真参数</strong>（Table 5，PDF 第 13 页）：载频 7 GHz、带宽 100 MHz、子载波间隔 30 kHz、UAV RCS 0.1 m²、水平 8 × 垂直 16 天线、双极化、阵元增益 8 dBi、基站噪声系数 5 dB、站间距 200 m、站高 25 m、单站发射功率 52 dBm。检测概率用单站模式评估，感知容量用“小区 1 发、小区 5/6/9/20 收”的多站模式。</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>场景/试验</th>
+<th>关键设置与参数</th>
+<th>结果与对比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>系统级仿真：检测概率</td>
+<td>7 GHz/100 MHz，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></semantics></math> 扫描</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></semantics></math> 时建议 KPI 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>d</mi></msub><mo>≥</mo><mn>95</mn><mi>%</mi></mrow></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub></semantics></math> 要求越严，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>d</mi></msub></semantics></math> 越低（图 15，PDF 第 14 页）</td>
+</tr>
+<tr class="even">
+<td>系统级仿真：协作增益</td>
+<td>环形组网 vs 非协作 “fish scale”（每站静默 2 小区、余 1 小区自发自收）</td>
+<td>目标距站 100/200/300 m 时，<strong>80% 以上</strong>区域可实现 2 次及以上能量累积（感知信道 RSRP 差在 6 dB 内）；协作比非协作能量累积高约 <strong>25 dB</strong>（图 16，PDF 第 14 页）</td>
+</tr>
+<tr class="odd">
+<td>外场 1：26 GHz 同步验证</td>
+<td>26 GHz、200 MHz、256 天线、EIRP 58 dBm、OFDM、时分 1/28（Table 6）；测距范围 <strong>4–6 m</strong></td>
+<td>距离精度：光纤直连 <strong>0.1556 m</strong>、空口校准 <strong>0.1941 m</strong>，两者均优于 0.5 m（图 18a，PDF 第 15 页）</td>
+</tr>
+<tr class="even">
+<td>外场 1：通信</td>
+<td>喇叭天线作 UE，通信距离约 1 m，16-QAM，无导频开销</td>
+<td>传输速率 <strong>683.78 Mbps</strong>，星座图可解（图 18b，PDF 第 15 页）</td>
+</tr>
+<tr class="odd">
+<td>外场 2：4.9 GHz 双站</td>
+<td>2 站各 4.9 GHz ISAC AAU、架高约 75 m、64 Tx/64 Rx 天线、192 阵元、机械下倾 20°、站距 <strong>800 m</strong>；RTK 无人机网格飞行（线间距 200 m）</td>
+<td>覆盖 <strong>&gt;700 m</strong>；95% 置信下水平精度 <strong>6.41 m</strong>、垂直精度 <strong>10.24 m</strong>；无目标虚警率 <strong>3.5%</strong>、漏检率 <strong>3.6%</strong>；双目标最小可分辨距离 <strong>3.06 m</strong>（图 19—20，PDF 第 15—16 页）</td>
+</tr>
+<tr class="even">
+<td>外场 3：4.9 GHz 三站</td>
+<td>3 站各 4.9 GHz AAU、架高约 50 m、64 Tx 或 64 Rx、192 阵元、下倾 0°；站间距离 <strong>860/960/980 m</strong></td>
+<td>Table 7：100 m 高度水平 <strong>14.90 m</strong>/垂直 <strong>8.14 m</strong>，200 m 高度水平 <strong>11.74 m</strong>/垂直 <strong>7.53 m</strong>；虚警 4.72%、20 m 精度下漏检 3.51%；平均覆盖约 <strong>900 m</strong>；双机相距 <strong>10 m</strong> 仍可分辨（PDF 第 16 页）</td>
+</tr>
+<tr class="odd">
+<td>外场 4：13 站组网</td>
+<td>13 站、平均站距 <strong>770 m</strong>、4.9 GHz、架高约 50 m；城区核心区，含 10 余栋 &gt;60 m 高楼</td>
+<td>100–300 m 高度定位精度 <strong>14 m</strong>（优于 20 m 要求）、虚警 <strong>3%</strong>、漏检 <strong>3.2%</strong>，共享频谱与硬件下保持无缝覆盖（图 21，PDF 第 17 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>三组“Observation”的措辞可直接引用</strong>（PDF 第 15—17 页）：① 同步技术使协作感知成为可能，空口校准与光纤直连都能实现亚米级测距与可靠同步；② 双站协作满足低空经济需求（700 m 覆盖、6.41/10.24 m、3.06 m 分辨率）；③ 多站协作通过消除盲区进一步提升覆盖与精度（900 m 平均覆盖、&lt;20 m 定位、10 m 分辨）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">可复用多站覆盖和漏检评估。若研究 Radar + Remote ID，需另测身份消息可用性和跨站身份接续。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：协作 ISAC “仍处早期、尚不足以商用”，信道建模、覆盖增强、分簇与融合、非理想因素抑制、干扰与组网五类挑战均未彻底解决（PDF 第 3 页）；现有 3GPP 信道模型（TR 38.901）不适配 100% 协作感知信道，目标 RCS 建模会缺失（PDF 第 3 页）；双站试验后作者建议“在更复杂环境中继续测试以评估与改进鲁棒性”（PDF 第 15 页）；BP/多站容量等 KPI 仍需在更多场景标定（PDF 第 13 页）。</p>
+<p><strong>读者判断</strong>：</p>
+<ul>
+<li><strong>“700 m 覆盖”是站间距语境下的数字</strong>：双站相距 800 m、覆盖 &gt;700 m，本质是“两站之间那条椭圆感知带”的长度，不能读成“单站 700 m 半径覆盖”。同理 900 m 是三站平均覆盖距离。作者在 Observation 里用了 “average coverage distance of 900 m”，容易被误引为单站指标（PDF 第 15—16 页）。</li>
+<li><strong>同步验证的尺度偏小</strong>：0.1556/0.1941 m 的测距精度是在 <strong>4–6 m</strong> 的近距、26 GHz、200 MHz 带宽条件下得到的；而“65 ns→20 m”的换算是 5G 量级。两者不在同一尺度，读者不应把 0.19 m 当作“协作感知同步精度”的通用值。</li>
+<li><strong>外场目标全部是合作目标</strong>：全部用带 RTK 的无人机作真值，等于已知目标大致位置；论文未报告“无 RTK 时的检测—跟踪闭环”、未报告航迹起始/维持指标、未报告虚警的具体形态（是杂波点还是虚假航迹）。</li>
+<li><strong>多目标能力薄弱</strong>：多目标只用“双机相距 10 m 可分辨”证明分辨率，没有给出双目标同时定位的精度退化、也没有给出目标数增加时感知容量的实测曲线（容量只有仿真）。</li>
+<li><strong>Table 7 的两行几乎相同</strong>（虚警 4.72%、漏检 3.51% 在 100 m 与 200 m 完全相同），提示这两项可能是整段试验的统计而非分高度统计，<strong>原文未说明统计口径</strong>。</li>
+<li><strong>可复现性</strong>：无代码、无数据、无原始 IQ；AAU 为厂商设备，192 阵元/64 Tx-Rx 的配置细节（子阵划分、波束扫描方式）<strong>未报告</strong>；4.9 GHz 的带宽、子载波间隔、帧结构<strong>未报告</strong>（只有 26 GHz 原型给了 200 MHz 与 1/28 时分）。</li>
+<li><strong>向海面/低空多目标扩展的难度</strong>：4.9 GHz 的 6.41 m 水平精度对应的是 RCS 0.1 m² 的无人机在城区多径环境；海面小船（尤其在掠射角下）RCS 起伏更大、且海杂波非高斯，CA-CFAR 类检测门限会失效；此外海上没有“基站塔高 50–75 m”的天然优势，几何条件更差。</li>
+</ul>
+<h3>对课题的启示</h3><p><strong>可复用</strong>：</p>
+<ol type="1">
+<li><strong>参考路径同步法</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><msub><mi>T</mi><mrow><mi>m</mi><mi>e</mi><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>l</mi><mi>o</mi><mi>s</mi></mrow></msub><mi>/</mi><mi>c</mi></mrow></semantics></math>、LoS 多普勒理想为 0 这两条，对“无人艇 + 船舶”编队极实用——只要艇与船的相对位置已知（RTK/GNSS），就能用直达径把两平台的时间与频率偏差同时标定出来，再去做双站/多站测距，避免昂贵的铷钟。这比 dickerson-2025 里“靠 GPS 授时”更轻量。</li>
+<li><strong>符号级融合作为默认层级</strong>：舰载/艇载链路带宽有限，回传原始 IQ 不现实；各节点上报“时延-RSRP-多普勒-角度”四元组、由母船或岸基做符号级融合，正是本文推荐的折中（PDF 第 11 页）。这也与本项目“雷达 + AIS + RemoteID + 视觉”的多源结构天然兼容：AIS/RemoteID 本身就是符号级量测。</li>
+<li><strong>按感知区/目标高度分级配置阵列与码本</strong>：舰载降落末段的目标在仰角上快速变化（从海天线爬到正上方），本文的“core area 细粒度 + 非核心区粗粒度”与角度偏移码本可直接搬到相控阵/多波束天线的波位表设计。</li>
+<li><strong>环形/交替收发拓扑</strong>：若本项目要在船队或岸—艇之间组网，把 Tx 与 Rx 按空间交替安排以换取隔离度，比单纯提高功率更划算（干扰源 56→20 的思路）。</li>
+<li><strong>KPI 口径</strong>：用“满足精度与时延 QoS 的目标数/km²”（感知容量）替代单一 RMSE，可以把“能同时管几架无人机/几条船”写进验收指标，这对空海协同的容量规划直接有用。</li>
+</ol>
+<p><strong>不可直接搬</strong>：</p>
+<ul>
+<li>蜂窝基础设施的前提（站高 25–75 m、站距 200–800 m、AAU 192 阵元、52–58 dBm EIRP）在海上不存在；艇载桅杆高度与稳定度都差一个量级。</li>
+<li>本文的同步是以“两端位置已知”为前提的；双动平台（艇在摇、船在动）下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>l</mi><mi>o</mi><mi>s</mi></mrow></msub></semantics></math> 本身带误差，参考路径法会把这部分误差直接注入时延校正，需要引入姿态补偿。</li>
+<li>全部为合作目标 + RTK 真值，<strong>没有做检测—跟踪闭环</strong>；舰载降落需要的是连续、可用、带协方差的航迹，本文只到“逐帧定位”，中间缺滤波器与航迹管理（这恰好是 dickerson-2025 与本项目其他文档补的环节）。</li>
+</ul>
+<h3>复现要点</h3><p class="lead">用于 cell edge 实验时，应独立记录蜂窝边缘、Radar 覆盖边缘和身份广播接收边缘，并分别评价跨站位置与身份接续。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+复现系统模型：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math> Tx/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi></semantics></math> Rx/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi></semantics></math> 目标、ULA、OFDM 资源栅格 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>×</mo><mi>M</mi></mrow></semantics></math>、混合波束 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msup><mi>F</mi><mrow><mi>R</mi><mi>F</mi></mrow></msup><msup><mi>F</mi><mrow><mi>B</mi><mi>B</mi></mrow></msup></mrow></semantics></math>，核对式 (1)—(7) 的维度与归一化（PDF 第 5—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现阵列分析：用 16 阵元/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow></semantics></math>/SINR 15 dB 复算波束 6.375°、测角 0.5°、9.67/19.32/23.19 m，验证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>r</mi></msub><mo>=</mo><mn>0.886</mn><mi>λ</mi><mi>/</mi><msub><mi>Θ</mi><mrow><mn>3</mn><mi>d</mi><mi>B</mi></mrow></msub></mrow></semantics></math> 与 <span class="math inline">$\varepsilon_\theta=\theta_r/(1.6\sqrt{\rm SINR})$</span>（Table 3，PDF 第 6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现非均匀 DFT 码本三步法，包括角度偏移因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi>o</mi><mi>f</mi><mi>f</mi><mi>s</mi><mi>e</mi><mi>t</mi></mrow></msub></semantics></math> 与 Hadamard 积；用文中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mi>/</mi><mn>4</mn><mo>∼</mo><mn>5</mn><mi>π</mi><mi>/</mi><mn>12</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>θ</mi><mo>=</mo><mi>π</mi><mi>/</mi><mn>6</mn></mrow></semantics></math> 的例子自检（PDF 第 7—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 SINR-P 节点选择流程（宽波束探测 → 邻站上报“首条更远径/首条非零速度径”的 SINR-P → 比较选定），并与就近选择、RSRP 选择对比（PDF 第 8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现同步两法：往返测量与参考路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><msub><mi>T</mi><mrow><mi>m</mi><mi>e</mi><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi>l</mi><mi>o</mi><mi>s</mi></mrow></msub><mi>/</mi><mi>c</mi></mrow></semantics></math>；补做“LoS 遮挡时用已知散射体”的算例（PDF 第 9—10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现环形组网：19 站 57 小区 UMa，按 Table 4 排 Tx/Rx 环，复算小区 5 的干扰源 56→20（PDF 第 11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 KPI 流程：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>d</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mi>/</mi><mi>G</mi></mrow></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>G</mi><mi>P</mi><mi>/</mi><mi>A</mi></mrow></semantics></math>，用 Table 5 参数（7 GHz/100 MHz/30 kHz/RCS 0.1 m²/8×16 双极化/8 dBi/NF 5 dB/ISD 200 m/25 m/52 dBm）复算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>f</mi><mi>a</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></semantics></math> 下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>d</mi></msub><mo>≥</mo><mn>95</mn><mi>%</mi></mrow></semantics></math> 与 25 dB 能量累积增益（PDF 第 13—14 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 26 GHz 原型时频同步试验：26 GHz/200 MHz/256 天线/EIRP 58 dBm/OFDM/时分 1/28，4–6 m 内测距，目标精度 0.1556 m（光纤）与 0.1941 m（空口）（Table 6，PDF 第 15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现 26 GHz 通信测试：16-QAM、1 m 距离、无导频开销，核对 683.78 Mbps 的换算口径（PDF 第 15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现双站/三站/13 站外场：4.9 GHz AAU、75 m/50 m 架高、192 阵元、800 m 站距（双站）与 860/960/980 m（三站）、770 m 站距（组网），RTK 无人机网格 200 m 线距；核对 6.41/10.24 m、3.5%/3.6%、3.06 m、14.90/8.14 m、14 m 等指标（PDF 第 15—17 页）。</li>
+<li><input disabled="" type="checkbox"/>
+<strong>补齐原文空白</strong>：4.9 GHz 的带宽/子载波间隔/帧结构、AAU 子阵与扫描方式、虚警率的统计口径（Table 7 两行相同的原因）、试验重复次数与置信区间、代码与数据。</li>
+<li><input disabled="" type="checkbox"/>
+增加“多目标”实测：双机以上同时定位的精度退化曲线与感知容量实测值，替代仅仿真。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

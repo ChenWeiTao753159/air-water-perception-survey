@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusion of Cellular ISAC and Passive RF Sensing for UAV Detection and Tracking｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Fusion of Cellular ISAC and Passive RF Sensing for UAV Detection and Tracking</h1><p class="meta">Dickerson 等 · IEEE Asilomar · 2025</p>
+    <div class="paper-links"><a href="https://arxiv.org/abs/2512.14608" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://arxiv.org/pdf/2512.14608" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">The rapid growth of unmanned aerial vehicles (UAVs) in civilian and critical-infrastructure airspace has created a need for reliable detection and tracking systems that operate under diverse environmental and sensing conditions. This paper presents a UAV detection and tracking system that fuses measurements from a network of passive Keysight N6841A RF sensors and a Ku-band Fortem TrueView R20 radar operating in the FR3 spectrum (16.3 GHz) as an ISAC proxy. Real-world experiments at the NSF AERPAW testbed demonstrate that radar and RF sensing provide complementary strengths under varying geometric, range, and line-of-sight conditions. A Kalman filter using a constant-velocity motion model integrates the asynchronous 2D RF and 3D radar observations, suppressing large standalone errors, improving accuracy over individual modalities, and increasing tracking coverage without degrading performance. These results demonstrate the effectiveness of multimodal, ISAC-oriented sensing for robust UAV tracking in outdoor environments.</p></details><h3>中文译文</h3><p>民用和关键基础设施空域中的无人机迅速增加，需要适应不同环境与观测条件的可靠探测和跟踪。本文将 Keysight N6841A 被动 RF 组网的观测与 Ku 波段 Fortem TrueView R20 雷达融合，后者在 FR3 频段 16.3 GHz 工作，作为 ISAC 感知的代理。NSF AERPAW 外场试验表明，两源在几何、距离和视距条件变化时优势互补。采用匀速模型的 Kalman Filter 融合异步二维 RF 与三维雷达观测，作者报告抑制了单源大误差，相较单独模态改善精度，并在保持性能的同时扩大跟踪覆盖。作者据此认为该思路适合户外无人机的稳健跟踪。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">用匀速 Kalman Filter 异步融合商用 Ku Radar 三维位置与被动 RF TDOA 二维位置，辅以距离门和 NIS 门控。</p><ol type="1">
+<li><strong>“FR3 ISAC 代理”的实验范式</strong>：用现成 Ku 波段商用雷达代表 FR3 ISAC 传感器的距离—角度分辨率与室外表现，绕开 6G 原型机尚不可得的现实约束，给出可立刻复用的替代评估路径（PDF 第 3 页）。</li>
+<li><strong>异构维数量测的统一滤波</strong>：3D 雷达点与 2D TDOA 点通过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mi>/</mi><msub><mi>H</mi><mrow><mi>R</mi><mi>F</mi></mrow></msub></mrow></semantics></math> 在同一 6 状态 CV 模型下融合，避免了“先各自出航迹再航迹级融合”的双重滞后（PDF 第 3 页）。</li>
+<li><strong>数据驱动协方差 + 两级门控的组合</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 由真值残差估计，配合 800 m 距离门与 95% 卡方 NIS，把 RF 的 4831.6 m 野值压到 113.9 m，把雷达的 195.6 m 压到 97.2 m（PDF 第 4—6 页）。</li>
+<li><strong>公开发布多模态数据集</strong>：同一架次的真值、雷达点、RF 点同时开放，可作为 UAV 感知融合的基准（PDF 第 1、6 页）。</li>
+<li><strong>把“融合收益”重新定义为覆盖率与鲁棒性</strong>，而不是 RMSE，这一口径对工程部署比论文常见的“均值降几个百分点”更有意义（PDF 第 6 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">现场 Radar 典型采样间隔约 0.25 s，RF 约 3.88 s。误差协方差用相对真值残差估计，Table II 区分验证前、验证后和融合输出。</p><p><strong>与已有工作的差异</strong>：一是在外场用 Ku 雷达代理 FR3 感知，并实测其与被动 RF 的互补性；二是同时给出雷达与 RF 两条独立链路在同一空域、同一架次下的对照，而不是分别报告各自精度（PDF 第 1 页）。论文明确指出其“ISAC”是<strong>代理式</strong>的：R20 雷达工作在 15.4–16.7 GHz，落在 6G 关注的 FR3（7–24 GHz）内，因此被当作 FR3 ISAC 传感器在距离—角度分辨率与室外性能上的现实替身（PDF 第 3 页）。</p>
+<p><strong>明确假设与不覆盖范围</strong>：目标为单架非合作六旋翼，沿航点直线段近匀速飞行，故 CV 模型成立（PDF 第 3 页）；融合只用<strong>位置</strong>，不用速度、不用 RCS、不用身份；不涉及目标分类、不做多目标数据关联、不做身份（AIS/RemoteID）融合。<strong>论文未报告</strong>：飞行架次与重复次数、处理时延、雷达与 RF 的时钟同步细节（RF 侧由共享 GPS 授时，雷达侧未说明）、海面或强多径环境。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">Radar 输出三维位置，被动 RF 定位网输出二维位置。按时间顺序做 CV 预测，根据观测来源选取对应的观测矩阵和误差协方差。距离门与 NIS 门控剔除不可信观测。</p><h3 id="试验场与几何布置">3.1 试验场与几何布置</h3>
+<p>试验在 AERPAW 的 Lake Wheeler Field Road Labs（LWFRL）进行。塔 LW1–LW4 位于主飞行区，LW5 在 LW4 以北约 1.1 km、落在图示区域之外；<strong>LW2–LW5 各挂一台 Keysight N6841A</strong>，Fortem R20 雷达架在 LW3 旁 10 m 桅杆上，从而在 LW3 处形成“RF 与雷达共址”的对照点（PDF 第 2 页）。这个几何安排是全文结论的物理根源：RF 网撒在场地四周，雷达缩在西南角，两者的“最佳工作区”天然错开。</p>
+<p><strong>辐射源</strong>：机上挂 USRP B210，发射 <strong>5 MHz 信道探测波形、中心 3.32 GHz</strong>。作者特意强调它“不是控制信号或遥测”，而是一个非合作的 RF 辐射，供 RF 网做 TDOA（PDF 第 2 页）。机载另装 RTK-GNSS 提供真值，计算平台为 Intel NUC-10（i7-10710U、64 GB）（PDF 第 2 页）。</p>
+<p><strong>RF 侧</strong>：N6841A 覆盖 20 MHz–6 GHz，瞬时带宽最高 20 MHz，全向宽带天线 + GPS 驯服授时，通过 N6854A 软件支持 TDOA/RSS/混合定位，标称作用半径约 2 km；场内由共享 GPS 授时同步、由 Geolocation Server 统一管理（PDF 第 2 页）。</p>
+<p><strong>雷达侧</strong>（Table I，PDF 第 3 页，全部照录）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>频率范围</td>
+<td>15.4–16.7 GHz</td>
+</tr>
+<tr class="even">
+<td>最大带宽</td>
+<td>180 MHz（1 m 距离分辨率）</td>
+</tr>
+<tr class="odd">
+<td>发射天线增益</td>
+<td>12 dBi</td>
+</tr>
+<tr class="even">
+<td>发射 EIRP</td>
+<td>30 W（+44.8 dBm）</td>
+</tr>
+<tr class="odd">
+<td>视场</td>
+<td>方位 120°、俯仰 60°</td>
+</tr>
+<tr class="even">
+<td>测角精度</td>
+<td>±2°（方位）、±2°（俯仰）</td>
+</tr>
+<tr class="odd">
+<td>航迹更新率</td>
+<td>64 ms – 1.3 s</td>
+</tr>
+<tr class="even">
+<td>最小径向速度</td>
+<td>0.15 m/s</td>
+</tr>
+<tr class="odd">
+<td>接收通道数</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>需要强调：R20 输出的是<strong>雷达内部跟踪滤波后的航迹点</strong>，不是原始检测。作者在结果讨论中承认这一点，并据此推断“若雷达给的是原始检测，其独立误差会更大、KF 的改善也会更明显”（PDF 第 6 页）。这是一条重要的方法学边界——本文的融合本质上接近“航迹级/点迹级折中”，而非严格的量测级融合。</p>
+<h3 id="坐标统一与预处理">3.2 坐标统一与预处理</h3>
+<p>RF 给 2D 经纬度，雷达给 3D 经纬高。全部用 MATLAB <code>geodetic2enu</code> 转到以 LW1 为原点的东—北—天（ENU）局部坐标系，真值按线性插值与量测时刻对齐（PDF 第 3 页）。这一步决定了后文所有误差都定义在同一个笛卡尔框架下，也意味着<strong>误差统计与坐标系原点选择绑定</strong>。</p>
+<h3 id="匀速模型卡尔曼滤波与异构量测维数处理">3.3 匀速模型卡尔曼滤波与异构量测维数处理</h3>
+<p>状态与观测写成标准离散形式（式 1，PDF 第 3 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mi>k</mi></msub><mo>=</mo><msub><mi>f</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mstyle mathvariant="bold"><mi>𝐰</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mi>k</mi></msub><mo>=</mo><mi>H</mi><msub><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mi>k</mi></msub><mo>+</mo><msub><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mi>k</mi></msub></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐰</mi></mstyle><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>∼</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi>Q</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为过程噪声，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mi>k</mi></msub><mo>∼</mo><mstyle mathvariant="script"><mi>𝒩</mi></mstyle><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi>R</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 为量测噪声。CV 模型下（式 2—3，PDF 第 3 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mi>k</mi><mrow><mi>C</mi><mi>V</mi></mrow></msubsup><mo>=</mo><msup><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><mi>x</mi></mtd><mtd columnalign="center"><mi>y</mi></mtd><mtd columnalign="center"><mi>z</mi></mtd><mtd columnalign="center"><mover><mi>x</mi><mo accent="true">̇</mo></mover></mtd><mtd columnalign="center"><mover><mi>y</mi><mo accent="true">̇</mo></mover></mtd><mtd columnalign="center"><mover><mi>z</mi><mo accent="true">̇</mo></mover></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow><mi>T</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>F</mi><mi>k</mi><mrow><mi>C</mi><mi>V</mi></mrow></msubsup><mo>=</mo><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>I</mi><mn>3</mn></msub></mtd><mtd columnalign="center"><msub><mi>T</mi><mi>k</mi></msub><msub><mi>I</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mn>0</mn><mn>3</mn></msub></mtd><mtd columnalign="center"><msub><mi>I</mi><mn>3</mn></msub></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mo>=</mo><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>I</mi><mn>3</mn></msub></mtd><mtd columnalign="center"><msub><mn>0</mn><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mrow><mi>R</mi><mi>F</mi></mrow></msub><mo>=</mo><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>I</mi><mn>2</mn></msub></mtd><mtd columnalign="center"><msub><mn>0</mn><mrow><mn>2</mn><mo>×</mo><mn>4</mn></mrow></msub></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>k</mi></msub></semantics></math> 为采样间隔。两种模态用同一个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>1</mn></mrow></semantics></math> 状态、只通过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi></semantics></math> 选取不同维数的位置子集，写成统一的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mi>i</mi></msub><msub><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mi>k</mi></msub><mo>+</mo><msub><mstyle mathvariant="bold"><mi>𝐯</mi></mstyle><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><mspace width="0.222em"></mspace><mi>i</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mtext mathvariant="normal">rad</mtext><mo>,</mo><mtext mathvariant="normal">RF</mtext><mo form="postfix" stretchy="false">}</mo></mrow></semantics></math>（PDF 第 3 页）。速度分量不直接观测，完全由动力学外推得到——这意味着在 RF 单独支撑的时段（3.88 s 更新一次），速度估计基本靠模型“猜”。</p>
+<p>预测与更新为标准 Kalman 形式（式 4，PDF 第 3 页）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msubsup><mover><mi>P</mi><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup><msubsup><mi>H</mi><mi>i</mi><mi>T</mi></msubsup><msup><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>H</mi><mi>i</mi></msub><msubsup><mover><mi>P</mi><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup><msubsup><mi>H</mi><mi>i</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><msubsup><mover><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><mrow><mo form="prefix" stretchy="true">(</mo><msub><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>H</mi><mi>i</mi></msub><msubsup><mover><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p>
+<h3 id="协方差建模数据驱动而非标称">3.4 协方差建模：数据驱动而非标称</h3>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>k</mi></msub></semantics></math> 用 Bar-Shalom 教材的离散白加速度 CV 模型（每轴独立加速度噪声，PDF 第 4 页）。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub></semantics></math> <strong>不是</strong>由器件手册给出，而是把量测与 RTK 真值相减得到误差序列，再用 MATLAB <code>cov</code> 估计：RF 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>R</mi><mi>F</mi></mrow></msub></semantics></math>，雷达为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub></semantics></math>（PDF 第 4 页）。这一做法实用，但埋下评估循环性问题（见第 6 节）。</p>
+<h3 id="两级门控距离门-nis-检验">3.5 两级门控：距离门 + NIS 检验</h3>
+<p>量测按时间戳排序逐个处理，每条量测先预测 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi><mo>=</mo><msub><mi>t</mi><mi>k</mi></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></semantics></math>，再走两道门（PDF 第 4 页）：</p>
+<ol type="1">
+<li><strong>距离门</strong>：雷达检测超过 <strong>800 m</strong> 直接丢弃——800 m 是图 5 中 R20 误差急剧上升的位置；</li>
+<li><strong>NIS 检验</strong>（式 5，PDF 第 4 页）：</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msubsup><mover><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo accent="true">̃</mo></mover><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow><mi>T</mi></msubsup><msubsup><mi>S</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mover><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo accent="true">̃</mo></mover><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mstyle mathvariant="bold"><mi>𝐲</mi></mstyle><mo accent="true">̃</mo></mover><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mstyle mathvariant="bold"><mi>𝐳</mi></mstyle><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>H</mi><mi>i</mi></msub><msubsup><mover><mstyle mathvariant="bold"><mi>𝐬</mi></mstyle><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup></mrow></semantics></math> 为新息，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>k</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mi>i</mi></msub><msubsup><mover><mi>P</mi><mo accent="true">̂</mo></mover><mi>k</mi><mo>−</mo></msubsup><msubsup><mi>H</mi><mi>i</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub></mrow></semantics></math> 为新息协方差；只有落入对应维数 <strong>95% 卡方置信区</strong>的量测才被接纳。</p>
+<p>被拒绝的量测不参与更新，滤波器只做预测外推（coasting），直到下一条有效量测到来（PDF 第 4 页）。MATLAB 实现，六状态 CV 模型可实时运行（PDF 第 4 页）。这套“门控 + coasting”是全文工程价值最高的部分：在没有新息时保持航迹连续，而不是让航迹断掉。</p>
+<p>从数字上看，两级门控对两种模态的作用并不对称。RF 侧的“通过率”只有 125/206 ≈ 60.7%，即近四成 TDOA 解被 NIS 判为不一致；雷达侧 2403/3106 ≈ 77.4%，被剔除的主要是远距与航迹碎裂段（PDF 第 5、6 页）。这说明 TDOA 解在混合 LOS 环境下的误差分布是<strong>重尾而非高斯</strong>——用高斯新息协方差做卡方门，本质上是在“用高斯假设筛非高斯野值”，能筛掉大部分千米级错误，但阈值本身没有物理含义，只能靠 95% 分位这一通用选择。作者没有讨论若改用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup></semantics></math> 分位 99% 或自适应门限会如何，也没有给出被拒量测的分布诊断。</p>
+<p>另一个实现细节是<strong>量测顺序</strong>：滤波器严格按时间戳串行处理，因此当 RF 与雷达的点几乎同时到达时，先更新者会改变后更新者的新息与门限判定（顺序相关）。论文未报告是否做过“同一时刻两模态的更新次序”敏感性检查，这在 0.25 s 雷达间隔与 3.88 s RF 间隔的配置下影响有限，但若换到高频雷达就会显现。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">筛选后 Radar-only 的覆盖为 77.3%、平均误差 21.0 m。融合表报覆盖 100%、21.9 m，其中 2528/2655 步有量测更新，127 步为纯预测。</p><figure><a href="../figures/dickerson-coverage.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：筛选后雷达和融合结果的报告覆盖分别为 77.3% 和 100%，平均误差分别为 21.0 m 和 21.9 m"><img src="../figures/dickerson-coverage.webp" alt="筛选后雷达和融合结果的报告覆盖分别为 77.3% 和 100%，平均误差分别为 21.0 m 和 21.9 m" loading="lazy" decoding="async"></a><figcaption><p>融合输出中的 100% 含 127 个纯预测步。误差均值分别基于各自的输出集合。</p><p class="meta"><a href="https://arxiv.org/abs/2512.14608">按 Dickerson 等，表 II 数据重绘</a></p></figcaption></figure><p><strong>性质</strong>：真实外场实测（AERPAW LWFRL，单架次航迹，含 RTK 真值），<strong>非仿真、非暗室</strong>。核心数字集中在 Table II（PDF 第 6 页），下表为整合后的对照：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>场景/试验</th>
+<th>关键设置与参数</th>
+<th>结果与对比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>雷达单独（验证前）</td>
+<td>R20 原始输出，0.25 s 采样，全程</td>
+<td>3106 点、时间覆盖 <strong>100%</strong>；误差均值 <strong>26.2 m</strong>、标准差 25.5 m、最小 2.1 m、最大 195.6 m（PDF 第 4 页）</td>
+</tr>
+<tr class="even">
+<td>雷达单独（验证后）</td>
+<td>只保留最长连续航迹 + 800 m 距离门 + NIS</td>
+<td>2403 点、均值 <strong>21.0 m</strong>、标准差 17.1 m、最大 97.2 m，但覆盖率跌到 <strong>77.3%</strong>（航迹被截掉 22.7%）（PDF 第 5 页）</td>
+</tr>
+<tr class="odd">
+<td>RF 网单独（验证前）</td>
+<td>4 塔 TDOA，平均 3.88 s 一点，216 次尝试成功 206 次</td>
+<td>均值 <strong>471.8 m</strong>、标准差 <strong>885.2 m</strong>、误差范围 <strong>2.4–4831.6 m</strong>，覆盖 95.4%（PDF 第 5 页）</td>
+</tr>
+<tr class="even">
+<td>RF 网单独（验证后）</td>
+<td>NIS 检验</td>
+<td>只剩 <strong>125</strong> 点（覆盖 57.9%），均值 <strong>25.8 m</strong>、标准差 16.2 m、最大 113.9 m（PDF 第 5 页）</td>
+</tr>
+<tr class="odd">
+<td>KF 融合（全部输出）</td>
+<td>CV 模型 + 双模态异步更新</td>
+<td>2655 点、<strong>覆盖 100%</strong>、均值 <strong>21.9 m</strong>、标准差 17.9 m、最大 109.1 m（PDF 第 6 页）</td>
+</tr>
+<tr class="even">
+<td>KF 融合（有效更新点）</td>
+<td>仅含量测更新的时刻</td>
+<td>2528 点、占融合输出步 95.2%、均值 21.6 m、标准差 17.8 m（PDF 第 6 页）</td>
+</tr>
+<tr class="odd">
+<td>KF 融合（外推点）</td>
+<td>无量测时的 coasting</td>
+<td>127 点、均值 <strong>28.3 m</strong>、标准差 18.4 m、最大 109.1 m（PDF 第 6 页）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>几何互补性（本文最有价值的物理结论）</strong>：RF 在前半程（无人机向北飞）表现最好，恰好是雷达因远距被剔除最狠的时段；雷达在无人机靠近 LW3（向南飞）时最好，因为距离短、且接近正侧视。作者据此指出：若飞行区再往北，雷达视线常被树遮挡，RF 的价值会更大（PDF 第 5 页）。</p>
+<p><strong>目标特征</strong>：实测 UAV RCS 为 <strong>0.0066–0.549 m²</strong>，均值 <strong>0.12 m²</strong>，直方图在典型多旋翼量级处有明显峰值，并有一条因姿态相关的镜面反射造成的长尾（PDF 第 4 页）。这个量级对后续“低空小目标检测”的链路预算是直接可用的输入。</p>
+<p><strong>核心论断的措辞值得注意</strong>：融合<strong>没有</strong>降低均值误差（21.9 m vs 雷达验证后的 21.0 m），作者明说“融合的主要收益不是降低均值误差，而是抑制大野值、并把跟踪能力延伸到全航迹覆盖”（PDF 第 6 页）。这是一种诚实但容易被误读的结论。</p>
+<p><strong>经验 CDF 的读法</strong>（图 8，PDF 第 6 页）：作者用对数横轴画三条 CDF，并在图上标注各自的量测数与时序覆盖。CDF 相较均值更能揭示融合的作用机制——融合曲线在中位数附近与雷达验证后曲线几乎重合（说明“好点”没有被拉坏），而高误差尾部应分别对照验证前与验证后的雷达输出（说明“坏点”被压掉）；RF 原始曲线则是典型的重尾形态。这也解释了为什么用单一均值会得出“融合无益”的错误印象：均值被少数野值主导，而覆盖率与尾部分位数才是舰载引导真正关心的量。</p>
+<p><strong>时间尺度上的一个隐含结论</strong>：融合输出 2655 个时刻中只有 127 个是纯外推（4.8%），说明 95% 以上的时刻至少有一条有效量测支撑；而雷达单独在验证后只剩 77.3% 的时序覆盖，原文没有给出对应时段的 Radar-only 外推结果（PDF 第 5、6 页）。换言之，RF 网在本文中扮演的角色不是“提升精度”，而是<strong>填补雷达的时序空洞</strong>——这正好对应舰载场景中“雷达被上层建筑遮挡时靠 AIS/RemoteID 维持航迹”的需求。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">输出覆盖与量测更新比例分开读。被动 RF 定位提供位置，实验未检验 Remote ID 身份绑定。</p><h3>证据边界</h3><p><strong>作者明确指出</strong>：雷达在约 800 m 以外退化，检测变噪、航迹碎裂，作者推测其内部跟踪滤波在急转/减速时“过度相信预测”，造成 &gt;150 m 的高误差区（PDF 第 4 页）；为压制这些效应而做的筛选使航迹覆盖减少 <strong>22.7%</strong>，因此必须引入替代模态（PDF 第 5 页）；后续试验将限制雷达最大探测距离以支持实时融合（PDF 第 5 页）；RF 采样间隔 3.88 s 远慢于雷达 0.25 s，使其对几何变化与瞬态 NLOS 更敏感（PDF 第 5 页）；雷达输出已经过内部滤波，若为原始检测则融合收益应更明显（PDF 第 6 页）；未来工作包括更多模态、深度学习融合与自适应协方差（PDF 第 6 页）。</p>
+<p><strong>读者判断</strong>：</p>
+<ul>
+<li><strong>样本量与统计口径</strong>：全文是<strong>一次飞行的轨迹</strong>（2655 个融合步、约 0.25 s 一步，量级上十几分钟），论文未报告架次、重复次数、置信区间或显著性。表 II 各组覆盖与更新比例的分母不同，比较时须保持同一评估时间轴，缺敏感性分析。</li>
+<li><strong>协方差的循环性</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub></semantics></math> 由“量测减真值”估计，然后又用同一真值评估融合误差；这在严格意义上把评估集与调参集混同，容易给出偏乐观的数字。若换场地/换架次，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 需重估。</li>
+<li><strong>“ISAC”名不副实之处</strong>：本文没有任何通信链路参与感知，也没有用蜂窝信号做感知；“cellular ISAC”主要体现在频段选择与“基站可兼作感知节点”的叙事上。作者对此是坦白的（代理、stand-in），但读者不应把它当作 ISAC 系统性能证据。</li>
+<li><strong>“非合作”是实验设定的产物</strong>：所谓非合作，指目标不共享遥测/身份，但机上那台 USRP B210 <strong>是实验者专门加装的 3.32 GHz 辐射源</strong>（PDF 第 2 页）。真实的不配合无人机可能全程静默（只收不发）或使用跳频/低占空比链路，此时 TDOA 网可能连一次定位都拿不到。因此本文的 RF 性能应理解为“存在稳定辐射时的上界”，而非最坏情形。</li>
+<li><strong>RF 传感器数量的文本不一致</strong>：正文说 LW2–LW5 各一台（即 4 台），图 1 图注写“three RF sensors”（PDF 第 1、2 页）。TDOA 至少需 3 台，4 台时几何更优；到底用了几台做定位，<strong>论文未明确</strong>，这直接影响复现。</li>
+<li><strong>无身份、无多目标</strong>：融合只处理位置，不做“哪条航迹是谁”的问题。向海面扩展时，AIS/RemoteID 这类带 ID 的量测不能按“无标签点”处理（见 gaglione-2024），本文框架无从覆盖。</li>
+<li><strong>向海面/低空多目标扩展的难度</strong>：陆地固定塔 + 开阔 LOS 是本文最有利的条件；海面是双动平台、有海杂波与多径、RF 几何随船体摇摆持续变化，3.88 s 的 TDOA 更新率在近岸密集目标下基本不可用。此外 2D RF 定位在海上缺高度维，与 3D 雷达融合时的高度可观测性会退化。</li>
+</ul>
+<h3>对课题的启示</h3><p><strong>可直接复用</strong>：</p>
+<ol type="1">
+<li><strong>异构维数统一到一个滤波器</strong>：把“2D 的 AIS/RemoteID 位置 + 3D 的船载/岸基雷达位置 + 高度来自气压/视觉”塞进同一个 CV（或 CT）状态，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi></semantics></math> 选择子集，比“各源各出航迹再融合”更适合降落末段——末段要的是低时延的单一状态估计。</li>
+<li><strong>门控 + coasting 的工程范式</strong>：800 m 硬门限其实等价于“按信噪比/距离给模态设可用域”，NIS 卡方门则做统计一致性筛除。舰载场景可直接把“距离门”换成“按海况与掠射角设定的雷达可用距离”，把 NIS 门换成对 AIS 跳变（伪造/丢包）的拒收准则。</li>
+<li><strong>数据驱动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math></strong>：先在平静海况下标定各源相对 RTK 的残差协方差，再上线；但必须留出<strong>独立架次</strong>做验证，避免本文的循环性。</li>
+<li><strong>“覆盖率优先”的验收口径</strong>：舰载自主降落最怕的是航迹断（引导中断），而不是均值误差多 1 m。本文把“融合把覆盖从 77.3% 提到 100%”作为主结论，这个口径应直接写进本项目指标。</li>
+<li><strong>频段—精度—距离的三角权衡</strong>：FR3/Ku 的“毫米波级分辨率 + 蜂窝级覆盖”折中，与 yuan-2026 的 3.5/26 GHz 结论一致，可作为船载感知频段选型的旁证（PDF 第 3 页）。</li>
+</ol>
+<p><strong>不可直接搬</strong>：</p>
+<ul>
+<li>陆上固定塔、开阔 LOS、单目标、单架次——海上要面对舰体运动、桅杆遮挡、海杂波、目标密集。</li>
+<li>无身份融合：本项目必须处理 AIS/RemoteID 的 ID 语义（带 ID 的出生模型、ID 被破坏的概率），本文的“无标签点”框架不适用。</li>
+<li>雷达点由厂商内部滤波给出，本文因此无法给出“原始检测 + 融合”的真实增益；舰载雷达若开放原始视频/点迹，收益结构会不同，不能照抄其数字。</li>
+</ul>
+<p><strong>落到舰载降落的一条具体建议</strong>：把本文的架构改成“三级可用域 + 一个滤波器”——用距离门/掠射角门定义雷达对每个海面或空中目标的可用域，用 AIS/RemoteID 的报文质量（更新间隔、位置龄期）定义第二级可用域，用视觉/红外在末段 50 m 内定义第三级；三者共用同一个 6 状态（或 9 状态含加速度）模型，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 按各级分别标定并把“距离”作为协方差的显式自变量（本文只给了常值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math>，这是可以改进的一点）。降落判据不应只看均值误差，而应看“最近 T 秒内是否每帧都有有效更新”——本文的 4.8% 外推比例恰好给出一个可用的上界参考。</p>
+<h3>复现要点</h3><p class="lead">换用 Remote ID 时应引入身份和报文龄期。保持同一评估时间轴，并分别输出量测覆盖、包含预测的航迹覆盖、误差分位数和最长纯预测区间。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+复现试验几何：4 塔（LW2–LW5）各挂 N6841A，R20 架于 LW3 旁 10 m 桅杆；<strong>先核实到底用 3 台还是 4 台 RF 做 TDOA</strong>（正文 4 台 vs 图 1 注 3 台，PDF 第 1—2 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现辐射源：USRP B210 发 5 MHz 信道探测波形、中心 3.32 GHz；机载 RTK-GNSS 记录真值（PDF 第 2 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现雷达参数：15.4–16.7 GHz、180 MHz 带宽（1 m 距离分辨率）、EIRP +44.8 dBm、方位/俯仰 ±2°、更新 64 ms–1.3 s、4 接收通道（Table I，PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+统一坐标：MATLAB <code>geodetic2enu</code>，原点取 LW1；真值按量测时刻线性插值（PDF 第 3 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现 6 状态 CV 滤波：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mrow><mi>C</mi><mi>V</mi></mrow></msup></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>I</mi><mn>3</mn></msub><mspace width="0.222em"></mspace><mn>0</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>R</mi><mi>F</mi></mrow></msub><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>I</mi><mn>2</mn></msub><mspace width="0.222em"></mspace><mn>0</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi></semantics></math> 按白加速度模型，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 由残差 <code>cov</code> 估计（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现两级门控：雷达 800 m 距离门 + 各维 95% 卡方 NIS 门；被拒量测转入 coasting（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+实现“只保留最长连续航迹”的后处理，并复算筛选导致的覆盖率损失（原文 22.7%，PDF 第 5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+下载 AERPAW 公开数据集（参考文献 [9]）核对表 II 的 7 组统计量：3106/26.2/25.5、2403/21.0/17.1、206/471.8/885.2、125/25.8/16.2、2655/21.9/17.9、2528/21.6/17.8、127/28.3/18.4（PDF 第 4—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复算 RCS 统计：范围 0.0066–0.549 m²、均值 0.12 m²，并与 Ku 波段多旋翼典型值对照（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+<strong>补充原文空白</strong>：飞行架次与重复次数、端到端处理时延、雷达侧时间同步方式、RF 传感器实际参与数、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi></semantics></math> 的具体加速度谱密度取值。</li>
+<li><input disabled="" type="checkbox"/>
+用<strong>独立架次</strong>重估 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 并重测融合误差，检验本文“均值不降、覆盖升”的结论是否可迁移。</li>
+<li><input disabled="" type="checkbox"/>
+做敏感性分析：800 m 门限、NIS 置信水平、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi></semantics></math> 量级三者的联合影响，替代原文单点参数报告。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

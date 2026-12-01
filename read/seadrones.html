@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SeaDronesSee: A Maritime Benchmark for Detecting Humans in Open Water｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>SeaDronesSee: A Maritime Benchmark for Detecting Humans in Open Water</h1><p class="meta">Varga 等 · WACV · 2022</p>
+    <div class="paper-links"><a href="https://openaccess.thecvf.com/content/WACV2022/html/Varga_SeaDronesSee_A_Maritime_Benchmark_for_Detecting_Humans_in_Open_Water_WACV_2022_paper.html" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://openaccess.thecvf.com/content/WACV2022/papers/Varga_SeaDronesSee_A_Maritime_Benchmark_for_Detecting_Humans_in_Open_Water_WACV_2022_paper.pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Unmanned Aerial Vehicles (UAVs) are of crucial importance in search and rescue missions in maritime environments due to their flexible and fast operation capabilities. Modern computer vision algorithms are of great interest in aiding such missions. However, they are dependent on large amounts of real-case training data from UAVs, which is only available for traffic scenarios on land. Moreover, current object detection and tracking data sets only provide limited environmental information or none at all, neglecting a valuable source of information. Therefore, this paper introduces a large-scaled visual object detection and tracking benchmark (SeaDronesSee) aiming to bridge the gap from land-based vision systems to sea-based ones. We collect and annotate over 54,000 frames with 400,000 instances captured from various altitudes and viewing angles ranging from 5 to 260 meters and 0 to 90◦ degrees while providing the respective meta information for altitude, viewing angle and other meta data. We evaluate multiple state-of-theart computer vision algorithms on this newly established benchmark serving as baselines. We provide an evaluation server where researchers can upload their prediction and compare their results on a central leaderboard 1 .</p></details><h3>中文译文</h3><p>无人机运行灵活、快速，对海上搜救重要。计算机视觉可辅助此类任务，但需要大量无人机真实训练数据，而已有大规模数据主要面向陆上交通，环境信息也有限。本文构建海上视觉检测和跟踪基准 SeaDronesSee，收集并标注超过 54,000 帧、约 400,000 个实例，采集高度 5–260 m、视角 0–90°，并提供对应元数据。作者评估多种视觉算法作为基线，并提供评测服务器供研究者提交预测和在排行榜上比较。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">以无人机俯视图像构建海上目标检测和跟踪基准，面向搜救中的泳者、漂浮者与船只等类别。</p><p>发布首个面向海上搜救的<strong>大规模 UAV 开放水域人体检测与跟踪基准</strong> SeaDronesSee：收录 5—260 m 高度、0—90° 视角下超过 54,000 帧、约 400,000 个实例的标注数据，为<strong>每一帧</strong>提供精确高度、视角、GPS、IMU、速度等环境元数据，并配套隐藏测试集标注的评估服务器与检测／单目标跟踪／多目标跟踪三类基线（PDF 第 1—2、8 页）。</p>
+<ol type="1">
+<li><strong>首个大规模 UAV 开放水域人体数据集</strong>：面向 SAR 的 swimmer／floater／boat 等目标，填补陆地交通数据集与卫星遥感之间的空白（PDF 第 2、8 页）。</li>
+<li><strong>逐帧完整环境元数据</strong>：高度、视角、经纬度、时间、三轴速度、云台与 UAV 姿态等，以 10 Hz 记录并用最近邻与 30 fps 视频对齐，使元数据感知方法首次具备大规模评测基础（PDF 第 2、4 页）。</li>
+<li><strong>按高度／视角域的跨域评测协议</strong>：以五个高度域与五个视角域的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math> 取代单一 AP，专门度量跨环境域的均匀鲁棒性（PDF 第 6—7 页）。</li>
+<li><strong>评估服务器与隐藏测试标注</strong>：防止过拟合、支持透明排行榜，覆盖检测／SOT／MOT 三项挑战（PDF 第 1—2、8 页）。</li>
+<li><strong>多光谱通道与元数据感知基线</strong>：提供 Red Edge／NIR 波段及全通道标注，并以 5×Altitude@3／5×Angle@3 专家实证元数据增益（PDF 第 1、6、8 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">跟踪基准提供人员专用和多类别两条任务。目标大小受飞行高度、俯角和水面反射影响。</p><p>UAV 因机动灵活、能快速提供场景总览，成为海上搜救（SAR）的关键资产，而搜救中最具挑战的环节是开放水域中人的检测、定位与跟踪：人相对搜索半径极小、视角与高度变化剧烈，必须依赖鲁棒视觉系统（PDF 第 1—2 页）。数据驱动的深度方法需要大规模真实场景数据，但现有 UAV 数据集几乎都是陆地交通场景（VisDrone、UAVDT），海事数据集多属卫星合成孔径雷达遥感，分辨率不足以支撑 SAR、易受云层影响且只有俯视；最相近的开放水域人体检测工作［34］多为近岸／泳池图像且不公开（PDF 第 2—3 页）。作者进一步指出一个被忽视的缺口：<strong>现有检测与跟踪数据集只提供粗略或完全没有环境元数据</strong>，而利用这些元数据的多模态／元数据感知方法正因缺乏大规模公开数据而难以评估（PDF 第 1—2、3 页）。研究问题遂定为：构建首个带逐帧完整环境元数据的大规模 UAV 海上人体数据集，用评估服务器保证公平比较，并以此验证元数据感知方法的可行性。</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">用 UAV 俯视图像标注水中人员、漂浮者、救生衣和船只，并按检测与跟踪任务分别组织数据。</p><h3 id="采集环境与传感器型号配置">4.1 采集环境与传感器型号、配置</h3>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>采集持续数天以获得光照变化；遵守安全与环保规定，邀请 <strong>20 名以上受试者</strong>（swimming probands）在开放水域中被拍摄；船将受试者送至目标区，四旋翼在距游泳者安全距离外起飞，同时固定翼 Trinity F90+ 从岸边起飞；以航点（waypoints）保证严格飞行计划，并始终保持严格的垂直间隔（PDF 第 3 页）。受试者可自由穿着救生衣，作者提供多种颜色的救生衣以减弱相机偏置（PDF 第 4 页）。RGB 影像以 <strong>3840 × 2160 px 至 5456 × 3632 px</strong> 的高分辨率采集，因为 SAR 中从远距离检测跟踪目标尤为关键（PDF 第 2 页）。</p>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>TABLE 2（PDF 第 4 页）照录相机型号：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Camera</th>
+<th>Resolution</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hasselblad L1D-20c</td>
+<td>3,840 × 2,160</td>
+<td>30 fps</td>
+</tr>
+<tr class="even">
+<td>MicaSense RedEdge-MX</td>
+<td>1,280 × 960</td>
+<td>✕</td>
+</tr>
+<tr class="odd">
+<td>Sony UMC-R10C</td>
+<td>5,456 × 3,632</td>
+<td>✕</td>
+</tr>
+<tr class="even">
+<td>Zenmuse X5</td>
+<td>3,840 × 2,160</td>
+<td>30 fps</td>
+</tr>
+<tr class="odd">
+<td>Zenmuse XT2</td>
+<td>3,840 × 2,160</td>
+<td>30 fps</td>
+</tr>
+</tbody>
+</table></div>
+<p>相机搭载于 <strong>DJI Matrice 100、DJI Matrice 210、DJI Mavic 2 Pro 与 Quantum Systems Trinity F90+</strong> 四款无人机（PDF 第 4 页）。<strong>具体相机与无人机的逐一对应关系、相机内参、外参、镜头畸变参数、云台型号与标定结果原文未报告</strong>。视频相机以 30 fps 录制；检测任务为避免相邻帧冗余，<strong>每秒最多抽取 3 帧</strong>（PDF 第 4 页）。多光谱以 <strong>1 fps</strong> 俯视采集，使用 MicaSense RedEdge-MX 记录 5 个波长：<strong>475 nm、560 nm、668 nm、717 nm（Red Edge）、842 nm（Near Infrared）</strong>；每次飞行前用<strong>白参考（white reference）</strong>校准；因各波段独立成像，用 MicaSense 提供的开发套件合并波段（PDF 第 4 页）。Fig. 1b 显示 Red Edge 与 NIR 通道中游泳者呈“发光”外观，作者据此论证非可见光波段对区分人体与水背景的价值（PDF 第 1、8 页）。</p>
+<h3 id="时间同步与元数据">4.2 时间同步与元数据</h3>
+<p>每帧附带一个 <strong>10 Hz</strong> 记录的 meta stamp；为把 30 fps 视频与时间戳对齐，采用<strong>最近邻（nearest neighbor）方法</strong>（PDF 第 4 页）。数据来自机载时钟、气压计、IMU、GPS 与云台（PDF 第 4 页）。TABLE 3（PDF 第 4 页）照录元数据字段：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Unit</th>
+<th style="text-align: right;">Min. value</th>
+<th style="text-align: right;">Max. value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Time since start</td>
+<td>ms</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">∞</td>
+</tr>
+<tr class="even">
+<td>Date and Time</td>
+<td>ISO 8601</td>
+<td style="text-align: right;">±</td>
+<td style="text-align: right;">±</td>
+</tr>
+<tr class="odd">
+<td>Latitude</td>
+<td>degrees</td>
+<td style="text-align: right;">−90</td>
+<td style="text-align: right;">+90</td>
+</tr>
+<tr class="even">
+<td>Longitude</td>
+<td>degrees</td>
+<td style="text-align: right;">−90</td>
+<td style="text-align: right;">+90</td>
+</tr>
+<tr class="odd">
+<td>Altitude</td>
+<td>meters</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">∞</td>
+</tr>
+<tr class="even">
+<td>Gimbal pitch</td>
+<td>degrees</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="odd">
+<td>UAV roll</td>
+<td>degrees</td>
+<td style="text-align: right;">−90</td>
+<td style="text-align: right;">+90</td>
+</tr>
+<tr class="even">
+<td>UAV pitch</td>
+<td>degrees</td>
+<td style="text-align: right;">−90</td>
+<td style="text-align: right;">+90</td>
+</tr>
+<tr class="odd">
+<td>UAV yaw</td>
+<td>degrees</td>
+<td style="text-align: right;">−180</td>
+<td style="text-align: right;">+180</td>
+</tr>
+<tr class="even">
+<td>x-axis speed</td>
+<td>m/s</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">∞</td>
+</tr>
+<tr class="odd">
+<td>y-axis speed</td>
+<td>m/s</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">∞</td>
+</tr>
+<tr class="even">
+<td>z-axis speed</td>
+<td>m/s</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">∞</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow></semantics></math> 对应俯视、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>0</mn><mo>∘</mo></msup></mrow></semantics></math> 对应水平朝向；日期为 ISO 8601 扩展格式；<strong>云台 yaw 未包含</strong>（作者将其固定为与 UAV yaw 一致）；UAV roll/pitch/yaw 对元数据感知视觉方法意义较小，因云台会滤除无人机运动使相机俯仰角大致恒定；作者明确声明<strong>元数据值落在各传感器引入的误差阈值内，但扩展误差分析超出本文范围</strong>（引用［61］［1］［29］）（PDF 第 4 页）。除 TABLE 3 外，正文还提及 speed、time 等元数据（PDF 第 2 页）。</p>
+<h3 id="类别标注类型与标注量">4.3 类别、标注类型与标注量</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>使用非商业标注工具 <strong>DarkLabel</strong>［3］人工精细标注，全部标注再由航拍视觉专家复核（PDF 第 4 页）。共 <strong>6 类</strong>：swimmer（水中未穿救生衣的人）、floater（水中穿救生衣的人）、life jacket（救生衣）、swimmer†（船上未穿救生衣的人）、floater†（船上穿救生衣的人）、boat（PDF 第 2、4 页）。作者强调<strong>不能仅凭 swimmer 与 life jacket 的空间位置推断 floater</strong>，因为该推断高度歧义；选类依据是这些类别在 SAR 中最难、最关键（PDF 第 4 页）。另标注 <strong>ignored regions</strong>（如陆地上的船），并保留 driftwood、birds、coast 等未标注物体以提升检测器区分能力；标注指南在附录（PDF 第 4 页）。标注类型为 2D bounding box；<strong>标注者人数、标注者间一致性、专家抽检比例与标注耗时原文未报告</strong>。</p>
+<p>&lt;!– Page 5 –&gt;</p>
+<p><strong>任务规模</strong>（PDF 第 5—6 页）：</p>
+<ul>
+<li><strong>目标检测</strong>：5,630 images（training 2,975；validation 859；testing 1,796）。多数图像由最高分辨率的 L1D-20c 与 UMC-R10C 拍摄，分辨率最低的 RedEdge-MX 仅 432 张；检测任务<strong>只使用多光谱图像的 RGB 通道</strong>以维持统一数据结构（PDF 第 5、6 页）。</li>
+<li><strong>单目标跟踪（SOT）</strong>：208 个短片段（每段 &gt; 4 秒），共 <strong>393,295 帧</strong>（原文注明“含重复计数”），所有可用目标均标注；随机划分为 <strong>58 训练／70 验证／80 测试</strong>序列；<strong>不支持长期跟踪</strong>（PDF 第 6 页）。</li>
+<li><strong>多目标跟踪（MOT）</strong>：22 clips、共 <strong>54,105 帧</strong>、<strong>403,192 个标注实例</strong>，平均每段 2,460 帧；两个用例 <strong>MOT-Swimmer</strong>（仅追踪水中人 floater + swimmer）与 <strong>MOT-All-Objects-In-Water</strong>（追踪水中所有物体，含船但不含船上人），两任务均把所有目标归为一类（PDF 第 6 页）。</li>
+<li><strong>多光谱影像</strong>：提供所有通道的标注，但当前仅 RGB 通道纳入检测任务；共 <strong>432 images、1,901 instances</strong>（PDF 第 6 页）。</li>
+<li>摘要口径：over 54,000 frames、400,000 instances、高度 5—260 m、视角 0—90°（PDF 第 1 页）。上述计数分属不同任务子集，口径不同，本文照录并提示。</li>
+</ul>
+<p>类别分布偏向 boat，因为安全规程要求救援船必须靠近受试者；作者建议用<strong>黑化（blackening）</strong>相应区域削弱该偏置；其次为穿救生衣的 floater（救生衣多为红／橙等高对比色，较易检测），但也收录相当数量的无救生衣 swimmer 及不同泳装（如湿式潜水衣）外观；life jacket 单独标注量很小，且高空下“救生衣”与“穿救生衣的人”视觉上易混淆（PDF 第 5 页，Fig. 2）。高度／视角分布（Fig. 4）：约 <strong>50% 的图像在 50 m 以下</strong>，因低空才能覆盖 0—90° 全视角范围；另有大量 90° 俯视图，因高空斜视会使目标像素密度过低而不适于检测；作者称每个高度与角度区间均有充分代表（PDF 第 5—6 页）。</p>
+<p>&lt;!– Page 3 –&gt;</p>
+<p>TABLE 1（PDF 第 3 页）比较了主要航拍数据集；SeaDronesSee 在检测／SOT／MOT 三项中均为<strong>唯一同时提供精确高度、精确视角与其他元数据</strong>的海事 UAV 数据集（检测：Image widths 3,840-5,456、Altitude Range 5-260 m、Angle Range 0−90°；SOT：208 clips、3,840、5-150 m、0−90°；MOT：54 k frames、3,840、5-150 m、0−90°）。原文注明带 * 的高度／视角值系依据真值框尺寸与真实物体尺寸、以及样本图像定性估计得出，DOTA 与 Airbus Ship 为卫星数据故无高度范围（PDF 第 3 页）。<strong>需注意</strong>：TABLE 1 中检测任务高度范围为 5-260 m，而 SOT／MOT 为 5-150 m，与摘要 5—260 m 口径不一致，照录并提示。</p>
+<h3 id="数据集划分">4.4 数据集划分</h3>
+<p>&lt;!– Page 4 –&gt;</p>
+<p>为使 train／validation／test 在高度与视角这两个最重要的外观变化因素上分布相近，采用：单张图像随机取 <strong>4/7 训练、1/7 验证、2/7 测试</strong>；此外把每个视频随机切为长度 4/7、1/7、2/7 的三段，并<strong>每 10 帧取 1 帧</strong>分别加入训练／验证／测试集，以避免相邻帧同时出现在训练与测试中、保证评测现实性（PDF 第 4 页）。跟踪任务同样按 clips 的 <strong>4/7、1/7、2/7</strong> 划分（PDF 第 5 页）。<strong>发布训练集与验证集的全部标注，仅发布测试集的图像／视频而隐藏其标注</strong>，由评估服务器计算泛化能力；研究者可上传预测并选择是否把结果公布到 central leaderboard 以透明比较（PDF 第 2、4—5、8 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">跟踪数据包含 22 段视频和 54,105 帧，论文分别报告人员跟踪和多类跟踪基准。</p><h3 id="评估指标">5.1 评估指标</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>检测按 COCO json 格式［32］与 VisDrone 基准［58］评测：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>P</mi><mo>=</mo><mi>A</mi><msub><mi>P</mi><mrow><mi>I</mi><mi>o</mi><mi>U</mi><mo>=</mo><mn>0.5</mn><mo>:</mo><mn>0.05</mn><mo>:</mo><mn>0.95</mn></mrow></msub></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mn>50</mn></msub><mo>=</mo><mi>A</mi><msub><mi>P</mi><mrow><mi>I</mi><mi>o</mi><mi>U</mi><mo>=</mo><mn>0.5</mn></mrow></msub></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>P</mi><mn>75</mn></msub><mo>=</mo><mi>A</mi><msub><mi>P</mi><mrow><mi>I</mi><mi>o</mi><mi>U</mi><mo>=</mo><mn>0.75</mn></mrow></msub></mrow></semantics></math>，以及最多 1／10 个检测的最大召回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mi>A</mi><msub><mi>R</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mo>=</mo><mn>1</mn></mrow></msub></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>R</mi><mn>10</mn></msub><mo>=</mo><mi>A</mi><msub><mi>R</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mo>=</mo><mn>10</mn></mrow></msub></mrow></semantics></math>，均对除 ignored region 外所有类别取平均，并给出逐类 AP 与 FPS（PDF 第 6—7 页）。为衡量跨域鲁棒性，按高度等距域报告 AP50：low 5-56 m (L)、low-medium 55-106 m (LM)、medium 106-157 m (M)、medium-high 157-208 m (MH)、high 208-259 m (H)，并取平均 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math>；按视角域：acute 7-23° (A)、acute-medium 23-40° (AM)、medium 40-56° (M)、medium-right 56-73° (MR)、right 73-90° (R)（PDF 第 6—7 页）。SOT 采用 success 与 precision 曲线并以 success score 作单一比较数（PDF 第 7 页）。MOT 采用 MOT 基准协议［37］：MOTA、IDF1、MOTP、FP、FN、Recall、Prcn、ID Sw.、Frag，并给出 MT、ML（PDF 第 8 页）。</p>
+<h3 id="目标检测基线table-4">5.2 目标检测基线（TABLE 4）</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>基线分两组：两阶段（Faster R-CNN 系，取 workshop report［60］中最佳单模型 ResNeXt-101 64-4d 且移除 P6，另含 ResNet-50-FPN）与一阶段／实时（CenterNet 的 Hourglass104、ResNet101、ResNet18，以及 EfficientDet-D0，后者据［4］为 COCO test-dev 最优模型族的最小模型、可在 Nvidia Xavier 上实时运行）（PDF 第 6 页）。TABLE 4（PDF 第 7 页）照录；S/F/S†/F†/B/LJ 依次为 swimmer／floater／swimmer†／floater†／boat／life jacket；F. 指 Faster R-CNN；FPS 均在单块 Nvidia RTX 2080 Ti 上测得：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">AP</th>
+<th style="text-align: right;">AP50</th>
+<th style="text-align: right;">AP75</th>
+<th style="text-align: right;">AR1</th>
+<th style="text-align: right;">AR10</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">S†</th>
+<th style="text-align: right;">F†</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">LJ</th>
+<th style="text-align: right;">FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F. ResNeXt-101-FPN</td>
+<td style="text-align: right;">30.4</td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">29.7</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">42.6</td>
+<td style="text-align: right;">78.1</td>
+<td style="text-align: right;">82.4</td>
+<td style="text-align: right;">25.9</td>
+<td style="text-align: right;">44.3</td>
+<td style="text-align: right;">96.7</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>F. ResNet-50-FPN</td>
+<td style="text-align: right;">14.2</td>
+<td style="text-align: right;">30.1</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">17.7</td>
+<td style="text-align: right;">24.6</td>
+<td style="text-align: right;">54.1</td>
+<td style="text-align: right;">4.9</td>
+<td style="text-align: right;">7.5</td>
+<td style="text-align: right;">89.2</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td>CenterNet-Hourglass104</td>
+<td style="text-align: right;">25.6</td>
+<td style="text-align: right;">50.3</td>
+<td style="text-align: right;">22.2</td>
+<td style="text-align: right;">17.7</td>
+<td style="text-align: right;">40.1</td>
+<td style="text-align: right;">65.1</td>
+<td style="text-align: right;">73.6</td>
+<td style="text-align: right;">19.1</td>
+<td style="text-align: right;">48.1</td>
+<td style="text-align: right;">95.8</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>CenterNet-ResNet101</td>
+<td style="text-align: right;">15.1</td>
+<td style="text-align: right;">36.4</td>
+<td style="text-align: right;">10.8</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">21.4</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">39.8</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">74.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr class="odd">
+<td>CenterNet-ResNet18</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">21.8</td>
+<td style="text-align: right;">9.0</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">19.7</td>
+<td style="text-align: right;">20.9</td>
+<td style="text-align: right;">21.9</td>
+<td style="text-align: right;">2.6</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">81.9</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr class="even">
+<td>EfficientDet-D0</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: right;">37.1</td>
+<td style="text-align: right;">20.6</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">29.1</td>
+<td style="text-align: right;">65.3</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">95.5</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">26</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：大型 Faster R-CNN（ResNeXt-101 64-4d）总体最好，CenterNet-Hourglass104 紧随；中等网络与快速网络（CenterNet-ResNet18、EfficientDet-D0）表现较差但可在嵌入式硬件实时运行；<strong>多数检测器对 swimmer 的检测显著差于 floater</strong>；life jacket 极难检测（远距下易与 swimmer† 混淆），且因该类别样本远少而存在严重类别不平衡，检测器偏向 floater（PDF 第 7 页）。</p>
+<h3 id="高度域与视角域table-56">5.3 高度域与视角域（TABLE 5、6）</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>TABLE 5 高度域（PDF 第 7 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">LM</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">MH</th>
+<th style="text-align: right;">H</th>
+<th style="text-align: right;">APavg50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ResNeXt-101-FPN</td>
+<td style="text-align: right;">56.8</td>
+<td style="text-align: right;">54.6</td>
+<td style="text-align: right;">49.2</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">78.3</td>
+<td style="text-align: right;">60.8</td>
+</tr>
+<tr class="even">
+<td>ResNet-50-FPN</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">29.8</td>
+<td style="text-align: right;">23.5</td>
+<td style="text-align: right;">40.5</td>
+<td style="text-align: right;">48.9</td>
+<td style="text-align: right;">35.1</td>
+</tr>
+<tr class="odd">
+<td>Hourglass104</td>
+<td style="text-align: right;">50.6</td>
+<td style="text-align: right;">52.0</td>
+<td style="text-align: right;">47.5</td>
+<td style="text-align: right;">64.9</td>
+<td style="text-align: right;">73.2</td>
+<td style="text-align: right;">57.6</td>
+</tr>
+<tr class="even">
+<td>ResNet101</td>
+<td style="text-align: right;">20.2</td>
+<td style="text-align: right;">30.4</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: right;">35.1</td>
+<td style="text-align: right;">38.0</td>
+<td style="text-align: right;">29.6</td>
+</tr>
+<tr class="odd">
+<td>ResNet18</td>
+<td style="text-align: right;">23.8</td>
+<td style="text-align: right;">20.3</td>
+<td style="text-align: right;">19.2</td>
+<td style="text-align: right;">29.3</td>
+<td style="text-align: right;">31.9</td>
+<td style="text-align: right;">24.9</td>
+</tr>
+<tr class="even">
+<td>D0</td>
+<td style="text-align: right;">39.6</td>
+<td style="text-align: right;">38.0</td>
+<td style="text-align: right;">30.4</td>
+<td style="text-align: right;">42.5</td>
+<td style="text-align: right;">54.5</td>
+<td style="text-align: right;">41.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>TABLE 6 视角域（PDF 第 7 页；表注原文为 “ResNeXt’s AP50 performance in medium-right (MR) angles (57- 73°) is 63.6 AP50”）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">AM</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">MR</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">APavg50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ResNeXt101-FPN</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">45.2</td>
+<td style="text-align: right;">63.6</td>
+<td style="text-align: right;">51.5</td>
+<td style="text-align: right;">56.7</td>
+</tr>
+<tr class="even">
+<td>ResNet50-FPN</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">35.5</td>
+<td style="text-align: right;">32.7</td>
+<td style="text-align: right;">35.7</td>
+<td style="text-align: right;">27.6</td>
+<td style="text-align: right;">32.9</td>
+</tr>
+<tr class="odd">
+<td>Hourglass104</td>
+<td style="text-align: right;">66.4</td>
+<td style="text-align: right;">42.1</td>
+<td style="text-align: right;">49.7</td>
+<td style="text-align: right;">58.7</td>
+<td style="text-align: right;">46.9</td>
+<td style="text-align: right;">52.76</td>
+</tr>
+<tr class="even">
+<td>ResNet101</td>
+<td style="text-align: right;">7.4</td>
+<td style="text-align: right;">35.8</td>
+<td style="text-align: right;">20.5</td>
+<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">21.7</td>
+<td style="text-align: right;">23.8</td>
+</tr>
+<tr class="odd">
+<td>ResNet18</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">29.5</td>
+<td style="text-align: right;">26.3</td>
+<td style="text-align: right;">27.9</td>
+<td style="text-align: right;">22.1</td>
+<td style="text-align: right;">23.1</td>
+</tr>
+<tr class="even">
+<td>D0</td>
+<td style="text-align: right;">26.9</td>
+<td style="text-align: right;">47.0</td>
+<td style="text-align: right;">40.5</td>
+<td style="text-align: right;">40.3</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">38.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：ResNeXt-101-FPN 虽在总体 AP50 上优于 Hourglass104（54.7 对 50.3），后者在中等视角域更好（45.2 对 49.7）；CenterNet-ResNet101 与 ResNet18 在 AP50 上的巨大差距（36.4 对 21.8）在按角度域平均后几乎消失（23.8 对 23.1 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math>），可能说明 ResNet101 对特定角度域有偏置（PDF 第 7 页）。<strong>需注意</strong>：正文定义 MR 为 56-73°，TABLE 6 表注写 57-73°，二者不一致；高度域 L 5-56 m 与 LM 55-106 m、M 106-157 m 与 MH 157-208 m，以及视角域 A 7-23° 与 AM 23-40°、M 40-56° 与 MR 56-73° 的区间端点相互重叠；Hourglass104 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math> 记为 52.76（两位小数）而其余均为一位小数。以上均按原文照录并提示。</p>
+<h3 id="单目标跟踪与多目标跟踪">5.4 单目标跟踪与多目标跟踪</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p>SOT 基线为 DiMP50、DiMP18、PrDiMP50、PrDiMP18 与 Atom（PDF 第 7 页）。Fig. 5（PDF 第 7 页）success 曲线标注值：DiMP50 [67.3]、PrDiMP50 [67.0]、PrDiMP18 [65.9]、DiMP18 [64.6]、Atom [63.8]；precision 曲线：DiMP50 [86.8]、PrDiMP50 [84.9]、PrDiMP18 [83.5]、DiMP18 [82.7]、Atom [82.3]。作者结论：DiMP／PrDiMP 系在 success 与 precision 上均优于较早的 Atom，但 PrDiMP50 略逊于其前代 DiMP50；所有跟踪器在 SeaDronesSee 上与 UAV123 相当或更差（例如 Atom 在 UAV123 为 65.0 success），说明仍有提升空间，尤其考虑到片段提供了可能有助于跟踪的精确元数据；较快的 DiMP18 与 Atom 在 Nvidia RTX 2080 Ti 上约 <strong>27.1 fps</strong>，但仍无法在嵌入式硬件实时运行（PDF 第 7—8 页）。</p>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>MOT 基线为 FairMOT-D34（DLA34 骨干）、FairMOT-R34（ResNet34 骨干）与 Tracktor++（Faster R-CNN + ResNet50 检测器）（PDF 第 8 页）。TABLE 7（MOT-Swimmer）与 TABLE 8（MOT-All-Objects-In-Water）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model（MOT-Swimmer）</th>
+<th style="text-align: right;">MOTA</th>
+<th style="text-align: right;">IDF1</th>
+<th style="text-align: right;">MOTP</th>
+<th style="text-align: right;">MT</th>
+<th style="text-align: right;">ML</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Prcn</th>
+<th style="text-align: right;">ID Sw.</th>
+<th style="text-align: right;">Frag</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FairMOT-D34</td>
+<td style="text-align: right;">39.0</td>
+<td style="text-align: right;">44.8</td>
+<td style="text-align: right;">23.6</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">3,604</td>
+<td style="text-align: right;">9,445</td>
+<td style="text-align: right;">57.2</td>
+<td style="text-align: right;">77.8</td>
+<td style="text-align: right;">307</td>
+<td style="text-align: right;">1,687</td>
+</tr>
+<tr class="even">
+<td>FairMOT-R34</td>
+<td style="text-align: right;">15.2</td>
+<td style="text-align: right;">27.6</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">2,502</td>
+<td style="text-align: right;">12,592</td>
+<td style="text-align: right;">30.1</td>
+<td style="text-align: right;">68.4</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">807</td>
+</tr>
+<tr class="odd">
+<td>Tracktor++</td>
+<td style="text-align: right;">55.0</td>
+<td style="text-align: right;">69.6</td>
+<td style="text-align: right;">25.6</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7,271</td>
+<td style="text-align: right;">3,550</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">74.2</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">347</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Model（MOT-All-Objects-In-Water）</th>
+<th style="text-align: right;">MOTA</th>
+<th style="text-align: right;">IDF1</th>
+<th style="text-align: right;">MOTP</th>
+<th style="text-align: right;">MT</th>
+<th style="text-align: right;">ML</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Prcn</th>
+<th style="text-align: right;">ID Sw.</th>
+<th style="text-align: right;">Frag</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FairMOT-D34</td>
+<td style="text-align: right;">36.5</td>
+<td style="text-align: right;">43.8</td>
+<td style="text-align: right;">20.9</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">3,788</td>
+<td style="text-align: right;">20,867</td>
+<td style="text-align: right;">47.2</td>
+<td style="text-align: right;">83.1</td>
+<td style="text-align: right;">447</td>
+<td style="text-align: right;">1,599</td>
+</tr>
+<tr class="even">
+<td>FairMOT-R34</td>
+<td style="text-align: right;">30.5</td>
+<td style="text-align: right;">40.8</td>
+<td style="text-align: right;">27.3</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">4,401</td>
+<td style="text-align: right;">28,999</td>
+<td style="text-align: right;">40.2</td>
+<td style="text-align: right;">81.6</td>
+<td style="text-align: right;">285</td>
+<td style="text-align: right;">1,588</td>
+</tr>
+<tr class="odd">
+<td>Tracktor++</td>
+<td style="text-align: right;">71.9</td>
+<td style="text-align: right;">80.5</td>
+<td style="text-align: right;">20.1</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7,741</td>
+<td style="text-align: right;">5,496</td>
+<td style="text-align: right;">88.5</td>
+<td style="text-align: right;">84.5</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">438</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：Tracktor++ 在两个任务上均优于 FairMOT，原因可能在于所用检测器——Tracktor++ 用 Faster R-CNN + ResNet50，而 FairMOT 用 CenterNet + DLA34／ResNet34（PDF 第 8 页）。</p>
+<h3 id="元数据感知检测器table-9">5.5 元数据感知检测器（TABLE 9）</h3>
+<p>&lt;!– Page 8 –&gt;</p>
+<p>作者给出源自［27］的初始基线：在 Faster R-CNN + ResNet-50-FPN 之上构建 <strong>5×Altitude@3</strong> 与 <strong>5×Angle@3</strong> 专家，通过让特征适配各自负责的环境域来利用元数据（PDF 第 8 页）。TABLE 9（PDF 第 8 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>高度域 Model</th>
+<th style="text-align: right;">L</th>
+<th style="text-align: right;">LM</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">MH</th>
+<th style="text-align: right;">H</th>
+<th style="text-align: right;">APavg50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F. ResNet-50-FPN</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">29.8</td>
+<td style="text-align: right;">23.5</td>
+<td style="text-align: right;">40.5</td>
+<td style="text-align: right;">48.9</td>
+<td style="text-align: right;">35.1</td>
+</tr>
+<tr class="even">
+<td>5×Altitude@3［27］</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">29.9</td>
+<td style="text-align: right;">26.2</td>
+<td style="text-align: right;">41.5</td>
+<td style="text-align: right;">48.9</td>
+<td style="text-align: right;">35.9</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>视角域 Model</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">AM</th>
+<th style="text-align: right;">M</th>
+<th style="text-align: right;">MR</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">APavg50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F. ResNet-50-FPN</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">35.5</td>
+<td style="text-align: right;">32.7</td>
+<td style="text-align: right;">35.7</td>
+<td style="text-align: right;">27.6</td>
+<td style="text-align: right;">32.9</td>
+</tr>
+<tr class="even">
+<td>5×Angle@3［27］</td>
+<td style="text-align: right;">42.0</td>
+<td style="text-align: right;">35.5</td>
+<td style="text-align: right;">39.3</td>
+<td style="text-align: right;">35.7</td>
+<td style="text-align: right;">27.7</td>
+<td style="text-align: right;">36.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：元数据可显著提升检测精度，5×Angle@3 在<strong>相同推理速度</strong>下比 ResNet-50-FPN 基线高 <strong>3.1 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math></strong>（36.0 对 32.9），且在欠代表域提升尤著——原文称 acute (A) 为 <strong>+9.2</strong>、medium (M) 为 <strong>+6.4 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math></strong>（PDF 第 8 页）。<strong>需注意</strong>：按 TABLE 9 中 M 域数值 39.3 − 32.7 = 6.6，与正文 “+6.4” 不符；若以基线 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math> 32.9 计算则 39.3 − 32.9 = 6.4。本文照录并提示该数值口径差异。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">论文发表于 IEEE/CVF WACV 2022，2260–2270 页。数据适合验证小目标视觉观测。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>本文<strong>无独立“局限性”章节</strong>；以下为正文各处作者明确承认的限制：</p>
+<ul>
+<li>检测任务<strong>仅使用多光谱图像的 RGB 通道</strong>以维持统一数据结构，虽已提供所有通道标注，但非可见光波段尚未纳入该任务（PDF 第 5、6 页）。</li>
+<li>类别分布<strong>偏向 boat</strong>（安全规程要求船靠近），需通过黑化相应区域减弱偏置；life jacket 样本远少造成严重类别不平衡，检测器偏向 floater，且远距下救生衣与穿救生衣的人视觉歧义；多数检测器对 swimmer 显著差于 floater（PDF 第 5、7 页）。</li>
+<li><strong>不支持长期跟踪</strong>（PDF 第 6 页）；高空斜视角会使目标像素密度过低，不适于检测，因此 90° 俯视图像占比偏高（PDF 第 6 页）。</li>
+<li>元数据值<strong>落在各传感器误差阈值内，扩展误差分析超出本文范围</strong>；云台 yaw 未包含（固定与 UAV yaw 一致）（PDF 第 4 页）。</li>
+<li>低分辨率 RedEdge-MX 仅采集 432 张图像（PDF 第 5 页）；较快的跟踪器（DiMP18、Atom）虽约 27.1 fps，仍<strong>无法在嵌入式硬件实时运行</strong>，而这对 UAV SAR 至关重要（PDF 第 8 页）。</li>
+<li>测试集标注被隐藏，评测须依赖外部评估服务器（PDF 第 2、4、8 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>出处、年份、卷期、DOI、许可协议与下载细节原文未报告</strong>；页脚 2260—2270 只能推测为会议论文集，引用与合规使用需自行核实（PDF 第 1—11 页）。</li>
+<li><strong>统计严谨性不足</strong>：全文未报告置信区间、显著性检验、多次运行与随机种子；未标注训练／评估的具体超参数（文中指向附录，附录内容原文未报告）（PDF 第 6—8 页）。</li>
+<li><strong>元数据感知验证偏薄</strong>：仅在 Faster R-CNN + ResNet-50-FPN 上验证一种专家方案，未在其他检测器、跟踪器或多光谱通道上验证；且 TABLE 9 的 “+6.4” 与表中数值存在口径差异（PDF 第 8 页）。</li>
+<li><strong>类别与域定义存在歧义</strong>：作者自承不能由 swimmer + life jacket 位置推断 floater；TABLE 4 的 S†／F† 缩写与正文类别需对照；高度／视角域区间端点相互重叠（5-56 与 55-106、106-157 与 157-208、7-23 与 23-40、40-56 与 56-73），TABLE 6 表注 MR 57-73° 与正文 56-73° 不符（PDF 第 4、6—7 页）。</li>
+<li><strong>计数口径需辨析</strong>：摘要 “54,000+ frames / 400,000 instances” 与 MOT（54,105 帧／403,192 实例）、SOT（393,295 帧）、检测（5,630 图像）、多光谱（432 图像／1,901 实例）分属不同任务子集，不能混用；TABLE 1 检测 5-260 m 与 SOT／MOT 5-150 m 亦不一致（PDF 第 1、3、5—6 页）。</li>
+<li><strong>标注与采集信息缺口</strong>：20 名以上受试者的伦理审批、知情同意与人口统计信息原文未报告；标注者人数、一致性、抽检比例、标注耗时原文未报告；相机与四款无人机的逐一挂载对应关系、云台型号与内外参标定原文未报告（PDF 第 3—4 页）。</li>
+<li><strong>评测硬件表述不一致风险</strong>：TABLE 4 的 FPS 在 RTX 2080 Ti 上测得，正文却以 EfficientDet-D0 “可在 Nvidia Xavier 实时运行”作为选型依据，未给出 Xavier 上的实测时延（PDF 第 6—7 页）。以上均为读者判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>元数据应作为一等感知输入</strong>：逐帧高度、视角、GPS、IMU 与三轴速度（TABLE 3，PDF 第 4 页）恰是空海跨平台时空对齐、坐标投影与观测几何建模所需的最小量；5×Angle@3 在相同推理速度下 +3.1 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math>（PDF 第 8 页）说明“把观测几何告知模型”比单纯增大网络更有效。</li>
+<li><strong>按域分派异构平台</strong>：高度 5—260 m、视角 0—90° 的覆盖（PDF 第 1 页）与欠代表域（A、M）可获得最大元数据增益的结果，提示 UAV 负责高空俯视广域搜索、水面 USV／近低空平台负责斜视近距确认，并可按高度／视角域动态选择专用模型或专用传感器。</li>
+<li><strong>非可见光是夜间协同补证手段</strong>：Red Edge 717 nm 与 NIR 842 nm 通道使游泳者呈“发光”外观、可把目标从水背景中分离（PDF 第 1、8 页）；配合水面节点的 4D 雷达，可构成“空中多光谱 + 水面雷达”的全天候互补链路。</li>
+<li><strong>可复用的评测与防过拟合范式</strong>：4/7／1/7／2/7 划分 + 视频三段每 10 帧取 1 帧避免相邻帧泄漏、测试标注隐藏 + 评估服务器（PDF 第 4—5 页），可直接推广为“按海域／按平台留一”的协同泛化协议；按域平均的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math> 也比单一 AP 更贴近跨平台鲁棒性需求。</li>
+<li><strong>统一语义层与去偏置手段</strong>：6 类本体 + ignored regions（PDF 第 4 页）便于接入统一态势图；对 boat 区域黑化以削弱安全船带来的偏置（PDF 第 5 页），可迁移为协同数据中“伴随平台／保障船”的屏蔽策略。</li>
+<li><strong>边界</strong>：单一 UAV 视角、仅开放水域人体与船、无水面平台同步观测、无雷达／AIS 等多源信号、不支持长期跟踪、许可协议与出处未报告（PDF 第 3—8 页），尚不能支撑多平台长期航迹关联或空海联合标定验证。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">比较算法时记录裁图、尺寸阈值和图像分辨率。按目标面积和飞行高度分层报告召回率及身份指标。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+从 https://seadronessee.cs.uni-tuebingen.de 获取数据、排行榜与复现代码；核对许可协议、数据体量与下载方式（原文未报告，需向作者确认）。</li>
+<li><input disabled="" type="checkbox"/>
+核对采集：20 名以上受试者、开放水域、多日采集、四旋翼 + Trinity F90+ 岸基起飞、航点飞行、严格垂直间隔、多种颜色救生衣（PDF 第 3—4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对相机：Hasselblad L1D-20c（3,840 × 2,160，30 fps）、MicaSense RedEdge-MX（1,280 × 960）、Sony UMC-R10C（5,456 × 3,632）、Zenmuse X5（3,840 × 2,160，30 fps）、Zenmuse XT2（3,840 × 2,160，30 fps）；平台 DJI Matrice 100／210、Mavic 2 Pro、Quantum Systems Trinity F90+（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现多光谱：5 波段 475／560／668／717／842 nm、1 fps 俯视、飞行前白参考标定、MicaSense 开发套件合并波段（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现同步与元数据：10 Hz meta stamp、30 fps 视频最近邻对齐、TABLE 3 全部字段与取值范围、ISO 8601、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow></semantics></math> 俯视／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0</mn><mo>∘</mo></msup></semantics></math> 水平；补齐原文未报告的内外参标定与各传感器误差阈值（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现标注：DarkLabel、6 类 + ignored regions、专家复核、box 标注；补齐标注者人数与一致性（PDF 第 4 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现抽帧与划分：视频 30 fps、检测每秒最多 3 帧；图像 4/7／1/7／2/7，视频三段每 10 帧取 1 帧；clips 同比例；测试标注隐藏、评估服务器上传（PDF 第 4—5 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现任务规模：检测 5,630 张（2,975／859／1,796）；SOT 208 片段／393,295 帧（58／70／80）；MOT 22 clips／54,105 帧／403,192 实例、平均 2,460 帧、两个用例；多光谱 432 图像／1,901 实例（PDF 第 5—6 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现指标：AP／AP50／AP75／AR1／AR10、逐类 AP、五高度域与五视角域 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msubsup><mi>P</mi><mn>50</mn><mrow><mi>a</mi><mi>v</mi><mi>g</mi></mrow></msubsup></mrow></semantics></math>；SOT success／precision；MOT 全套指标（PDF 第 6—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+检测基线：F. ResNeXt-101-FPN（64-4d，移除 P6）、F. ResNet-50-FPN、CenterNet-Hourglass104／ResNet101／ResNet18、EfficientDet-D0；复算 TABLE 4／5／6（PDF 第 6—7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+跟踪基线：DiMP50／DiMP18／PrDiMP50／PrDiMP18／Atom（Fig. 5）；FairMOT-D34／R34 与 Tracktor++；复算 TABLE 7／8（PDF 第 7—8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+元数据感知基线：基于 F. ResNet-50-FPN 的 5×Altitude@3 与 5×Angle@3 专家，复算 TABLE 9 并核对 “+6.4” 的口径（PDF 第 8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+硬件：FPS 在单块 Nvidia RTX 2080 Ti 上测；核实 EfficientDet-D0 在 Nvidia Xavier 上的实时性（原文未给实测）（PDF 第 7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：正式出处／年份／卷期／DOI、许可协议、附录中的训练超参、置信区间与多随机种子、标注一致性、受试者伦理信息、相机—无人机挂载映射、云台标定参数、Xavier 实测时延、非可见光通道的检测评测。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surface Vessels Detection and Tracking Method and Datasets with Multi-Source Data Fusion｜论文精读</title>
+  <link rel="stylesheet" href="../style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="../reader.css?v=20261201-reading-full">
+</head>
+<body>
+  <header class="reading-header"><div class="shell">
+    <a class="breadcrumb" href="../#library">← 返回文献索引</a>
+    <h1>Surface Vessels Detection and Tracking Method and Datasets with Multi-Source Data Fusion</h1><p class="meta">WHUT-MSFVessel · Sensors · 2025</p>
+    <div class="paper-links"><a href="https://www.mdpi.com/1424-8220/25/7/2179" target="_blank" rel="noopener noreferrer">论文原文与出处</a><a href="https://www.mdpi.com/1424-8220/25/7/2179/pdf" target="_blank" rel="noopener noreferrer">公开 PDF</a></div>
+  </div></header>
+  <main class="reader-main">
+    <nav class="reader-toc" aria-label="精读目录"><strong>阅读目录</strong><ul><li><a href="#abstract">摘要与译文</a></li><li><a href="#contribution">1. 论文内容与创新点</a></li><li><a href="#scene">2. 论文场景</a></li><li><a href="#method">3. 论文方法</a></li><li><a href="#results">4. 论文结果</a></li><li><a href="#conclusion">5. 论文结论</a></li></ul></nav>
+    <article class="reading-article"><section id="abstract"><h2>摘要与译文</h2><details open><summary>原文摘要</summary><p lang="en">Environment sensing plays an important role for the safe autonomous navigation of intelligent ships. However, the inherent limitations of sensors, such as the low frequency of the automatic identification system (AIS), blind zone of the marine radar, and lack of depth information in visible images, make it difficult to achieve accurate sensing with a single modality of sensor data. To overcome this limitation, we propose a new multi-source data fusion framework and technologies that integrate AIS, radar, and visible data. This framework leverages the complementary strengths of these different types of sensors to enhance sensing performance, especially in real complex scenarios where single-modality data are significantly affected by blind zone and adverse weather conditions. We first design a multi-stage detection and tracking method (named MSTrack). By feeding the historical fusion results back to earlier tracking stages, the proposed method identifies and refines potential missing detections from the layered detection and tracking processes of radar and visible images. Then, a cascade association matching method is proposed to realize the association between multi-source trajectories. It first performs pairwise association in a high-accuracy aligned coordinate system, followed by association in a lowaccuracy coordinate system and integrated matching between multi-source data. Through these association operations, the method can effectively reduce the association errors caused by measurement noise and projection system errors. Furthermore, we develop the first multi-source fusion dataset for intelligent vessel (WHUT-MSFVessel), and validate our methods. The experimental results show that our multi-source data fusion methods significantly improve the sensing accuracy and identity consistency of tracking, achieving average MOTA scores of 0.872 and 0.938 on the radar and visible images, respectively, and IDF1 scores of 0.811 and 0.929. Additionally, the fusion accuracy reaches up to 0.9, which can provide vessels with a comprehensive perception of the navigation environment for safer navigation.</p></details><h3>中文译文</h3><p>环境感知对智能船舶安全航行很重要。低频 AIS、雷达盲区及可见图像缺少深度，使单源感知受限。本文融合 AIS、雷达和可见光，发挥其互补性，改善复杂场景中的感知。MSTrack 用历史融合结果反馈至跟踪前端，在雷达和可见图像中恢复潜在漏检。级联匹配先在高精度对齐坐标中两两关联，再在精度较低的坐标中进行后续关联及综合匹配，减少量测噪声和投影误差影响。作者发布 WHUT-MSFVessel 并验证方法。雷达与可见光平均 MOTA 分别为 0.872 和 0.938，IDF1 为 0.811 和 0.929，分场景融合准确率达到约 0.9，有助于形成更完整的航行环境感知。</p></section><section id="contribution"><h2>1. 论文内容与创新点</h2><p class="lead">对齐 Radar、AIS 和相机轨迹，以级联匹配融合。MSTrack 把融合历史反馈到雷达和可见光跟踪以恢复部分漏检。</p><p>提出融合 AIS、船用雷达与可见光的多源感知框架：以 MSTrack 把历史融合结果反馈到早期检测跟踪阶段以识别并补回单模态漏检，以按对齐精度分层的级联关联匹配实现三源轨迹鲁棒关联，并发布首个同步 AIS／雷达／可见光的长江水道多源融合数据集 WHUT-MSFVessel（22 场景、四种天气），在雷达与可见图像上分别取得平均 MOTA 0.872／0.938、IDF1 0.811／0.929，多数场景融合精度超过 0.9（PDF 第 1—3、20—26 页）。</p>
+<ol type="1">
+<li><strong>融合结果反馈闭环的 MSTrack</strong>：不同于“各传感器独立检测跟踪后再汇总”的传统融合（PDF 第 2—3 页），把历史融合结果回灌到早期阶段识别并细化单模态漏检，且刻意不追究漏检的具体成因，改用多源互补轨迹统一处理（PDF 第 6—8 页）。</li>
+<li><strong>模态定制的再检测机制</strong>：雷达侧以 AIS 点为种子做门内连通域提取以避开杂波（式 2—3）；可见侧按置信度分高低、回溯高置信度起点线性外推并以雷达框投影作 tracking gate 校准（式 4—7）（PDF 第 9—11 页）。</li>
+<li><strong>按对齐精度分层的级联关联匹配</strong>：先在高精度 AIS–雷达／雷达–可见坐标系两两匹配（雷达–可见时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.2</mn></mrow></semantics></math> 侧重方位角），再在低精度可见坐标系关联剩余轨迹，最后按共享 radar matching ID 完成三源整合，从而降低对对齐精度的依赖并容忍单模态缺失（PDF 第 14—15、25 页）。</li>
+<li><strong>自定义融合评测指标</strong>：TPF／PPF／FPF／FNF 与 Accuracy／Error（式 18—19），首次把“部分融合”以 0.5 权重纳入量化（PDF 第 19—20 页）。</li>
+<li><strong>首个同步 AIS／雷达／可见光的长江水道数据集</strong>：22 场景、四种天气、12 个月采集、统一 CSV 标注与全局唯一 ID（PDF 第 15—17 页）。</li>
+</ol>
+</section><section id="scene"><h2>2. 论文场景</h2><p class="lead">22 段场景覆盖四种天气，前五段作为测试。实验分别给出 Radar、可见光跟踪和分场景融合指标。图 14 展示靠岸回波融合、AIS 缺失和部分融合案例。</p><figure><a href="../figures/whut-fig9.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：AIS 缓冲区、AIS 与 Radar 双源融合区及三源融合区"><img src="../figures/whut-fig9.webp" alt="AIS 缓冲区、AIS 与 Radar 双源融合区及三源融合区" loading="lazy" decoding="async"></a><figcaption><p>按覆盖区域切换融合策略，进入可见光视场后才具备三源联合条件。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 9（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><figure><a href="../figures/whut-fig7.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：晴、多云、雨和雾条件下的水域图像"><img src="../figures/whut-fig7.webp" alt="晴、多云、雨和雾条件下的水域图像" loading="lazy" decoding="async"></a><figcaption><p>实际天气条件和成像背景决定可见光跟踪的难度。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 7（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><figure><a href="../figures/whut-fig8.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：WHUT-MSFVessel 数据目录和标注样本"><img src="../figures/whut-fig8.webp" alt="WHUT-MSFVessel 数据目录和标注样本" loading="lazy" decoding="async"></a><figcaption><p>按场景检查 AIS、连续图像和轨迹标注是否齐全。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 8（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><p>智能船舶自主导航依赖对航行环境的准确全面感知，但水面场景与道路驾驶显著不同： unstructured 水道中混合着不同尺寸与速度的船舶，单类传感器难以可靠感知（PDF 第 2 页）。具体局限为：<strong>AIS</strong> 虽可共享位置、速度、航向与 MMSI，但属被动感知、需他船装备并开启，且更新频率低、实时性与可靠性差；<strong>船用雷达</strong> 探测距离远、较少受天气影响、可用于雨雾夜间，但近距盲区多、小目标探测能力有限；<strong>可见相机</strong> 提供丰富视觉细节与实时性，但只能给出图像坐标位置、难以确定目标真实位置与速度，且受遮挡、天气与环境影响大（PDF 第 2 页）。多源互补与冗余可提升信息维度与容错性：AIS 与视觉融合可为视觉目标补身份与地理位置，AIS 与雷达融合可发现未开 AIS 的非授权目标，雷达与视觉融合可互补感知范围（PDF 第 2 页）。然而既有 AIS／雷达／可见光融合研究“仍相对有限、处于理想化阶段”——假设所有传感器都稳定提供检测跟踪轨迹，导致在真实复杂场景下鲁棒性不足（PDF 第 5 页）；同时公开水面感知数据集极度稀缺，TABLE 1（PDF 第 5 页）显示尚无同时含同步 AIS、雷达与可见数据的公开数据集（Piraeus AIS 仅 AIS；OpenSARShip／HRSID 为 SAR；SeaShips／MaSTr1325／MaSTr1478 为可见；FloW 为雷达+可见但聚焦漂浮垃圾；FVessel 为 AIS+可见）。研究问题遂定为：设计能在漏检、模态缺失、对齐误差下仍稳健的检测跟踪与轨迹关联方法，并构建可验证的多源同步数据集。</p>
+<p>TABLE 1（PDF 第 5 页）照录（✓ 表示该数据集包含该模态）：</p>
+</section><section id="method"><h2>3. 论文方法</h2><p class="lead">先按 Radar 与 AIS 的覆盖区建立船舶轨迹，再在可见光覆盖内进行三源匹配。历史融合轨迹可反馈至前端，对漏检位置做再次搜索与验证。</p><figure><a href="../figures/whut-fig2.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：历史融合结果反馈到多阶段检测与跟踪流程的示意图"><img src="../figures/whut-fig2.webp" alt="历史融合结果反馈到多阶段检测与跟踪流程的示意图" loading="lazy" decoding="async"></a><figcaption><p>沿反馈箭头看历史航迹如何引导漏检位置的再检测。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 2（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><h3 id="总体框架">4.1 总体框架</h3>
+<p>&lt;!– Page 6 –&gt;</p>
+<p>框架由两模块构成（Fig. 1，PDF 第 6 页）：<strong>多阶段检测跟踪模块</strong>先分层处理各源数据得到各自的船舶检测与跟踪结果，再利用反馈回来的融合结果识别漏检并生成 tracking gate，在门内对单模态分层检测的缺失目标做细化；<strong>多源轨迹融合模块</strong>对齐运动学特征、在公共坐标系提取统一特征并构造关联代价矩阵求最优关联，再经级联关联匹配输出融合轨迹。融合轨迹同时含 <strong>MMSI、雷达跟踪 ID、可见跟踪 ID、纬度、经度、SOG（对地速度）、COG（对地航向）</strong>，并作为最终感知结果反馈回检测跟踪模块形成闭环（PDF 第 6 页）。</p>
+<h3 id="mstrack分层检测跟踪与反馈补检">4.2 MSTrack：分层检测跟踪与反馈补检</h3>
+<p>&lt;!– Page 7 –&gt;</p>
+<p><strong>分层检测跟踪</strong>（3.1.1）：AIS 因 MMSI 已提供身份，只需离群点去除、区域限制与生命周期管理等预处理；雷达与可见图像选用 <strong>YOLOv8</strong> 作基础检测器并做两处微调——雷达图像目标小，增加<strong>小目标检测头</strong>利用低层特征图；AIS 已含类别信息，故两种图像均改<strong>单类检测</strong>并移除分类损失以专注框回归。跟踪采用 TBD：雷达目标缺稳定显著外观特征，用 <strong>SORT</strong> 作基线；可见目标用 <strong>DeepSORT</strong> 以利用丰富外观特征（PDF 第 7 页）。轨迹集合写为：</p>
+<p>[ T_{ais}={T<sup>1_{ais},,T</sup>i_{ais}},T_{rad}={T<sup>1_{rad},,T</sup>j_{rad}},T_{vis}={T<sup>1_{vis},,T</sup>k_{vis}}  ]</p>
+<p>&lt;!– Page 8 –&gt;</p>
+<p><strong>漏检识别</strong>（3.1.2）：每个关联周期有 matched、unmatched detection、unmatched trajectory 三种结果；unmatched trajectory 既可能是目标驶出感知范围（轨迹终止），也可能是漏检。方法查询上一时刻融合结果中该 unmatched 轨迹的 ID，若其存在且与其他传感器轨迹关联，再检查当前跟踪结果中对应的多源轨迹是否成功匹配更新；若是，则确认目标仍在感知范围内、失配确系单模态漏检，输出未匹配可见轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>V</mi><mi>T</mi></mrow></msub></semantics></math> 与未匹配雷达轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>R</mi><mi>T</mi></mrow></msub></semantics></math>（Algorithm 1，PDF 第 8 页）。</p>
+<p>&lt;!– Page 9 –&gt;</p>
+<p><strong>反馈式雷达跟踪细化</strong>（3.1.3）：为漏检目标生成 box-tracking gate 作区域提议以降计算量并避免重复检测；因雷达漏检主要源于目标回波在图像上突然减弱，用卡尔曼滤波一步预测框作为门：</p>
+<p>[ Bbox<sup>{rad}<em>{gate|t}=ABbox^{rad}</em>{det|t-1}+B</sup>{rad}_{t-1}  ]</p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi></semantics></math> 为状态转移矩阵与控制矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>μ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msubsup></semantics></math> 为控制输入（PDF 第 9 页）。门内做再检测：把 AIS 目标的经纬度投影到雷达图像坐标，若门内<strong>无</strong> AIS 点则判定门内仅杂波；若有 AIS 点，则以该点为<strong>种子点</strong>提取门内雷达回波连通域，连通域外接框作为再检测值：</p>
+<p>[ C={(x,y)(x,y)N(S), P_{(x,y)}&gt;T_p},Bbox^{rad}_{det}=[x_{},y_{},x_{},y_{}], (x_i,y_i)C  ]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi></semantics></math> 为种子点、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 其邻域像素、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></msub></semantics></math> 像素值、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>p</mi></msub></semantics></math> 像素阈值（PDF 第 9—10 页，Fig. 3）。</p>
+<p>&lt;!– Page 10 –&gt;</p>
+<p><strong>反馈式可见跟踪细化</strong>（3.1.4）：可见数据刷新率高、漏检成因不同（遮挡、雨雾致置信度下降、外观特征剧变，Fig. 4），改用运动学预测 + tracking gate。先按最近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi></semantics></math> 步平均置信度给漏检轨迹分高低置信度：</p>
+<p>[ m_{conf}=_{i=t-n+1}^{t}conf_i  ]</p>
+<p>阈值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>f</mi></mrow></msub><mo>=</mo><mn>0.8</mn></mrow></semantics></math>（PDF 第 10 页）。高置信度轨迹以最新数据为预测起点、尽量缩短预测步长；低置信度轨迹回溯历史找<strong>第一个高置信度框</strong>，从该起点线性外推得当前预测值，外观特征也继承该起点：</p>
+[ Bbox^{vis}_{det}=
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>x</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mi>y</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mi>w</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mi>h</mi><mi>s</mi></msub></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></semantics></math>
++
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mover><mi>y</mi><mo accent="true">̇</mo></mover><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mover><mi>w</mi><mo accent="true">̇</mo></mover><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mover><mi>h</mi><mo accent="true">̇</mo></mover><mi>s</mi></msub></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></semantics></math>
+<p>(t_{det}-t_s),_{det}=_s  ]</p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>s</mi></msub><mo>,</mo><msub><mi>y</mi><mi>s</mi></msub></mrow></semantics></math> 为起点框左上角坐标，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>s</mi></msub><mo>,</mo><msub><mi>h</mi><mi>s</mi></msub></mrow></semantics></math> 为框的宽高，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>s</mi></msub></semantics></math> 为起点时间戳，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>d</mi><mi>e</mi><mi>t</mi></mrow></msub></semantics></math> 为再检测时间戳，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi></semantics></math> 为外观特征（PDF 第 11 页）。作者称线性外推缓解了多步卡尔曼预测的发散，因船舶运动通常匀速缓变；再用对应雷达目标框投影到可见图作 tracking gate：</p>
+<p>[ Bbox^{vis}<em>{gate|t}=FBbox^{rad}</em>{det|t}  ]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi></semantics></math> 为雷达图像坐标 → 可见图像坐标的投影矩阵（见 3.2.1）。判据为：</p>
+<p>[ T_{gate}=(,,,)  ]</p>
+<p>原文称 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow></semantics></math> 表示预测框落在 tracking gate 内，采用其为再检测与跟踪结果；否则认为目标已消失或预测误差过大，丢弃该检测结果（PDF 第 11 页）。</p>
+<h3 id="多源轨迹融合运动学对齐与级联匹配">4.3 多源轨迹融合：运动学对齐与级联匹配</h3>
+<p>&lt;!– Page 12 –&gt;</p>
+<p><strong>运动学特征对齐</strong>（3.2.1）：各传感器采样频率与坐标系不同——AIS 更新不规则、延迟通常 <strong>10 s 到数分钟</strong>；雷达受天线扫描速度约束约 <strong>2 s</strong>；可见图像通常 <strong>≥25 Hz</strong>。因此把 AIS 与可见都<strong>对齐到雷达时间戳</strong>。AIS 用运动学方程线性外推到雷达时间戳（式 8、9），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi></semantics></math> 为地球半径、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow></semantics></math> 为外推时长：</p>
+<p>[ lat_{rt}=lat_{last}+  ]</p>
+<p>[ lon_{rt}=lon_{last}+  ]</p>
+<p>可见图像因船舶近匀速缓变、相邻帧变化极小，简化为选取<strong>最接近雷达更新时间戳</strong>的可见图像作为同步数据；所有数据在雷达更新时间戳融合，非融合时刻的可见检测跟踪结果实时更新并继承上一次融合时刻的传感器信息（PDF 第 12—13 页）。<strong>需注意</strong>：式(8)与式(9)分子完全相同（均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mi>O</mi><msub><mi>G</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>），未按经纬方向区分正余弦，本文照录并提示（详见第七节）。</p>
+<p>&lt;!– Page 13 –&gt;</p>
+<p>坐标系统一：AIS 为经纬度，雷达与可见为像素坐标；雷达图可视为大地坐标鸟瞰图，可见图为针孔相机模型投影。经纬度 → 雷达像素用仿射变换（式 10），可见图用理想针孔模型（式 11）：</p>
+[
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>x</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mi>y</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><mn>1</mn></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></semantics></math>
+=Z
+<span class="math display">$$\begin{bmatrix}R&amp;T\\0^T&amp;1\end{bmatrix}\begin{bmatrix}lon\\lat\\1\end{bmatrix} \tag{10}$$</span>
+<p>]</p>
+[
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">[</mo><mtable><mtr><mtd columnalign="center"><msub><mi>x</mi><mi>v</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><msub><mi>y</mi><mi>v</mi></msub></mtd></mtr><mtr><mtd columnalign="center"><mn>1</mn></mtd></mtr></mtable><mo form="postfix" stretchy="true">]</mo></mrow></semantics></math>
+=Z_{M}
+<span class="math display">$$\begin{bmatrix}R&amp;T\\0^T&amp;1\end{bmatrix}\begin{bmatrix}lon\\lat\\h\\1\end{bmatrix} \tag{11}$$</span>
+<p>]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi></semantics></math> 为相机内参矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi></semantics></math> 为焦距，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>x</mi></msub><mo>,</mo><msub><mi>d</mi><mi>y</mi></msub></mrow></semantics></math> 为像素物理尺寸，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>0</mn></msub><mo>,</mo><msub><mi>v</mi><mn>0</mn></msub></mrow></semantics></math> 为主点坐标，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi></semantics></math> 为目标高度（因船舶均航行于水面，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi></semantics></math> 设为常数）；原文对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi></semantics></math> 表述为 “rotation and transfer matrices”、对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>T</mi></mrow></semantics></math> 又分别称为旋转与平移矩阵，措辞含混，照录并提示（PDF 第 13 页）。</p>
+<p>&lt;!– Page 14 –&gt;</p>
+<p><strong>关联代价计算</strong>（3.2.2）：把多源轨迹关联视为二分图匹配，用<strong>匈牙利算法</strong>求最优分配。状态向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mo>,</mo><mi>a</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>l</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math> 依次为位置、速度矢量、方位角、进入融合范围的起始时间、轨迹长度。代价矩阵（按原文分式排版还原）：</p>
+[ c^{(A,B)}_{i,j}=
+<span class="math display">$$\begin{cases}
++\infty, &amp; \text{if } |l_i-l_j|&gt;l_{limit}\ \text{or}\ |t_i-t_j|&gt;t_{limit}\\[6pt]
+\dfrac{k\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}+(1-k)|a_i-a_j|+\big\||\vec v_i|-|\vec v_j|\big\|}{\cos(\vec v_i,\vec v_j)}, &amp; \text{otherwise}
+\end{cases} \tag{12}$$</span>
+<p>]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mo>,</mo><mi>a</mi></mrow></semantics></math> 在计算中归一化；权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 默认 <strong>0.5</strong>；余弦距离：</p>
+<p>[ (v_i,v_j)=(+1+)/2(0,1]  ]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi></semantics></math> 为防止分母为零的小常数。按式(12)分母结构，两速度矢量夹角越大、余弦距离越趋近 0、关联代价越高，从而区分空间接近但航向不同的目标（PDF 第 14 页）。<strong>需注意</strong>：提取正文中式(13)分子显示为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub><mo>⋅</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub></mrow></semantics></math>（自点积）、分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub><mo form="prefix" stretchy="false">|</mo><mo>⋅</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>j</mi></msub></mrow></semantics></math> 缺绝对值符号，疑为排版问题，照录并提示。</p>
+<p>&lt;!– Page 14 –&gt;</p>
+<p><strong>级联关联匹配</strong>（3.2.3）：因多坐标系对齐精度不同（AIS 经仿射变换与雷达图像对齐较精确，而 AIS 在可见图像坐标因缺深度信息与相机模型简化误差较大），且真实场景会有传感器／轨迹缺失（如部分船未开启 AIS），方法按精度分层（PDF 第 14 页）：① 先做 <strong>AIS–雷达</strong> 与 <strong>雷达–可见</strong> 两两关联；因可见图缺深度但能准确捕获目标方位角，雷达–可见匹配时把权重 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 设为 <strong>0.2</strong>；② 对未关联的 AIS 轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>A</mi><mi>A</mi></mrow></msub></semantics></math> 与可见轨迹 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>A</mi><mi>V</mi></mrow></msub></semantics></math>，把 AIS 轨迹投影到可见图像坐标系再关联——虽对齐精度不高，但前两步已过滤大部分轨迹，剩余目标相对独立，降低了对对齐精度的依赖；③ integrated matching：基于雷达匹配结果，<strong>共享同一 radar matching ID 的 AIS 与可见轨迹视为关联</strong>，完成三源级联匹配（PDF 第 14—15 页）。</p>
+<h3 id="数据集-whut-msfvessel">4.4 数据集 WHUT-MSFVessel</h3>
+<p>&lt;!– Page 15 –&gt;</p>
+<p><strong>传感器型号与配置</strong>（3.3.1，PDF 第 15 页）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>设备</th>
+<th>型号与参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AIS 接收机</td>
+<td>Simrad NAIS-500 Class B AIS，接收 VHF <strong>161.975 MHz</strong> 与 <strong>162.025 MHz</strong></td>
+</tr>
+<tr class="even">
+<td>船用雷达</td>
+<td>Simrad HALO20+ marine radar，探测距离 <strong>36 海里</strong>，输出二维雷达图像</td>
+</tr>
+<tr class="odd">
+<td>可见相机</td>
+<td>Hikvision DS-2DE7440IW-A，<strong>1/2.8″ CMOS</strong>，输出 <strong>2560 × 1440</strong> 图像</td>
+</tr>
+</tbody>
+</table></div>
+<p>平台<strong>垂直于长江水道</strong>布设，坐标为 <strong>[114.306087, 30.563549]</strong>，高于水面 <strong>20 m</strong>；数据采集跨度 <strong>12 个月</strong>以保证多样性（PDF 第 15 页）。<strong>标定与同步细节</strong>：相机内参／外参数值、雷达—相机投影矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi></semantics></math> 的标定方法与精度、三源硬件时间同步机制原文未报告（仅给出下述毫秒时间戳命名）。</p>
+<p>&lt;!– Page 15 –&gt;</p>
+<p><strong>场景、类别与标注量</strong>（3.3.2）：数据集由 <strong>22 个 scene segments</strong> 构成，覆盖 sunny、cloudy、rainy、foggy 四种天气（Fig. 7，PDF 第 16 页）；所有多源异构数据<strong>同步采集</strong>；AIS 以原始编码<strong>文本格式</strong>存储；雷达与可见数据以连续帧提供、每帧以<strong>毫秒精度时间戳</strong>命名；可见数据另含 <strong>25 Hz</strong> 原始视频。TABLE 2（PDF 第 16 页）逐场景给出时长、雷达目标总数 NR、可见目标总数 NV、相机视场内最大目标数 MN、遮挡目标数 OC 与天气，照录如下：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scene</th>
+<th>Duration</th>
+<th style="text-align: right;">NR</th>
+<th style="text-align: right;">NV</th>
+<th style="text-align: right;">MN</th>
+<th style="text-align: right;">OC</th>
+<th>Weather</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scene01</td>
+<td>09m06s</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td>Sunny</td>
+</tr>
+<tr class="even">
+<td>scene02</td>
+<td>04m20s</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td>Cloudy</td>
+</tr>
+<tr class="odd">
+<td>scene03</td>
+<td>08m20s</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+<td>Cloudy</td>
+</tr>
+<tr class="even">
+<td>scene04</td>
+<td>07m01s</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td>Rainy</td>
+</tr>
+<tr class="odd">
+<td>scene05</td>
+<td>07m16s</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td>Foggy</td>
+</tr>
+<tr class="even">
+<td>scene06</td>
+<td>15m20s</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td>Sunny</td>
+</tr>
+<tr class="odd">
+<td>scene07</td>
+<td>11m50s</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td>Sunny</td>
+</tr>
+<tr class="even">
+<td>scene08</td>
+<td>14m54s</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td>Sunny</td>
+</tr>
+<tr class="odd">
+<td>scene09</td>
+<td>18m38s</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td>Sunny</td>
+</tr>
+<tr class="even">
+<td>scene10</td>
+<td>10m07s</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td>Cloudy</td>
+</tr>
+<tr class="odd">
+<td>scene11</td>
+<td>21m22s</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td>Cloudy</td>
+</tr>
+<tr class="even">
+<td>scene12</td>
+<td>13m21s</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td>Cloudy</td>
+</tr>
+<tr class="odd">
+<td>scene13</td>
+<td>18m16s</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td>Rainy</td>
+</tr>
+<tr class="even">
+<td>scene14</td>
+<td>14m48s</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td>Rainy</td>
+</tr>
+<tr class="odd">
+<td>scene15</td>
+<td>21m23s</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td>Rainy</td>
+</tr>
+<tr class="even">
+<td>scene16</td>
+<td>17m02s</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td>Rainy</td>
+</tr>
+<tr class="odd">
+<td>scene17</td>
+<td>23m12s</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td>Rainy</td>
+</tr>
+<tr class="even">
+<td>scene18</td>
+<td>30m17s</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td>Foggy</td>
+</tr>
+<tr class="odd">
+<td>scene19</td>
+<td>21m45s</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td>Foggy</td>
+</tr>
+<tr class="even">
+<td>scene20</td>
+<td>19m24s</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td>Foggy</td>
+</tr>
+<tr class="odd">
+<td>scene21</td>
+<td>31m36s</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td>Foggy</td>
+</tr>
+<tr class="even">
+<td>scene22</td>
+<td>41m07s</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td>Foggy</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!– Page 16 –&gt;</p>
+<p><strong>标注</strong>：用专业工具 <strong>Darklabel</strong> 逐帧画框覆盖船舶目标；因雷达图像中目标类别难以辨识、而 AIS 已含精确船型，故仅用 <strong>vessel 单一类别</strong>；对难以与杂波区分的雷达目标，由具丰富雷达使用经验的专业人员参考相邻帧信息识别标注以保证准确性；每个船舶实体赋予<strong>全局唯一 ID</strong>便于跟踪任务；所有标注以与 MOT 数据集［55］相同的 <strong>CSV 格式</strong>存储；Fig. 8 显示每个场景含 AIS 文本文件、同步可见与雷达图像、csv 标注与相机视频（PDF 第 16—17 页）。<strong>标注类型</strong>为 2D bounding box + 全局跟踪 ID；<strong>总帧数、总标注框数、AIS 报文数量、标注者人数与标注者间一致性原文未报告</strong>。作者称其为首个面向智能海事导航的公开多源融合数据集，实现真实航行条件下异构数据的时空同步、统一标注格式与多样天气覆盖（PDF 第 17 页）。</p>
+</section><section id="results"><h2>4. 论文结果</h2><p class="lead">22 个长江场景。雷达 MOTA/IDF1 为 0.872/0.811，可见光为 0.938/0.929。论文另报分场景融合准确率。</p><figure><a href="../figures/whut-fig14.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：五个场景的融合结果示例，包括三源融合、部分融合和未融合"><img src="../figures/whut-fig14.webp" alt="五个场景的融合结果示例，包括三源融合、部分融合和未融合" loading="lazy" decoding="async"></a><figcaption><p>靠岸目标可能失去 Radar 航迹，部分目标没有 AIS 报告，图中颜色区分可用的融合程度。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 14（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><figure><a href="../figures/whut-fig10.webp" target="_blank" rel="noopener noreferrer" aria-label="放大：同一雷达序列上不同跟踪方法的对比"><img src="../figures/whut-fig10.webp" alt="同一雷达序列上不同跟踪方法的对比" loading="lazy" decoding="async"></a><figcaption><p>对照框中的错配、目标丢失和断后接续。</p><p class="meta"><a href="https://www.mdpi.com/1424-8220/25/7/2179">Huang 等，原文图 10（裁取）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></figcaption></figure><h3 id="实验设置">5.1 实验设置</h3>
+<p>&lt;!– Page 17 –&gt;</p>
+<p><strong>划分</strong>：手工把 <strong>scene01–scene05 划为测试集</strong>（用于评估检测、跟踪与融合），其余场景作训练集；理由是图像为连续视频帧，随机抽样划分会使训练／测试图像过于相似而无法客观反映性能，且 scene01–05 涵盖全部典型天气（晴、多云、雨、雾）与不同船舶密度（PDF 第 17—18 页）。<strong>独立验证集原文未报告</strong>。</p>
+<p>&lt;!– Page 18 –&gt;</p>
+<p><strong>训练</strong>：YOLOv8 作 TBD 基础检测器；<strong>NVIDIA A100 GPU</strong>；SGD 优化器、batch size <strong>16</strong>、初始学习率 <strong>0.01</strong>；可见数据训练 <strong>200 epochs</strong>、雷达数据 <strong>100 epochs</strong>；微调并重训跟踪算法内的 Re-ID 网络；track buffer：可见 <strong>300</strong>、雷达 <strong>5</strong>（PDF 第 18 页）。</p>
+<p><strong>感知区域划分</strong>（Fig. 9，PDF 第 18—19 页）：AIS 覆盖平台约 <strong>10 km</strong> 内目标，雷达探测半径 <strong>5 km</strong>，可见相机水平视场 <strong>54.3°</strong>；据此分三区——<strong>buffer area</strong>（矩形水道区域之外，仅管理 AIS 以缓冲其低更新频率，保证目标进入融合区即已有 AIS 轨迹）、<strong>ARF area</strong>（仅 AIS 与雷达轨迹关联融合）、<strong>MSF area</strong>（相机视场的三角形区域，三源共存，用级联匹配做多源融合）；因雷达扫描图为圆形而采集区位于内陆水道、含大量无关陆地，故用矩形分割水道区域。融合频率与<strong>雷达刷新率同步</strong>（PDF 第 18—19 页）。</p>
+<h3 id="评估指标">5.2 评估指标</h3>
+<p>&lt;!– Page 19 –&gt;</p>
+<p>检测跟踪用 <strong>MOTA、IDF1、MT、ML</strong>（PDF 第 19 页）：</p>
+<p>[ MOTA=1-  ]</p>
+<p>[ IDP=,IDR=,IDF1=  ]</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi></mrow></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>N</mi></mrow></semantics></math> 为误检／漏检数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>D</mi><mi>S</mi><mi>w</mi></mrow></semantics></math> 为身份切换数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>T</mi></mrow></semantics></math> 为真值目标总数；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>T</mi></mrow></semantics></math> 为被跟踪结果覆盖至少 80% 生命周期的真值轨迹比例，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>L</mi></mrow></semantics></math> 为至多 20% 的比例（PDF 第 19 页）。</p>
+<p>&lt;!– Page 19 –&gt;</p>
+<p>融合性能用作者自定义的四个量：<strong>TPF</strong>（AIS、雷达、可见目标被正确关联融合）、<strong>PPF</strong>（正确关联一个传感器、另一源错误关联）、<strong>FPF</strong>（雷达 ID／可见 ID／MMSI 间错误关联）、<strong>FNF</strong>（目标未能成功融合），并定义：</p>
+<p>[ Accuracy=  ]</p>
+<p>[ Error==1-Accuracy  ]</p>
+<p>（PDF 第 19—20 页）。</p>
+<h3 id="雷达检测跟踪结果table-3">5.3 雷达检测跟踪结果（TABLE 3）</h3>
+<p>&lt;!– Page 20 –&gt;</p>
+<p>对比 SORT、Bytetrack、BotSORT 与 MSTrack，<strong>所有跟踪方法使用相同初始检测结果</strong>以消除检测器影响（PDF 第 20 页）。TABLE 3（PDF 第 20 页）照录（↑ 越大越好、↓ 越小越好；原文 scene01／scene02 在表中写作 “scece01”／“scece02”，照录并提示）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scene</th>
+<th>Method</th>
+<th style="text-align: right;">MOTA↑</th>
+<th style="text-align: right;">IDP↑</th>
+<th style="text-align: right;">IDR↑</th>
+<th style="text-align: right;">IDF1↑</th>
+<th style="text-align: right;">IDSw↓</th>
+<th style="text-align: right;">MT↑</th>
+<th style="text-align: right;">ML↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scece01</td>
+<td>SORT</td>
+<td style="text-align: right;">0.601</td>
+<td style="text-align: right;">0.726</td>
+<td style="text-align: right;">0.573</td>
+<td style="text-align: right;">0.640</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.688</td>
+<td style="text-align: right;">0.734</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">0.643</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.691</td>
+<td style="text-align: right;">0.736</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">0.645</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.830</td>
+<td style="text-align: right;">0.776</td>
+<td style="text-align: right;">0.724</td>
+<td style="text-align: right;">0.749</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scece02</td>
+<td>SORT</td>
+<td style="text-align: right;">0.795</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">0.717</td>
+<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.743</td>
+<td style="text-align: right;">0.801</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.769</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.912</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.886</td>
+<td style="text-align: right;">0.888</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td>scene03</td>
+<td>SORT</td>
+<td style="text-align: right;">0.739</td>
+<td style="text-align: right;">0.683</td>
+<td style="text-align: right;">0.521</td>
+<td style="text-align: right;">0.591</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.758</td>
+<td style="text-align: right;">0.792</td>
+<td style="text-align: right;">0.631</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.762</td>
+<td style="text-align: right;">0.796</td>
+<td style="text-align: right;">0.634</td>
+<td style="text-align: right;">0.706</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.896</td>
+<td style="text-align: right;">0.798</td>
+<td style="text-align: right;">0.739</td>
+<td style="text-align: right;">0.767</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scene04</td>
+<td>SORT</td>
+<td style="text-align: right;">0.716</td>
+<td style="text-align: right;">0.655</td>
+<td style="text-align: right;">0.508</td>
+<td style="text-align: right;">0.572</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.701</td>
+<td style="text-align: right;">0.712</td>
+<td style="text-align: right;">0.530</td>
+<td style="text-align: right;">0.607</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.700</td>
+<td style="text-align: right;">0.711</td>
+<td style="text-align: right;">0.529</td>
+<td style="text-align: right;">0.607</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.869</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.807</td>
+<td style="text-align: right;">0.830</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scene05</td>
+<td>SORT</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">0.568</td>
+<td style="text-align: right;">0.638</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">0.807</td>
+<td style="text-align: right;">0.588</td>
+<td style="text-align: right;">0.680</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.732</td>
+<td style="text-align: right;">0.812</td>
+<td style="text-align: right;">0.597</td>
+<td style="text-align: right;">0.688</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0.869</td>
+<td style="text-align: right;">0.879</td>
+<td style="text-align: right;">0.874</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Average</td>
+<td>SORT</td>
+<td style="text-align: right;">0.704</td>
+<td style="text-align: right;">0.719</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">0.632</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.723</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">0.601</td>
+<td style="text-align: right;">0.676</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.729</td>
+<td style="text-align: right;">0.779</td>
+<td style="text-align: right;">0.607</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.872</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.794</td>
+<td style="text-align: right;">0.811</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：MSTrack 平均 MOTA <strong>0.872</strong>、IDF1 <strong>0.811</strong>，相对基线 SORT（0.704／0.632）分别提升 <strong>23.9%</strong> 与 <strong>28.3%</strong>（按差值／基线值计的相对提升）；相对 ByteTrack 平均 MOTA／IDF1 提升 <strong>20.6%／20.0%</strong>，相对 BotSORT 提升 <strong>19.6%／18.9%</strong>；IDSw 与 ML 显著更低，多数轨迹被成功跟踪（PDF 第 20 页）。Fig. 10（PDF 第 20—21 页）在 45 帧连续雷达图中显示：SORT 的目标 21 在 frame 20 误跟踪、frame 40 重跟踪但 ID 切至 35，SORT／ByteTrack／BotSORT 在 frame 40 均出现类似源于单雷达漏检的错误，frame 60 ByteTrack 与 BotSORT 的目标 26 虽无 ID 切换却发生轨迹碎片，而 MSTrack 借多传感器融合数据续跟漏检目标。Fig. 11（PDF 第 21 页）展示 swerve／dense／cross 三类场景下所有目标被连续稳定跟踪。</p>
+<h3 id="可见检测跟踪结果table-4">5.4 可见检测跟踪结果（TABLE 4）</h3>
+<p>&lt;!– Page 22 –&gt;</p>
+<p>TABLE 4（PDF 第 22 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scene</th>
+<th>Method</th>
+<th style="text-align: right;">MOTA↑</th>
+<th style="text-align: right;">IDP↑</th>
+<th style="text-align: right;">IDR↑</th>
+<th style="text-align: right;">IDF1↑</th>
+<th style="text-align: right;">IDSw↓</th>
+<th style="text-align: right;">MT↑</th>
+<th style="text-align: right;">ML↓</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scece01</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.846</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">0.795</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.844</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.838</td>
+<td style="text-align: right;">0.904</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.885</td>
+<td style="text-align: right;">0.987</td>
+<td style="text-align: right;">0.855</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.941</td>
+<td style="text-align: right;">0.979</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scece02</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.868</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">0.838</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0.813</td>
+<td style="text-align: right;">0.843</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.908</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">0.827</td>
+<td style="text-align: right;">0.858</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.956</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scene03</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.935</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.962</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.979</td>
+<td style="text-align: right;">0.963</td>
+<td style="text-align: right;">0.960</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.986</td>
+<td style="text-align: right;">0.994</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scene04</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.848</td>
+<td style="text-align: right;">0.619</td>
+<td style="text-align: right;">0.569</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.858</td>
+<td style="text-align: right;">0.762</td>
+<td style="text-align: right;">0.696</td>
+<td style="text-align: right;">0.728</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.870</td>
+<td style="text-align: right;">0.778</td>
+<td style="text-align: right;">0.710</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.895</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>scene05</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.833</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">0.633</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.835</td>
+<td style="text-align: right;">0.846</td>
+<td style="text-align: right;">0.738</td>
+<td style="text-align: right;">0.788</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.836</td>
+<td style="text-align: right;">0.792</td>
+<td style="text-align: right;">0.691</td>
+<td style="text-align: right;">0.738</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">0.871</td>
+<td style="text-align: right;">0.880</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Average</td>
+<td>DeepSORT</td>
+<td style="text-align: right;">0.882</td>
+<td style="text-align: right;">0.796</td>
+<td style="text-align: right;">0.733</td>
+<td style="text-align: right;">0.763</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Bytetrack</td>
+<td style="text-align: right;">0.884</td>
+<td style="text-align: right;">0.894</td>
+<td style="text-align: right;">0.814</td>
+<td style="text-align: right;">0.852</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>BotSORT</td>
+<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">0.815</td>
+<td style="text-align: right;">0.850</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>MSTrack</td>
+<td style="text-align: right;">0.938</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：平均 MOTA <strong>0.938</strong>、IDF1 <strong>0.929</strong>；代表召回的 IDR 平均 <strong>0.92</strong>，相对基线 DeepSORT（0.733）提升 <strong>25.5%</strong>；scene03 中 ByteTrack 与 BotSORT 表现相近，作者归因于单模态检测的 TBD 瓶颈，而 MSTrack 在该场景达 MOTA <strong>0.981</strong>、IDF1 <strong>0.990</strong>（PDF 第 21—22 页）。Fig. 12（PDF 第 22—23 页）在 600 帧可见序列中跟踪约 <strong>60 × 35 像素</strong>、占图像约 <strong>0.05%</strong> 的小目标：DeepSORT／ByteTrack／BotSORT 在 frame 3120 均跟踪失败，frame 3600 DeepSORT 与 ByteTrack 出现身份切换、BotSORT 出现轨迹碎片，MSTrack 借多传感器反馈成功重检测并保持轨迹完整与 ID 一致。Fig. 13（PDF 第 23 页）显示晴／多云／雨／雾下轨迹平滑连续。</p>
+<h3 id="多源融合结果table-5">5.5 多源融合结果（TABLE 5）</h3>
+<p>&lt;!– Page 24 –&gt;</p>
+<p>TABLE 5（PDF 第 24 页）照录：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scene</th>
+<th style="text-align: right;">TPF</th>
+<th style="text-align: right;">PPF</th>
+<th style="text-align: right;">FPF</th>
+<th style="text-align: right;">FNF</th>
+<th style="text-align: right;">Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scene01</td>
+<td style="text-align: right;">263</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.943</td>
+</tr>
+<tr class="even">
+<td>scene02</td>
+<td style="text-align: right;">559</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">0.917</td>
+</tr>
+<tr class="odd">
+<td>scene03</td>
+<td style="text-align: right;">1254</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">0.904</td>
+</tr>
+<tr class="even">
+<td>scene04</td>
+<td style="text-align: right;">807</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.920</td>
+</tr>
+<tr class="odd">
+<td>scene05</td>
+<td style="text-align: right;">598</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">0.883</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：多数场景融合精度<strong>超过 0.9</strong>；<strong>FNF 对精度影响最大</strong>，因可见轨迹在目标进入 MSF 区时需经历初始化过程，导致 FNF 增多（PDF 第 23—24 页）。Fig. 14（PDF 第 24—25 页）以可见图为主视角：红／黄／绿框分别表示三源成功融合／部分融合／未融合；scene02 三艘靠岸船的雷达回波与陆地混合而未在雷达图中检出，但级联匹配结构使可见 vessel 4、5 仍与 AIS 融合（黄框），而停靠且未开启 AIS 的 vessel 6 无融合信息、仅有绿框；scene04 一艘未开启 AIS 的船标黄框，但仍成功关联到对应雷达轨迹，获得经纬度、速度等互补信息；作者据此强调即使部分轨迹缺失，框架仍能灵活完成关联融合（PDF 第 25 页）。</p>
+<h3 id="运行时间table-6">5.6 运行时间（TABLE 6）</h3>
+<p>&lt;!– Page 25 –&gt;</p>
+<p>TABLE 6（PDF 第 25 页）照录（单位：ms）：</p>
+<div aria-label="论文数据表，可横向滚动" class="table-wrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scene</th>
+<th style="text-align: right;">Trajectory Num</th>
+<th style="text-align: right;">Detection</th>
+<th style="text-align: right;">Tracking</th>
+<th style="text-align: right;">Fusion</th>
+<th style="text-align: right;">Overall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scene01</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16.6</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">24.5</td>
+</tr>
+<tr class="even">
+<td>scene02</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">17.1</td>
+<td style="text-align: right;">5.6</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">33.2</td>
+</tr>
+<tr class="odd">
+<td>scene03</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">17.2</td>
+<td style="text-align: right;">5.8</td>
+<td style="text-align: right;">5.9</td>
+<td style="text-align: right;">34.8</td>
+</tr>
+<tr class="even">
+<td>scene04</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">4.7</td>
+<td style="text-align: right;">31.7</td>
+</tr>
+<tr class="odd">
+<td>scene05</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">31.2</td>
+</tr>
+<tr class="even">
+<td>Average</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">4.6</td>
+<td style="text-align: right;">31.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>作者结论：检测模块占总耗时主要部分但相对稳定；scene02／03 轨迹较多使跟踪与融合耗时升高，表明处理时间与轨迹数正相关；平均与最大总体处理时间 <strong>31.1 ms</strong> 与 <strong>34.8 ms</strong>，对应 <strong>32 FPS</strong> 与 <strong>29 FPS</strong>，基本满足实时应用要求（PDF 第 25—26 页）。</p>
+</section><section id="conclusion"><h2>5. 论文结论</h2><p class="lead">雷达与 AIS 的双源区域、相机参与的三源区域应分别评估。跟踪 IDF1 与三源融合准确率使用不同定义。</p><h3>证据边界</h3><h3 id="作者自述">作者自述</h3>
+<p>&lt;!– Page 26 –&gt;</p>
+<ul>
+<li><strong>框架仍属决策级融合</strong>，“does not fully leverage all pixel-level information from radar and visible images”；未来工作聚焦更深层次的多源融合与提升智能船舶感知精度（PDF 第 26 页）。</li>
+<li>融合精度受 <strong>FNF 影响最大</strong>，因可见轨迹进入 MSF 区需初始化过程（PDF 第 24 页）。</li>
+<li>AIS 在可见图像坐标系的对齐误差较大，源于可见图<strong>缺深度信息与相机模型简化</strong>（PDF 第 14 页）；AIS 更新不规则且延迟 10 s 至数分钟（PDF 第 12 页）。</li>
+<li>单模态固有缺陷被反复强调：雷达近距盲区、小目标能力有限、靠岸船回波与陆地混合（PDF 第 2、25 页）；可见图像受遮挡、雨雾模糊与置信度下降影响（PDF 第 2、9 页）；部分船未开启 AIS（PDF 第 14、25 页）。</li>
+<li>视觉目标的真实位置与速度难以由图像坐标确定（PDF 第 2 页）。</li>
+</ul>
+<h3 id="读者判断">读者判断</h3>
+<ul>
+<li><strong>公式与表述的可疑之处（照录并提示）</strong>：式(8)与式(9)分子完全相同、均用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mi>O</mi><msub><mi>G</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>，未按经纬方向区分正余弦，疑为排版或推导问题；式(13)分子显示为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub><mo>⋅</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub></mrow></semantics></math>（自点积）、分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub><mo form="prefix" stretchy="false">|</mo><mo>⋅</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>j</mi></msub></mrow></semantics></math> 缺绝对值；式(10)对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>T</mi></mrow></semantics></math> 的“rotation and transfer matrices”表述重复含混；式(5)说明把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>s</mi></msub><mo>,</mo><msub><mi>h</mi><mi>s</mi></msub></mrow></semantics></math> 称为 “height and width” 与矩阵顺序略有出入；式(7) 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow></semantics></math> 判定混用四个不同方向的比值，方向性需核对。式(19) 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>r</mi><mi>r</mi><mi>o</mi><mi>r</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>A</mi><mi>c</mi><mi>c</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>c</mi><mi>y</mi></mrow></semantics></math> 依赖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>T</mi></mrow></semantics></math> 与四类计数的隐含关系，而<strong>逐场景 GT 数值原文未报告</strong>（PDF 第 9—14、19—20 页）。</li>
+<li><strong>实验结果口径未说明</strong>：TABLE 3／4 的 Average 行与 5 个场景逐项的算术平均不完全一致（如 TABLE 3 的 SORT MOTA 五场景均值约 0.716 而表中为 0.704），原文未说明是否按帧数或 GT 加权；TABLE 5 按式(18)反推的 GT 与四类之和在部分场景存在小幅差异；摘要称 “fusion accuracy reaches up to 0.9”，而 TABLE 5 最高为 0.943、正文称 “over 0.9 in most cases”，措辞口径不一（PDF 第 1、20、22、24 页）。</li>
+<li><strong>评测规模与严谨性</strong>：测试集仅 <strong>scene01–scene05</strong> 五个场景，无独立验证集、无跨数据集外部验证；未报告置信区间、显著性检验、多次运行与随机种子；未报告检测模型在测试集上的单独精度；TABLE 3 中 “scece01”／“scece02” 拼写错误（PDF 第 17—18、20、22 页）。</li>
+<li><strong>消融与敏感性缺失</strong>：反馈闭环、AIS 种子点、置信度分档、tracking gate 校准、级联各阶段各自贡献，以及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>l</mi><mrow><mi>l</mi><mi>i</mi><mi>m</mi><mi>i</mi><mi>t</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>l</mi><mi>i</mi><mi>m</mi><mi>i</mi><mi>t</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>f</mi></mrow></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>p</mi></msub></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi></semantics></math> 等阈值／超参的敏感性实验原文未报告（PDF 第 9—15 页）。</li>
+<li><strong>数据集关键信息缺失</strong>：总帧数、总标注框数、AIS 报文数量、训练／测试帧数、类别细分、相机内外参与雷达—相机投影矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi></semantics></math> 的标定方法与精度、三源硬件时间同步机制与同步精度、数据集许可协议、下载体量原文未报告（仅给出 GitHub 地址与 “Data are contained within the article”，PDF 第 15—17、26 页）。</li>
+<li><strong>方法依赖 AIS 作为身份与种子源</strong>：对未开启 AIS 的非合作目标，雷达侧再检测缺少 AIS 种子、融合仅能部分完成（scene02 vessel 6 即无融合信息，PDF 第 9、25 页）；方法有效性在 AIS 稀疏水域需重新验证。</li>
+<li><strong>场景与平台边界</strong>：固定岸基平台（水面以上 20 m）、单一长江水道、相机视场 54.3°、单类 vessel、决策级融合；无移动平台、无空中节点、无空海跨平台标定与外参精度报告（PDF 第 15、17—19、26 页）。以上均为读者判断，非作者结论。</li>
+</ul>
+<h3>对课题的启示</h3><ol type="1">
+<li><strong>统一身份与态势图层</strong>：融合轨迹同时携带 MMSI、雷达 ID、可见 ID、经纬度、SOG、COG（PDF 第 6 页），可直接扩展为空中节点与水面节点共享的统一航迹 ID 体系，避免各平台各自维护不一致的目标编号。</li>
+<li><strong>反馈式漏检补检即跨平台冗余机制</strong>：历史融合结果回灌早期检测跟踪阶段、用互补轨迹生成 tracking gate 恢复漏检（PDF 第 2—3、6—11 页），正是“空中俯视发现／水面确认”或反向互补的范式；TABLE 3／4 中 IDSw 由 122／82 降至 52／15、ML 降至 0／0，量化说明了该冗余对身份一致性的价值。</li>
+<li><strong>按对齐精度分层匹配可迁移到异构平台</strong>：先在高精度坐标系匹配（AIS–雷达），再在低精度坐标系处理剩余轨迹，雷达–可见时把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi></semantics></math> 降到 0.2 以依赖方位角（PDF 第 14 页），为“GPS/雷达高精度链 + 视觉低精度链”的空海跨平台关联提供分层模板；scene02／scene04 案例证明单模态缺失时仍能完成部分融合（PDF 第 25 页）。</li>
+<li><strong>以最慢链路为同步锚点</strong>：AIS 线性外推、可见取最近帧、全部在雷达 2 s 时间戳融合，非融合时刻可见结果实时更新并继承上次融合信息（PDF 第 12—13、19 页），提示协同系统应显式管理高刷新率平台的“非融合时刻”，而非强求全平台逐帧同步。</li>
+<li><strong>分区域融合对应分层覆盖调度</strong>：buffer／ARF／MSF 三区（10 km AIS → 5 km 雷达 → 54.3° 相机视场，PDF 第 18—19 页）可直接类比为“广域 AIS／空中预警 → 雷达确认 → 视场精融合”的协同任务分区与资源分配模板。</li>
+<li><strong>退化路径必须保留</strong>：AIS 未开机目标、靠岸船雷达回波与陆地混合（PDF 第 25 页）说明协同系统不能假设三源齐备，需保留“仅单模态可见”的输出与不确定性标注（文中红／黄／绿框即一种可视化先例）。</li>
+<li><strong>边界</strong>：固定岸基、单水道、单类 vessel、决策级融合、测试仅 5 场景、数据集关键统计与标定信息缺失（PDF 第 15—18、26 页），尚不能支撑多平台长期航迹关联、恶劣天气下的跨平台联合标定或像素级特征融合验证。</li>
+</ol>
+<h3>复现要点</h3><p class="lead">保留毫秒时间戳、MMSI、Radar 轨迹 ID 和可见光轨迹 ID。评估时分别记录双源与三源覆盖，并把只有一部分观测参与的匹配单列。</p><ul class="task-list">
+<li><input disabled="" type="checkbox"/>
+获取数据集：https://github.com/yixiiii/Multi-Source-Fusion-for-Vessels；核对文章 CC BY 4.0 与<strong>数据集许可协议（原文未报告，需向作者确认）</strong>、数据体量与文件结构（PDF 第 1、26 页）。</li>
+<li><input disabled="" type="checkbox"/>
+核对传感器：Simrad NAIS-500 Class B AIS（VHF 161.975／162.025 MHz）、Simrad HALO20+（36 海里、二维雷达图像）、Hikvision DS-2DE7440IW-A（1/2.8″ CMOS、2560 × 1440）；平台坐标 [114.306087, 30.563549]、水面上 20 m、垂直于长江水道、采集跨度 12 个月（PDF 第 15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现数据集：22 个 scene segments、TABLE 2 全部时长与 NR／NV／MN／OC／天气；sunny／cloudy／rainy／foggy；AIS 原始编码文本、雷达与可见连续帧按毫秒时间戳命名、可见 25 Hz 原视频；Darklabel 单类 vessel 框 + 全局唯一 ID + MOT 格式 CSV；专业人员参考相邻帧标注难辨雷达目标（PDF 第 15—17 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐原文未报告项：总帧数、总框数、AIS 报文数、相机内外参与投影矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi></semantics></math> 的标定、硬件同步机制与精度、标注一致性。</li>
+<li><input disabled="" type="checkbox"/>
+复现分层检测跟踪：AIS 预处理（离群点／区域限制／生命周期）；YOLOv8 + 小目标检测头 + 单类检测去分类损失；雷达 SORT、可见 DeepSORT；式(1) 轨迹集合（PDF 第 7 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现漏检识别：Algorithm 1 的三种关联结果、上一时刻融合结果 ID 查询、当前对应多源轨迹匹配判定、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>V</mi><mi>T</mi></mrow></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>U</mi><mi>R</mi><mi>T</mi></mrow></msub></semantics></math> 输出（PDF 第 8 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现雷达细化：卡尔曼一步预测门（式 2）、AIS 点投影作种子、门内连通域提取（式 3）、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>p</mi></msub></semantics></math> 阈值、Fig. 3（PDF 第 9—10 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现可见细化：n 步平均置信度（式 4）、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>f</mi></mrow></msub><mo>=</mo><mn>0.8</mn></mrow></semantics></math> 分档、高／低置信度线性外推与外观继承（式 5）、雷达框投影门（式 6）、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>g</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>&gt;</mo><mn>1</mn></mrow></semantics></math> 判据（式 7）；核对式(7)方向性（PDF 第 10—11 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现对齐与坐标变换：AIS 10 s—数分钟／雷达 2 s／可见 ≥25 Hz；AIS 线性外推（式 8、9，核对正余弦）；可见取最近雷达时间戳；仿射变换（式 10）与针孔模型（式 11），<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi></semantics></math> 设常数（PDF 第 12—13 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现关联：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mo>,</mo><mi>a</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>l</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math>、式(12) 代价矩阵（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.5</mn></mrow></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>l</mi><mrow><mi>l</mi><mi>i</mi><mi>m</mi><mi>i</mi><mi>t</mi></mrow></msub></semantics></math>／<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>l</mi><mi>i</mi><mi>m</mi><mi>i</mi><mi>t</mi></mrow></msub></semantics></math> 原文未报告）、式(13) 余弦距离（核对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub><mo>⋅</mo><msub><mover><mi>v</mi><mo accent="true">⃗</mo></mover><mi>i</mi></msub></mrow></semantics></math>）、匈牙利算法；级联三阶段与雷达–可见 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.2</mn></mrow></semantics></math>；共享 radar matching ID 整合（PDF 第 13—15 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现实验设置：scene01–05 测试、其余训练；A100、SGD、batch 16、lr 0.01、可见 200 epochs／雷达 100 epochs、Re-ID 微调、track buffer 300／5；AIS 10 km、雷达 5 km、相机 54.3° 与 buffer／ARF／MSF 分区、融合频率与雷达同步（PDF 第 17—19 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现指标：MOTA（式 14）、IDP／IDR／IDF1（式 15—17）、MT／ML；TPF／PPF／FPF／FNF 与 Accuracy／Error（式 18—19）；核对 GT 定义与逐场景数值（PDF 第 19—20 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现对比：相同初始检测结果下的 SORT／ByteTrack／BotSORT（雷达）与 DeepSORT／ByteTrack／BotSORT（可见）；复算 TABLE 3、4 并核对 Average 行的加权口径与 23.9%／28.3%／25.5% 等相对提升（PDF 第 20、22 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现融合与实时性：TABLE 5 五场景 TPF／PPF／FPF／FNF／Accuracy；TABLE 6 各模块耗时与 31.1 ms／34.8 ms → 32／29 FPS；Fig. 14 红／黄／绿框案例（含 scene02 靠岸船与 scene04 未开 AIS 船）（PDF 第 24—26 页）。</li>
+<li><input disabled="" type="checkbox"/>
+复现可视化：Fig. 10（45 帧雷达、frame 20／40／60 错误）、Fig. 11（swerve／dense／cross）、Fig. 12（600 帧、60 × 35 像素小目标、frame 3120／3600）、Fig. 13（四种天气）（PDF 第 20—23 页）。</li>
+<li><input disabled="" type="checkbox"/>
+补齐缺失项：消融与阈值敏感性实验、置信区间与多随机种子、独立验证集、检测模型单独精度、公式(8)(9)(13) 与式(10) 表述澄清、GT 与 Average 计算口径、数据集关键统计与许可协议。</li>
+</ul>
+</section></article>
+  </main>
+</body>
+</html>
