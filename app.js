@@ -65,7 +65,8 @@ function render() {
     (topic === "全部" || paper.topic === topic) &&
     (!modality || paper.modalities.includes(modality)) &&
     (!experiment || paper.experiment === experiment) &&
-    words.every(word => [...Object.values(paper), ...(readings[paper.id] || [])].join(" ").toLowerCase().includes(word))
+    words.every(word => [...Object.values(paper), ...(readings[paper.id] || []),
+      ...(readingDetails[paper.id] || [])].join(" ").toLowerCase().includes(word))
   );
   const sorters = {
     recent: (a, b) => b.year - a.year,
@@ -105,6 +106,22 @@ function renderComparison() {
   get("comparison").showModal();
 }
 
+function renderReadingFigures(paper) {
+  const figures = readingFigures[paper.id];
+  if (!figures) return "";
+  return '<section class="reading-section"><h3>关键图</h3><div class="reading-figures">' +
+    figures.map(([file, alt, caption, credit, licensed]) => {
+      const path = 'figures/' + file + '.webp';
+      const license = licensed
+        ? ' · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>'
+        : "";
+      return '<figure><a href="' + path + '" target="_blank" rel="noopener noreferrer" aria-label="放大图片：' +
+        escapeHtml(alt) + '"><img src="' + path + '" alt="' + escapeHtml(alt) + '" decoding="async" loading="lazy"></a>' +
+        '<figcaption><p>' + escapeHtml(caption) + '</p><p class="meta"><a href="' + escapeHtml(paper.url) +
+        '" target="_blank" rel="noopener noreferrer">' + escapeHtml(credit) + '</a>' + license + '</p></figcaption></figure>';
+    }).join("") + '</div></section>';
+}
+
 function renderReading() {
   const match = /^#reading-([\w-]+)$/.exec(location.hash);
   const paper = match && papers.find(item => item.id === match[1]);
@@ -117,10 +134,20 @@ function renderReading() {
   if (comparison.open) comparison.close();
   get("reading-title").textContent = paper.title;
   get("reading-meta").textContent = [paper.author, paper.venue, paper.year].join(" · ");
-  get("reading-body").innerHTML = ["方法", "关键结果", "适用条件", "原文定位"].map((label, index) =>
-    '<div><dt>' + label + '</dt><dd>' + escapeHtml(reading[index]) + '</dd></div>'
-  ).join("");
-  get("reading-source").innerHTML = link(paper);
+  const [method, result, limits, source] = reading;
+  const [methodDetail, design, reproduce] = readingDetails[paper.id];
+  const section = (label, ...paragraphs) => '<section class="reading-section"><h3>' + label +
+    '</h3>' + paragraphs.map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join("") + '</section>';
+  get("reading-body").innerHTML =
+    section("方法与流程", method, methodDetail) +
+    section("实验设计", design) +
+    section("关键结果", result) +
+    renderReadingFigures(paper) +
+    section("适用条件", limits) +
+    section("复现要点", reproduce) +
+    section("原文定位", source);
+  get("reading-source").innerHTML = '<div class="paper-links"><a href="' + escapeHtml(paper.url) +
+    '" target="_blank" rel="noopener noreferrer">论文页面</a>' + (paper.pdfUrl ? link(paper) : "") + '</div>';
   if (!reader.open) reader.showModal();
   reader.scrollTop = 0;
 }
