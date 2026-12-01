@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="可搜索、筛选和比较的船舶与无人机多模态感知文献索引。">
   <title>船舶与无人机联合感知｜文献索引</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="papers.js?v=20261201" defer></script>
-  <script src="app.js?v=20261201" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261201-reading">
+  <script src="papers.js?v=20261201-reading" defer></script>
+  <script src="readings.js?v=20261201-reading" defer></script>
+  <script src="app.js?v=20261201-reading" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -30,7 +31,7 @@
     </div>
   </header>
   <main class="shell" id="library">
-    <div class="section-head"><div><h2>文献索引</h2><p>按研究方向检索，选中最多三篇并排对比。</p><p id="archive-status"></p></div><span class="date">更新于 2026-12-01</span></div>
+    <div class="section-head"><div><h2>文献索引</h2><p>搜索论文与精读摘要，选中最多三篇并排对比。</p><p id="archive-status"></p></div><span class="date">更新于 2026-12-01</span></div>
     <div class="topics" id="topics" role="group" aria-label="研究方向"></div>
     <form class="filters" id="filters" role="search">
       <label class="search">关键词<input id="query" type="search" placeholder="搜索标题、作者、方法、模态…" autocomplete="off"></label>
@@ -52,5 +53,14 @@
   </main>
   <div class="compare-bar" id="compare-bar" hidden><div class="shell"><span id="selection" role="status"></span><div><button class="quiet" id="clear-selection">清空</button><button class="primary" id="open-compare">并排对比</button></div></div></div>
   <dialog id="comparison" aria-labelledby="compare-title"><div class="dialog-head"><h2 id="compare-title">文献对比</h2><form method="dialog"><button class="quiet" autofocus>关闭</button></form></div><div id="comparison-body"></div></dialog>
+  <dialog id="reading" aria-labelledby="reading-title">
+    <div class="dialog-head">
+      <div><p class="meta">论文精读</p><h2 id="reading-title"></h2></div>
+      <form method="dialog"><button class="quiet" autofocus>关闭</button></form>
+    </div>
+    <p class="meta" id="reading-meta"></p>
+    <dl id="reading-body"></dl>
+    <div id="reading-source"></div>
+  </dialog>
 </body>
 </html>

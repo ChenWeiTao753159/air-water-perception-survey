@@ -1,6 +1,7 @@
 const get = (id) => document.getElementById(id);
 const results = get("results");
 const filters = get("filters");
+const reader = get("reading");
 const topics = ["全部", ...new Set(papers.map(paper => paper.topic))];
 const selected = new Set();
 let topic = "全部";
@@ -22,6 +23,9 @@ const archive = paper => paper.pages ? "本地已归档 · " + paper.pages + " �
 const pick = paper => '<label class="pick"><input type="checkbox" value="' + paper.id +
   '" aria-label="对比 ' + escapeHtml(paper.title) + '"' + (selected.has(paper.id) ? ' checked' : '') + '>对比</label>';
 const meta = paper => escapeHtml([paper.author, paper.venue, paper.year].join(" · "));
+const readingLink = paper => readings[paper.id]
+  ? '<a class="reading-link" href="#reading-' + escapeHtml(paper.id) + '">查看精读</a>'
+  : "";
 
 function renderCard(paper) {
   return '<article class="paper' + (paper.topic === "联合感知" ? ' focus' : '') + '">' +
@@ -29,12 +33,13 @@ function renderCard(paper) {
     '<h3>' + escapeHtml(paper.title) + '</h3><p class="meta">' + meta(paper) + '</p><p class="meta">' + archive(paper) + '</p>' +
     '<p class="summary">' + escapeHtml(paper.summary) + '</p><div class="tags">' + tags(paper) + '</div>' +
     '<details><summary>查看实验与证据</summary><p>' + escapeHtml(paper.experiment + ' · ' + paper.roles + ' · ' + paper.source) +
-    '</p><p>' + escapeHtml(paper.note) + '</p></details><div class="actions">' + link(paper) + pick(paper) + '</div></article>';
+    '</p><p>' + escapeHtml(paper.note) + '</p></details><div class="actions"><div class="paper-links">' +
+    readingLink(paper) + link(paper) + '</div>' + pick(paper) + '</div></article>';
 }
 
 function renderTable(matches) {
   const rows = matches.map(paper => '<tr><td><strong>' + escapeHtml(paper.title) + '</strong><p class="meta">' +
-    meta(paper) + '</p></td><td><div class="tags">' + tags(paper) + '</div></td><td>' +
+    meta(paper) + '</p>' + readingLink(paper) + '</td><td><div class="tags">' + tags(paper) + '</div></td><td>' +
     escapeHtml(paper.experiment) + '</td><td>' + escapeHtml(paper.evidence) + '<p class="meta">' +
     escapeHtml(paper.roles) + '</p></td><td>' + link(paper) + '<p class="meta">' + archive(paper) + '</p></td><td>' + pick(paper) + '</td></tr>');
   return '<div class="table-wrap" tabindex="0" aria-label="文献表格，支持横向滚动"><table class="list-table">' +
@@ -60,7 +65,7 @@ function render() {
     (topic === "全部" || paper.topic === topic) &&
     (!modality || paper.modalities.includes(modality)) &&
     (!experiment || paper.experiment === experiment) &&
-    words.every(word => Object.values(paper).join(" ").toLowerCase().includes(word))
+    words.every(word => [...Object.values(paper), ...(readings[paper.id] || [])].join(" ").toLowerCase().includes(word))
   );
   const sorters = {
     recent: (a, b) => b.year - a.year,
@@ -86,7 +91,8 @@ function renderComparison() {
     ["实验类型", paper => paper.experiment],
     ["同场证据", paper => paper.evidence],
     ["PDF 归档", archive],
-    ["研究方法", paper => paper.summary],
+    ["研究方法", paper => readings[paper.id]?.[0] || paper.summary],
+    ["关键结果", paper => readings[paper.id]?.[1] || "见来源"],
     ["结果与核实范围", paper => paper.note + "（已读" + paper.source + "）"]
   ];
   const rows = fields.map(([label, value]) => '<tr><th scope="row">' + label + '</th>' +
@@ -94,8 +100,29 @@ function renderComparison() {
   get("comparison-body").innerHTML = '<div class="table-wrap" tabindex="0" aria-label="对比表格，支持横向滚动"><table><thead><tr><th scope="col">比较维度</th>' +
     items.map(paper => '<th scope="col">' + escapeHtml(paper.title) + '</th>').join("") +
     '</tr></thead><tbody>' + rows.join("") + '<tr><th scope="row">来源</th>' +
-    items.map(paper => '<td>' + link(paper) + '</td>').join("") + '</tr></tbody></table></div>';
+    items.map(paper => '<td><div class="paper-links">' + readingLink(paper) + link(paper) + '</div></td>').join("") +
+    '</tr></tbody></table></div>';
   get("comparison").showModal();
+}
+
+function renderReading() {
+  const match = /^#reading-([\w-]+)$/.exec(location.hash);
+  const paper = match && papers.find(item => item.id === match[1]);
+  const reading = paper && readings[paper.id];
+  if (!reading) {
+    if (reader.open) reader.close();
+    return;
+  }
+  const comparison = get("comparison");
+  if (comparison.open) comparison.close();
+  get("reading-title").textContent = paper.title;
+  get("reading-meta").textContent = [paper.author, paper.venue, paper.year].join(" · ");
+  get("reading-body").innerHTML = ["方法", "关键结果", "适用条件", "原文定位"].map((label, index) =>
+    '<div><dt>' + label + '</dt><dd>' + escapeHtml(reading[index]) + '</dd></div>'
+  ).join("");
+  get("reading-source").innerHTML = link(paper);
+  if (!reader.open) reader.showModal();
+  reader.scrollTop = 0;
 }
 
 for (const name of topics) {
@@ -128,6 +155,13 @@ results.addEventListener("change", event => {
 });
 get("clear-selection").addEventListener("click", () => { selected.clear(); updateSelection(); });
 get("open-compare").addEventListener("click", renderComparison);
+window.addEventListener("hashchange", renderReading);
+reader.addEventListener("close", () => {
+  if (location.hash.startsWith("#reading-")) history.replaceState(null, "", "#library");
+});
 const archived = papers.filter(paper => paper.pages).length;
-get("archive-status").textContent = archived + " 篇论文已归档 · " + (papers.length - archived) + " 个数据集项目页";
+const readingCount = papers.filter(paper => readings[paper.id]).length;
+get("archive-status").textContent = archived + " 篇论文已归档 · " + readingCount + " 篇精读 · " +
+  (papers.length - archived) + " 个数据集项目页";
 render();
+renderReading();
