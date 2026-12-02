@@ -5,44 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="可搜索、筛选和比较的船舶与无人机多模态感知文献索引。">
   <title>船舶与无人机联合感知｜文献索引</title>
-  <link rel="stylesheet" href="style.css?v=20261201-reading-full">
+  <link rel="stylesheet" href="style.css?v=20261202-compact-header">
   <script src="papers.js?v=20261201-reading" defer></script>
   <script src="readings.js?v=20261201-reading" defer></script>
   <script src="reading-details.js?v=20261201-reading-full" defer></script>
-  <script src="app.js?v=20261201-reading-full" defer></script>
+  <script src="app.js?v=20261202-compact-header" defer></script>
 </head>
 <body>
   <header class="masthead">
     <div class="shell topbar">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>空域与水域感知</a>
+      <div class="brand">
+        <h1><a href="./">船舶与无人机联合感知</a></h1>
+      </div>
       <nav aria-label="页面导航"><a href="#library">文献索引</a><a href="#criteria">证据口径</a></nav>
     </div>
-    <div class="shell hero">
-      <div>
-        <p class="eyebrow">MULTIMODAL PERCEPTION SURVEY</p>
-        <h1>船舶与无人机<br>联合感知</h1>
-        <p class="lede">检索低空与水域目标感知研究，对比传感器、实验场景和同场跟踪证据。</p>
-      </div>
-      <aside class="brief" aria-label="当前调研进展">
-        <p class="eyebrow">当前证据</p>
-        <h2>两类目标都已实测<br>同步融合仍待核实</h2>
-        <p>双频 ISAC 已覆盖船舶与无人机。异构传感器在同一段实采中同时建立两类航迹，仍需全文证据。</p>
-        <a href="#library" id="joint">查看联合感知文献</a>
-      </aside>
-    </div>
   </header>
-  <main class="shell" id="library">
-    <div class="section-head"><div><h2>文献索引</h2><p>搜索论文与精读摘要，选中最多三篇并排对比。</p><p id="archive-status"></p></div><span class="date">更新于 2026-12-01</span></div>
-    <div class="topics" id="topics" role="group" aria-label="研究方向"></div>
-    <form class="filters" id="filters" role="search">
-      <label class="search">关键词<input id="query" type="search" placeholder="搜索标题、作者、方法、模态…" autocomplete="off"></label>
-      <label>模态<select id="modality"><option value="">全部模态</option></select></label>
-      <label>实验类型<select id="experiment"><option value="">全部实验</option></select></label>
-      <label>排序<select id="sort"><option value="relevance">调研顺序</option><option value="recent">年份从新到旧</option><option value="oldest">年份从旧到新</option><option value="title">按标题排序</option></select></label>
-      <button type="button" id="reset" class="quiet">清除筛选</button>
-    </form>
-    <div class="results-bar"><p id="count" role="status"></p><div class="views" role="group" aria-label="显示方式"><button id="cards" aria-pressed="true">卡片</button><button id="table" aria-pressed="false">表格</button></div></div>
-    <div id="results"></div>
+  <main class="shell">
+    <aside class="brief" aria-label="当前调研进展">
+      <p><strong>当前证据</strong> 双频 ISAC 已分别实测船舶与无人机。同一实采时段内两类目标的融合航迹仍待核实。</p>
+      <a href="#library" id="joint">查看联合感知文献</a>
+    </aside>
+    <section id="library" aria-labelledby="library-title">
+      <div class="section-head"><div><h2 id="library-title">文献索引</h2><p>搜索论文与精读摘要，选中最多三篇并排对比。</p><p id="archive-status"></p></div><span class="date">更新于 2026-12-01</span></div>
+      <div class="topics" id="topics" role="group" aria-label="研究方向"></div>
+      <form class="filters" id="filters" role="search">
+        <label class="search">关键词<input id="query" type="search" placeholder="搜索标题、作者、方法、模态…" autocomplete="off"></label>
+        <label>模态<select id="modality"><option value="">全部模态</option></select></label>
+        <label>实验类型<select id="experiment"><option value="">全部实验</option></select></label>
+        <label>排序<select id="sort"><option value="relevance">调研顺序</option><option value="recent">年份从新到旧</option><option value="oldest">年份从旧到新</option><option value="title">按标题排序</option></select></label>
+        <button type="button" id="clear-filters" class="quiet">清除筛选</button>
+      </form>
+      <div class="results-bar"><p id="count" role="status"></p><div class="views" role="group" aria-label="显示方式"><button id="cards" aria-pressed="true">卡片</button><button id="table" aria-pressed="false">表格</button></div></div>
+      <div id="results"></div>
+    </section>
     <section class="criteria" id="criteria">
       <h2>如何判断联合感知</h2>
       <div>
