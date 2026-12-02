@@ -129,7 +129,6 @@ for (const [id, options] of [
 filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("input", render);
 get("clear-filters").addEventListener("click", () => { filters.reset(); topic = "全部"; render(); });
-get("joint").addEventListener("click", () => { filters.reset(); topic = "联合感知"; render(); });
 for (const id of ["cards", "table"]) get(id).addEventListener("click", () => { view = id; render(); });
 results.addEventListener("change", event => {
   const checkbox = event.target;
