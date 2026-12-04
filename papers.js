@@ -1,6 +1,7 @@
 const papers = [
   {
     "id": "yuan",
+    "localPdf": "yuan-2026.pdf",
     "title": "Synergistic Multifrequency ISAC for Joint Aerial and Maritime Target Tracking",
     "author": "Yuan 等",
     "venue": "IEEE IoT Journal",
@@ -21,6 +22,7 @@ const papers = [
   },
   {
     "id": "mazurek",
+    "localPdf": "mazurek-2021.pdf",
     "title": "Experimental Seaborne Passive Radar",
     "author": "Mazurek 等",
     "venue": "Sensors",
@@ -41,6 +43,7 @@ const papers = [
   },
   {
     "id": "nosa",
+    "localPdf": "nosa-2025.pdf",
     "title": "面向跨模态目标感知的选择性注意力方法",
     "author": "吴光宇等",
     "venue": "中国科学：信息科学",
@@ -63,6 +66,7 @@ const papers = [
   },
   {
     "id": "whut",
+    "localPdf": "whut-2025.pdf",
     "title": "Surface Vessels Detection and Tracking Method and Datasets with Multi-Source Data Fusion",
     "author": "WHUT-MSFVessel",
     "venue": "Sensors",
@@ -85,6 +89,7 @@ const papers = [
   },
   {
     "id": "usvtrack",
+    "localPdf": "usvtrack-2025.pdf",
     "title": "USVTrack: USV-Based 4D Radar-Camera Tracking Dataset",
     "author": "Yao 等",
     "venue": "USVTrack",
@@ -106,6 +111,7 @@ const papers = [
   },
   {
     "id": "amgt",
+    "localPdf": "amgt-2026.pdf",
     "title": "Multi-Modal Graph Neural Network-Inspired Vessel Identification and Tracking",
     "author": "Zhao 等",
     "venue": "arXiv 预印本",
@@ -128,6 +134,7 @@ const papers = [
   },
   {
     "id": "wu",
+    "localPdf": "wu-2024.pdf",
     "title": "A Vehicle-Mounted Radar-Vision System for Precisely Positioning Clustering UAVs",
     "author": "吴光宇等",
     "venue": "IEEE JSAC",
@@ -149,6 +156,7 @@ const papers = [
   },
   {
     "id": "a2a",
+    "localPdf": "a2a-2026.pdf",
     "title": "A2A-UAV: A Multimodal Air-to-Air Dataset for UAV Detection and Identification",
     "author": "Liang 等",
     "venue": "arXiv 预印本",
@@ -172,6 +180,7 @@ const papers = [
   },
   {
     "id": "sea",
+    "localPdf": "sea-2026.pdf",
     "title": "SeaCrossTrack: A Framework for Cooperative UAV–USV 3D Object Detection and Tracking",
     "author": "SeaCrossTrack",
     "venue": "JMSE",
@@ -192,6 +201,7 @@ const papers = [
   },
   {
     "id": "kalman",
+    "localPdf": "kalman-2024-browser.pdf",
     "title": "Delayed Kalman Filter for Vision-Based Autonomous Flight in Ocean Environments",
     "author": "Gamagedara 等",
     "venue": "Control Engineering Practice",
@@ -212,6 +222,7 @@ const papers = [
   },
   {
     "id": "qian",
+    "localPdf": "qian-2020.pdf",
     "title": "Guidance and Control Law Design for a Slung Payload in Autonomous Landing",
     "author": "Qian 等",
     "venue": "IEEE/ASME TMECH",
@@ -230,6 +241,7 @@ const papers = [
   },
   {
     "id": "dlr",
+    "localPdf": "dlr-2020.pdf",
     "title": "Maritime Operation of an Unmanned Rotorcraft with Tethered Ship Deck Landing System",
     "author": "Schuchardt 等",
     "venue": "CEAS Aeronautical Journal",
@@ -250,6 +262,7 @@ const papers = [
   },
   {
     "id": "yang",
+    "localPdf": "yang-2025.pdf",
     "title": "The Drone Scheduling Problem in Shore-to-Ship Delivery",
     "author": "Yang 等",
     "venue": "Transportation Research Part B",
@@ -267,6 +280,7 @@ const papers = [
   },
   {
     "id": "rimon",
+    "localPdf": "rimon-2026.pdf",
     "title": "基于残差强化学习的无人机具身抗干扰导航中间件",
     "author": "吴光宇等",
     "venue": "电子学报",
@@ -286,6 +300,7 @@ const papers = [
   },
   {
     "id": "water",
+    "localPdf": "water-2024.pdf",
     "title": "WaterScenes: A Multi-Task 4D Radar-Camera Fusion Dataset and Benchmarks",
     "author": "Yao 等",
     "venue": "IEEE TITS",
@@ -307,6 +322,7 @@ const papers = [
   },
   {
     "id": "polaris",
+    "localPdf": "polaris-2024.pdf",
     "title": "PoLaRIS Dataset: A Maritime Object Detection and Tracking Dataset in Pohang Canal",
     "author": "Choi 等",
     "venue": "arXiv",
@@ -330,6 +346,7 @@ const papers = [
   },
   {
     "id": "seepersea",
+    "localPdf": "seepersea-2024.pdf",
     "title": "SeePerSea: Multi-modal Perception Dataset of In-water Objects for Autonomous Surface Vehicles",
     "author": "Jeong 等",
     "venue": "arXiv",
@@ -351,6 +368,7 @@ const papers = [
   },
   {
     "id": "visionais",
+    "localPdf": "visionais-2026.pdf",
     "title": "A Scene-Adaptive Trajectory Association Method for UAV Vision–AIS Applications in Airborne Maritime Perception",
     "author": "Vision–AIS 轨迹关联",
     "venue": "Sensors",
@@ -372,6 +390,7 @@ const papers = [
   },
   {
     "id": "prioritized",
+    "localPdf": "prioritized-2026.pdf",
     "title": "Prioritized Real-Time UAV-Based Vessel Detection for Efficient Maritime Search",
     "author": "Saad Saoud 等",
     "venue": "Journal of Field Robotics",
@@ -393,6 +412,7 @@ const papers = [
   },
   {
     "id": "tbd",
+    "localPdf": "tbd-2025.pdf",
     "title": "A Scalable Hybrid Track-Before-Detect Tracking System: Application to Coastal Maritime Radar Surveillance",
     "author": "海岸 Radar 航迹处理",
     "venue": "arXiv",
@@ -413,6 +433,7 @@ const papers = [
   },
   {
     "id": "syncrf",
+    "localPdf": "syncrf-2026.pdf",
     "title": "A Time-Synchronized Multi-Sensor Drone Dataset Acquired from Multiple Radars and RF Receiver",
     "author": "同步 Radar–RF 数据",
     "venue": "Scientific Data",
@@ -453,6 +474,7 @@ const papers = [
   },
   {
     "id": "cpdekf",
+    "localPdf": "cpdekf-2026.pdf",
     "title": "Cooperative-Platform Relative Navigation and Predictive-Terminal Guidance for Shipboard UAV Landing",
     "author": "Abdelkhalek、Bayezit",
     "venue": "IEEE TCST",
@@ -474,6 +496,7 @@ const papers = [
   },
   {
     "id": "waves",
+    "localPdf": "waves-2025.pdf",
     "title": "State Estimation of Marine Vessels Affected by Waves by Unmanned Aerial Vehicles",
     "author": "Novák 等",
     "venue": "Ocean Engineering",
@@ -495,6 +518,7 @@ const papers = [
   },
   {
     "id": "routing",
+    "localPdf": "routing-2026.pdf",
     "title": "Routing and Scheduling Problem for Mothership and Drones in Shore-to-Ship Delivery",
     "author": "Wang 等",
     "venue": "Transportation Research Part E",
@@ -512,6 +536,7 @@ const papers = [
   },
   {
     "id": "ibvs",
+    "localPdf": "ibvs-2022.pdf",
     "title": "Autonomous Ship Deck Landing of a Quadrotor UAV Using Feed-Forward Image-Based Visual Servoing",
     "author": "甲板视觉伺服",
     "venue": "Aerospace Science and Technology",
@@ -531,6 +556,7 @@ const papers = [
   },
   {
     "id": "seadrones",
+    "localPdf": "seadrones-2022.pdf",
     "title": "SeaDronesSee: A Maritime Benchmark for Detecting Humans in Open Water",
     "author": "Varga 等",
     "venue": "WACV",
@@ -551,6 +577,7 @@ const papers = [
   },
   {
     "id": "dickerson",
+    "localPdf": "dickerson-2025.pdf",
     "title": "Fusion of Cellular ISAC and Passive RF Sensing for UAV Detection and Tracking",
     "author": "Dickerson 等",
     "venue": "IEEE Asilomar",
@@ -573,6 +600,7 @@ const papers = [
   },
   {
     "id": "gaglione-ais",
+    "localPdf": "gaglione-2022-radar-ais.pdf",
     "title": "Fusion of Sensor Measurements and Target-Provided Information in Multitarget Tracking",
     "author": "Gaglione 等",
     "venue": "IEEE TSP",
@@ -591,6 +619,7 @@ const papers = [
   },
   {
     "id": "hem-brekke",
+    "localPdf": "hem-brekke-2022-radar-ais.pdf",
     "title": "Variations of Joint Integrated Data Association With Radar and Target-Provided Measurements",
     "author": "Hem 与 Brekke",
     "venue": "JAIF",
@@ -609,6 +638,7 @@ const papers = [
   },
   {
     "id": "gaglione-comment",
+    "localPdf": "gaglione-2024-ais-comparison.pdf",
     "title": "Comments on “Variations of Joint Integrated Data Association with Radar and Target-Provided Measurements”",
     "author": "Gaglione 等",
     "venue": "JAIF",
@@ -627,6 +657,7 @@ const papers = [
   },
   {
     "id": "kazimierski",
+    "localPdf": "kazimierski-2015-radar-ais.pdf",
     "title": "Radar and Automatic Identification System Track Fusion in an Electronic Chart Display and Information System",
     "author": "Kazimierski 与 Stateczny",
     "venue": "The Journal of Navigation",
@@ -645,6 +676,7 @@ const papers = [
   },
   {
     "id": "liu-cooperative",
+    "localPdf": "liu-2026-cooperative-isac.pdf",
     "title": "Cooperative Sensing for 6G ISAC: Concept, Key Technologies, Performance Evaluation, and Field Trial",
     "author": "Liu 等",
     "venue": "Engineering",

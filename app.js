@@ -16,7 +16,9 @@ const tags = paper => paper.modalities.map(name => '<span class="tag">' + escape
 const link = paper => {
   const source = paper.pdfUrl || paper.url;
   const label = paper.pdfUrl ? "打开公开 PDF" : paper.pages ? "访问论文页" : "访问数据集";
-  return '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+  return '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' +
+    (paper.localPdf ? '<button type="button" class="local-pdf-link" data-local-pdf="' +
+      escapeHtml(paper.localPdf) + '">打开本地 PDF</button>' : '');
 };
 const archive = paper => paper.pages ? "本地已归档 · " + paper.pages + " 页" : "数据集项目页";
 const pick = paper => '<label class="pick"><input type="checkbox" value="' + paper.id +
@@ -40,7 +42,8 @@ function renderTable(matches) {
   const rows = matches.map(paper => '<tr><td><strong>' + escapeHtml(paper.title) + '</strong><p class="meta">' +
     meta(paper) + '</p>' + readingLink(paper) + '</td><td><div class="tags">' + tags(paper) + '</div></td><td>' +
     escapeHtml(paper.experiment) + '</td><td>' + escapeHtml(paper.evidence) + '<p class="meta">' +
-    escapeHtml(paper.roles) + '</p></td><td>' + link(paper) + '<p class="meta">' + archive(paper) + '</p></td><td>' + pick(paper) + '</td></tr>');
+    escapeHtml(paper.roles) + '</p></td><td><div class="paper-links">' + link(paper) + '</div><p class="meta">' +
+    archive(paper) + '</p></td><td>' + pick(paper) + '</td></tr>');
   return '<div class="table-wrap" tabindex="0" aria-label="文献表格，支持横向滚动"><table class="list-table">' +
     '<thead><tr><th>文献</th><th>模态</th><th>实验</th><th>目标与证据</th><th>来源</th><th>选择</th></tr></thead><tbody>' +
     rows.join("") + '</tbody></table></div>';
