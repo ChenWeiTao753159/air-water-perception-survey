@@ -83,29 +83,52 @@
     status.textContent = canSelectFolder
       ? `请选择 air-water-survey-papers 目录以打开 ${filename}，也可手动选择文件。`
       : `请手动选择 ${filename}。`;
+    if (!canSelectFolder) {
+      fileInput.click();
+      return;
+    }
     await storage;
-    if (directory && dialog.open && request === nextPreview) openFromDirectory(directory);
+    if (!dialog.open || request !== nextPreview) return;
+    if (!directory) {
+      await chooseDirectory();
+      return;
+    }
+    try {
+      const permission = await directory.requestPermission({mode: "read"});
+      if (!dialog.open || request !== nextPreview) return;
+      if (permission === "granted") await openFromDirectory(directory);
+      else status.textContent = "目录访问尚未授权，可重新选择 PDF 目录或手动选择文件。";
+    } catch {
+      if (dialog.open && request === nextPreview) {
+        status.textContent = "无法恢复目录访问，请重新选择 PDF 目录或手动选择文件。";
+      }
+    }
   });
 
-  folderButton.addEventListener("click", async () => {
+  async function chooseDirectory() {
+    if (folderButton.disabled) return;
+    const request = ++nextPreview;
     folderButton.disabled = true;
     try {
-      directory = await window.showDirectoryPicker({mode: "read", id: "air-water-pdf-archive"});
+      directory = await window.showDirectoryPicker({
+        mode: "read", id: "air-water-pdf-archive", startIn: directory || "desktop"
+      });
       const db = await storage;
       if (db) {
         try { db.transaction("settings", "readwrite").objectStore("settings").put(directory, "directory"); }
         catch { /* 本页仍可继续使用当前目录。 */ }
       }
-      if (dialog.open) await openFromDirectory(directory);
+      if (dialog.open && request === nextPreview) await openFromDirectory(directory);
     } catch (error) {
-      if (error.name !== "AbortError" && dialog.open) {
+      if (error.name !== "AbortError" && dialog.open && request === nextPreview) {
         status.textContent = "浏览器无法打开目录，请手动选择 PDF。";
       }
     } finally {
       folderButton.disabled = false;
     }
-  });
+  }
 
+  folderButton.addEventListener("click", chooseDirectory);
   dialog.querySelector("[data-file]").addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => {
     const [file] = fileInput.files;
