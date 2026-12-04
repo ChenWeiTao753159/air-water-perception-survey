@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地 PDF</title>
+  <link rel="stylesheet" href="style.css?v=local-pdf-tab">
+  <script src="papers.js?v=local-pdf-1" defer></script>
+  <script src="local-pdf.js?v=3" defer></script>
+</head>
+<body class="pdf-page">
+  <header class="pdf-toolbar">
+    <p id="pdf-status" role="status">正在查找本地 PDF…</p>
+    <div class="paper-links">
+      <button type="button" id="pdf-restore" hidden>允许访问已选目录</button>
+      <button type="button" id="pdf-folder" hidden>选择 PDF 目录</button>
+      <button type="button" id="pdf-manual" hidden>手动选择 PDF</button>
+    </div>
+    <input type="file" id="pdf-input" accept=".pdf,application/pdf" hidden>
+  </header>
+  <iframe id="pdf-preview" title="本地 PDF 预览" hidden></iframe>
+</body>
+</html>

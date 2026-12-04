@@ -17,8 +17,8 @@ const link = paper => {
   const source = paper.pdfUrl || paper.url;
   const label = paper.pdfUrl ? "打开公开 PDF" : paper.pages ? "访问论文页" : "访问数据集";
   return '<a href="' + escapeHtml(source) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' +
-    (paper.localPdf ? '<button type="button" class="local-pdf-link" data-local-pdf="' +
-      escapeHtml(paper.localPdf) + '">打开本地 PDF</button>' : '');
+    (paper.localPdf ? '<a href="local-pdf.html?paper=' + encodeURIComponent(paper.id) +
+      '" target="_blank" rel="noopener noreferrer">打开本地 PDF</a>' : '');
 };
 const archive = paper => paper.pages ? "本地已归档 · " + paper.pages + " 页" : "数据集项目页";
 const pick = paper => '<label class="pick"><input type="checkbox" value="' + paper.id +
